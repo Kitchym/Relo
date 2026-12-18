@@ -76,6 +76,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
 #toast.show{opacity:1}
 h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .pi{width:96px;border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:6px 8px;color:var(--ink)}
+.lrow{width:100%;text-align:left}
+.lrow.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.ck{flex:none;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--ln);display:grid;place-items:center;font-weight:600}
+.lrow.on .ck{background:var(--ac);border-color:var(--ac);color:var(--on)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
@@ -118,8 +122,8 @@ const sz=s=>s==='Free'?t('free'):s;
 function list(){const q=S.q.trim().toLowerCase(),lo=+S.min||0,hi=+S.max||Infinity;let r=items.filter(i=>(S.cat==='all'||i.cat===S.cat)&&(!S.size||i.size===S.size)&&(!S.cond||i.cond===S.cond)&&(!S.g||i.g===S.g||i.g==='u')&&(!S.brand||i.brand===S.brand)&&(!S.clr||i.clr===S.clr)&&i.price>=lo&&i.price<=hi&&(!q||(i.en+i.th+i.brand).toLowerCase().includes(q)));
 r.sort(S.sort==='lo'?(a,b)=>a.price-b.price:S.sort==='hi'?(a,b)=>b.price-a.price:(a,b)=>b.id-a.id);return r}
 function card(i){const s=S.saved.has(i.id);return `<article class="card"><div class="ph" data-a="open" data-id="${i.id}" role="button" tabindex="0" aria-label="${esc(nm(i))}">${pic(i)}</div><button class="heart${s?' on':''}" data-a="save" data-id="${i.id}" aria-label="${t('save')}" aria-pressed="${s}">${heart(s)}</button><div class="meta" data-a="open" data-id="${i.id}"><b class="pr">฿${i.price.toLocaleString()}</b><span class="nm">${esc(nm(i))}</span><span class="sub">${esc(i.brand)}</span><span class="tags"><i>${t('g_'+i.g)} ${sz(i.size)}</i><i>${t('c_'+i.cond)}</i></span></div></article>`}
-function gridHTML(){const r=S.v==='saved'?items.filter(i=>S.saved.has(i.id)):list();
-if(!r.length)return `<div class="empty">${S.v==='saved'?t('sEmpty'):t('empty')}<br><br>${S.v==='saved'?'':`<button class="btn o" data-a="clear">${t('clear')}</button>`}</div>`;
+function gridHTML(){const sv=S.v==='saved',s=sv?savedItems():null,r=sv?s.r:list();
+if(!r.length)return sv&&!s.base.length?`<div class="empty">${S.sl==='all'?t('sEmpty'):lt('lEmpty')}</div>`:`<div class="empty">${t('empty')}<br><br><button class="btn o" data-a="${sv?'sclear':'clear'}">${t('clear')}</button></div>`;
 return `<div class="grid">${r.map(card).join('')}</div>`}
 const opt=(arr,cur,lab)=>arr.map(v=>`<option value="${v}"${v===cur?' selected':''}>${lab(v)}</option>`).join('');
 function filters(){return `<div class="chips">${['all',...CATS].map(c=>`<button class="chip${S.cat===c?' on':''}" data-a="cat" data-id="${c}">${t(c)}</button>`).join('')}</div>
@@ -140,18 +144,18 @@ else if(m==='offer')body=`<div class="in"><h2>${t('pick')}</h2><div class="acts"
 else body=`<div class="in"><b class="pr" style="font-size:24px">฿${i.price.toLocaleString()}</b><div>${esc(nm(i))}</div><div class="tags"><i>${esc(i.brand)}</i><i>${t('g_'+i.g)} ${sz(i.size)}</i><i>${t('c_'+i.cond)}</i><i>${esc(i.loc)}</i></div><p style="margin:0;color:var(--mu)">${esc(L==='th'?i.dt:i.de)}</p>
 <div class="seller"><div class="av">${esc(i.sel[0].toUpperCase())}</div><div><b>${esc(i.sel)}</b><div class="sub">★ ${i.rt} · ${i.sl} ${t('sales')} · ${t('ver')}</div></div></div>
 <div class="sub">${t('ship')}</div><div class="ship">${SH.map((s,k)=>`<button class="${k===S.ship?'on':''}" data-a="ship" data-id="${k}">${s[0]}<br><b>฿${s[1]}</b></button>`).join('')}</div>
-<div class="acts"><button class="btn" data-a="pay">${t('buy')}</button><button class="btn o" data-a="offer">${t('offer')}</button></div></div>`;
+<div class="acts"><button class="btn" data-a="pay">${t('buy')}</button><button class="btn o" data-a="offer">${t('offer')}</button><button class="btn o${S.saved.has(i.id)?' heart on':''}" style="position:static;width:auto;height:auto;border-radius:10px;border:1px solid var(--ln)" data-a="save" data-id="${i.id}" aria-label="${t('save')}">${heart(S.saved.has(i.id))}</button></div></div>`;
 return `<div class="ov" data-a="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(nm(i))}">${top}${body}</div></div>`}
 function render(){const v=S.v;
 $('#app').innerHTML=`<header><div class="row"><span class="logo">Relo<small>${t('tag')}</small></span><button class="lang" data-a="lang" aria-label="Language">${L==='th'?'EN':'ไทย'}</button></div>${v==='browse'?`<input class="search" id="q" type="search" placeholder="${esc(t('q'))}" value="${esc(S.q)}" aria-label="${esc(t('q'))}">`:''}</header>
-<main>${v==='browse'?filters():v==='saved'?`<h2>${t('saved')}</h2>`:''}<div id="grid">${v==='sell'?sellForm():v==='inbox'?inboxHTML():v==='account'?acctHTML():gridHTML()}</div></main>
-<nav><button class="${v==='browse'?'on':''}" data-a="nav" data-id="browse">${t('browse')}</button><button class="${v==='saved'?'on':''}" data-a="nav" data-id="saved">${t('saved')}${S.saved.size?' ('+S.saved.size+')':''}</button><button class="${v==='inbox'?'on':''}" data-a="nav" data-id="inbox">${u('inbox')}</button><button class="${v==='account'?'on':''}" data-a="nav" data-id="account">${S.u?'● ':''}${u('acct')}</button><button class="sell" data-a="nav" data-id="sell">+ ${t('sell')}</button></nav>${S.d?sheet():''}`;
+<main>${v==='browse'?filters():v==='saved'?savedHead():''}<div id="grid">${v==='sell'?sellForm():v==='inbox'?inboxHTML():v==='account'?acctHTML():gridHTML()}</div></main>
+<nav><button class="${v==='browse'?'on':''}" data-a="nav" data-id="browse">${t('browse')}</button><button class="${v==='saved'?'on':''}" data-a="nav" data-id="saved">${t('saved')}${S.saved.size?' ('+S.saved.size+')':''}</button><button class="${v==='inbox'?'on':''}" data-a="nav" data-id="inbox">${u('inbox')}</button><button class="${v==='account'?'on':''}" data-a="nav" data-id="account">${S.u?'● ':''}${u('acct')}</button><button class="sell" data-a="nav" data-id="sell">+ ${t('sell')}</button></nav>${S.d?sheet():''}${S.pk!=null?picker():''}`;
 document.documentElement.lang=L}
 function grid(){$('#grid').innerHTML=gridHTML();const c=$('#count');if(c)c.textContent=list().length+t('n')}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
 if(a==='bg'&&e.target!==el)return;
-if(a==='save'){const n=+id;S.saved.has(n)?S.saved.delete(n):S.saved.add(n);render()}
+if(a==='save'){S.pk=+id;render()}
 else if(a==='open'){S.d={id:+id,m:'view'};render()}
 else if(a==='close'||a==='bg'){S.d=null;render()}
 else if(a==='view'||a==='pay'||a==='offer'){S.d.m=a;render()}
@@ -167,10 +171,51 @@ else if(a==='nav'){S.v=id;render();scrollTo(0,0)}
 else if(a==='post'){const f=S.f;if(!(f.title||'').trim()||!(+f.price>0)){f.err=1;render();return}
 items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:(f.brand||'').trim()||'—',g:f.g,clr:f.clr,cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',rt:5,sl:0,loc:f.loc||'Bangkok',de:'',dt:'',photo:f.photo});
 S.f=DF();S.v='browse';S.cat='all';render();toast(t('done'));dbPost(items[0])}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.d){S.d=null;render()}else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ph[role=button],.drop')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pk!=null){S.pk=null;render()}else if(e.key==='Escape'&&S.d){S.d=null;render()}else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ph[role=button],.drop')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{const g=e.target;if(g.id==='q'){S.q=g.value;grid()}else if(g.dataset.f)S.f[g.dataset.f]=g.value});
 document.addEventListener('change',e=>{const g=e.target;if(g.dataset.k){S[g.dataset.k]=g.value;grid()}
 else if(g.id==='file'&&g.files[0]){const r=new FileReader();r.onload=()=>{S.f.photo=r.result;render()};r.readAsDataURL(g.files[0])}});
+
+/* ---------- Saved lists (several named lists, kept in this browser) ---------- */
+const LT={en:{allSaved:'All saved',newList:'New list',listName:'List name',create:'Create',saveTo:'Save to…',fav:'Favourites',rename:'Rename',del:'Delete list',delQ:'Delete this list? Items stay in your other lists.',lEmpty:'This list is empty. Tap the heart on an item to add it.',rec:'Recently saved',old:'Oldest saved',done:'Done',ok:'Save',cancel:'Cancel'},
+th:{allSaved:'ทั้งหมด',newList:'ลิสต์ใหม่',listName:'ชื่อลิสต์',create:'สร้าง',saveTo:'บันทึกไปที่…',fav:'รายการโปรด',rename:'เปลี่ยนชื่อ',del:'ลบลิสต์',delQ:'ลบลิสต์นี้ไหม สินค้าในลิสต์อื่นจะยังอยู่',lEmpty:'ลิสต์นี้ยังว่าง กดรูปหัวใจที่สินค้าเพื่อเพิ่ม',rec:'บันทึกล่าสุด',old:'บันทึกเก่าสุด',done:'เสร็จ',ok:'บันทึก',cancel:'ยกเลิก'}};
+const lt=k=>LT[L][k];
+S.lists=(()=>{try{const x=JSON.parse(localStorage.getItem('relo_lists'));if(Array.isArray(x)&&x.length)return x}catch(e){}return[{id:1,name:'',items:[]}]})();
+S.sl='all';S.pk=null;S.led=null;S.sf={size:'',cond:'',sort:'rec'};
+S.st=(()=>{try{return JSON.parse(localStorage.getItem('relo_st'))||{}}catch(e){return{}}})(); // when each item was first saved
+const stamp=id=>{if(!S.st[id])S.st[id]=Date.now()};
+function savedItems(){const f=S.sf,base=items.filter(i=>inSel(i.id));
+const r=base.filter(i=>(!f.size||i.size===f.size)&&(!f.cond||i.cond===f.cond));
+r.sort(f.sort==='lo'?(a,b)=>a.price-b.price:f.sort==='hi'?(a,b)=>b.price-a.price:f.sort==='old'?(a,b)=>(S.st[a.id]||0)-(S.st[b.id]||0):(a,b)=>(S.st[b.id]||0)-(S.st[a.id]||0));
+return{base,r}}
+function savedFilters(){const f=S.sf;return `<div class="filters"><select data-sk="sort" aria-label="${t('sort')}">${opt(['rec','old','lo','hi'],f.sort,v=>v==='rec'?lt('rec'):v==='old'?lt('old'):t(v))}</select><select data-sk="size" aria-label="${t('size')}"><option value="">${t('anysz')}</option>${opt(SIZES,f.size,sz)}</select><select data-sk="cond" aria-label="${t('cond')}"><option value="">${t('anyc')}</option>${opt(CONDS,f.cond,c=>t('c_'+c))}</select><span id="scount" class="sub" style="margin-left:auto">${savedItems().r.length}${t('n')}</span></div>`}
+document.addEventListener('change',e=>{const k=e.target.dataset.sk;if(k){S.sf[k]=e.target.value;grid();const c=$('#scount');if(c)c.textContent=savedItems().r.length+t('n')}});
+const lname=l=>l.name||lt('fav'),has=id=>items.some(x=>x.id===id),cnt=l=>l.items.filter(has).length,curList=()=>S.lists.find(l=>l.id===S.sl);
+const inSel=id=>S.sl==='all'?S.saved.has(id):!!curList()&&curList().items.includes(id);
+function saveLists(){S.saved=new Set(S.lists.flatMap(l=>l.items));for(const k in S.st)if(!S.saved.has(+k))delete S.st[k];try{localStorage.setItem('relo_lists',JSON.stringify(S.lists));localStorage.setItem('relo_st',JSON.stringify(S.st))}catch(e){}}
+S.saved=new Set(S.lists.flatMap(l=>l.items));
+function savedHead(){const cur=curList(),e=S.led;
+return `<h2>${t('saved')}</h2><div class="chips"><button class="chip${S.sl==='all'?' on':''}" data-a="sl" data-id="all">${lt('allSaved')} (${[...S.saved].filter(has).length})</button>${S.lists.map(l=>`<button class="chip${S.sl===l.id?' on':''}" data-a="sl" data-id="${l.id}">${esc(lname(l))} (${cnt(l)})</button>`).join('')}<button class="chip" data-a="lnew">+ ${lt('newList')}</button></div>
+${e?`<div class="acts" style="margin:8px 0 12px"><input id="ln" class="pi" style="flex:1;width:auto" placeholder="${lt('listName')}" maxlength="40" value="${esc(e.v)}" aria-label="${lt('listName')}"><button class="btn" data-a="lsave">${lt('ok')}</button><button class="btn o" data-a="lcancel">${lt('cancel')}</button></div>`
+:cur?`<div class="filters"><button class="chip" data-a="lren">✎ ${lt('rename')}</button>${S.lists.length>1?`<button class="chip" data-a="ldel">${lt('del')}</button>`:''}</div>`:''}${savedItems().base.length?savedFilters():''}`}
+function picker(){const id=S.pk;return `<div class="ov" data-a="pkbg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${lt('saveTo')}"><div class="in"><h2>${lt('saveTo')}</h2>
+${S.lists.map(l=>{const on=l.items.includes(id);return `<button class="seller lrow${on?' on':''}" data-a="pkt" data-id="${l.id}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span><span style="flex:1"><b>${esc(lname(l))}</b><div class="sub">${cnt(l)}${t('n')}</div></span></button>`}).join('')}
+<div class="acts"><input id="nl" class="pi" style="flex:1;width:auto" placeholder="${lt('newList')}" maxlength="40" aria-label="${lt('newList')}"><button class="btn o" data-a="pknew">${lt('create')}</button></div><button class="btn" data-a="pkdone">${lt('done')}</button></div></div></div>`}
+function pkNew(){const v=$('#nl').value.trim();if(!v)return;stamp(S.pk);S.lists.push({id:Date.now(),name:v,items:[S.pk]});saveLists();render()}
+function lSave(){const v=$('#ln').value.trim();if(!v)return;if(S.led.m==='new'){const l={id:Date.now(),name:v,items:[]};S.lists.push(l);S.sl=l.id}else curList().name=v;S.led=null;saveLists();render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+if(a==='pkbg'){if(e.target===el){S.pk=null;render()}}
+else if(a==='pkdone'){S.pk=null;render()}
+else if(a==='pkt'){const l=S.lists.find(x=>x.id===+id),k=l.items.indexOf(S.pk);if(k<0){stamp(S.pk);l.items.push(S.pk)}else l.items.splice(k,1);saveLists();render()}
+else if(a==='sclear'){S.sf={size:'',cond:'',sort:S.sf.sort};render()}
+else if(a==='pknew')pkNew();
+else if(a==='sl'){S.sl=id==='all'?'all':+id;S.led=null;render()}
+else if(a==='lnew'){S.led={m:'new',v:''};render();$('#ln').focus()}
+else if(a==='lren'){S.led={m:'ren',v:lname(curList())};render();$('#ln').focus()}
+else if(a==='lsave')lSave();
+else if(a==='lcancel'){S.led=null;render()}
+else if(a==='ldel'){if(confirm(lt('delQ'))){S.lists=S.lists.filter(l=>l.id!==S.sl);S.sl='all';saveLists();render()}}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='nl')pkNew();else if(e.target.id==='ln')lSave()});
 
 /* ---------- Supabase: accounts, listings, offers, chat ---------- */
 const SB_URL='https://zpfprqmpixzufzxkrhed.supabase.co',SB_KEY='sb_publishable__3RvrTkxd8tdQuV0i6uz4g_RhUZjf7E'; // publishable key: safe in public code. NEVER put a secret key here.
