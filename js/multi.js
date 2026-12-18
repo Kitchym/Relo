@@ -1,0 +1,41 @@
+/* Multi-select dropdown used by the filters on the Browse and Saved tabs.
+   Each filter keeps an array of picked values; an empty array means "any". */
+
+// Text matching ignores case, spaces and punctuation: "levis" finds Levi’s, "drmartens" finds Dr. Martens
+const bnorm=s=>String(s).toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F]/g,'');
+
+// The filters: where the options come from, how each is labelled, the "any" text, and the filter's name.
+// The key (g, brand, clr, size, cond) is also the item field it filters on.
+const MF={
+  g:{opts:()=>GEND,lab:x=>t('g_'+x),any:'anyg',name:'gender'},
+  brand:{opts:()=>brands(),lab:x=>x,any:'anyb',name:'brand',search:1},
+  clr:{opts:()=>CLRS,lab:x=>t('k_'+x),any:'anycl',name:'color',dot:1},
+  size:{opts:()=>SIZES,lab:x=>sz(x),any:'anysz',name:'size'},
+  cond:{opts:()=>CONDS,lab:x=>t('c_'+x),any:'anyc',name:'cond'}};
+
+// Turn anything stored by older versions (a single value, '' or 'all') into an array
+const msNorm=(k,x)=>Array.isArray(x)?[...x]:!x||x==='all'?[]:k==='brand'?brands().filter(b=>bnorm(b).includes(bnorm(x))):[x];
+
+// Which set of filters a dropdown belongs to: 'b' = Browse (S), 's' = Saved tab (S.sf)
+const msState=sc=>sc==='s'?S.sf:S;
+S.dd=null;S.bq=''; // open dropdown ('b:brand', 's:size', …) and the text typed in its search box
+
+const msLabel=(k,sel)=>{const f=MF[k];return !sel.length?t(f.any):sel.length<=2?sel.map(f.lab).join(', '):t(f.name)+': '+sel.length};
+function msOpts(sc,k){const f=MF[k],sel=msState(sc)[k],q=bnorm(S.bq),pool=sc==='s'?items.filter(i=>inSel(i.id)):items;
+const all=f.opts().filter(v=>!q||bnorm(f.lab(v)).includes(q));
+return all.length?all.map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`<span class="dot" style="background:${CMAP[v]}"></span>`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${pool.filter(i=>i[k]===v).length}</span></button>`}).join(''):`<div class="sub" style="padding:8px">${t('nores')}</div>`}
+function msDD(sc,k){const f=MF[k],sel=msState(sc)[k],id=sc+':'+k,open=S.dd===id;
+return `<div class="bdd" data-dd="${id}"><button type="button" class="bbtn${sel.length?' on':''}" data-a="msopen" data-id="${id}" aria-haspopup="true" aria-expanded="${open}" aria-label="${t(f.name)}">${esc(msLabel(k,sel))} ▾</button>${open?`<div class="bpanel" role="menu">${f.search?`<input class="pi" id="bq" type="search" placeholder="${t('bsearch')}" value="${esc(S.bq)}" autocomplete="off" aria-label="${t('bsearch')}">`:''}<div id="blist">${msOpts(sc,k)}</div>${sel.length?`<button type="button" class="chip" data-a="msclr">${t('msclr')}</button>`:''}</div>`:''}</div>`}
+
+// Keep an open panel inside the screen (dropdowns near the right edge open leftwards)
+function msFix(){const p=$('.bpanel');if(p&&p.getBoundingClientRect().right>innerWidth-8){p.style.left='auto';p.style.right='0'}}
+// Close the open dropdown, redrawing only it, so other controls keep working
+function msClose(){if(!S.dd)return;const [sc,k]=S.dd.split(':'),d=document.querySelector(`[data-dd="${S.dd}"]`);S.dd=null;S.bq='';if(d)d.outerHTML=msDD(sc,k)}
+
+document.addEventListener('click',e=>{if(S.dd&&!e.target.closest('.bdd'))msClose();
+const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+if(a==='msopen'){const was=S.dd===id;S.dd=was?null:id;S.bq='';render();if(!was){msFix();const q=$('#bq');if(q)q.focus()}}
+else if(a==='mstog'&&S.dd){const [sc,k]=S.dd.split(':'),arr=msState(sc)[k],i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);render();msFix()}
+else if(a==='msclr'&&S.dd){const [sc,k]=S.dd.split(':');msState(sc)[k]=[];render();msFix()}});
+document.addEventListener('input',e=>{if(e.target.id==='bq'&&S.dd){S.bq=e.target.value;const [sc,k]=S.dd.split(':');$('#blist').innerHTML=msOpts(sc,k)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.dd)msClose()});

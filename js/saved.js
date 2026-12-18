@@ -3,14 +3,14 @@ const LT={en:{allSaved:'All saved',newList:'New list',listName:'List name',creat
 th:{allSaved:'ทั้งหมด',newList:'ลิสต์ใหม่',listName:'ชื่อลิสต์',create:'สร้าง',saveTo:'บันทึกไปที่…',fav:'รายการโปรด',rename:'เปลี่ยนชื่อ',del:'ลบลิสต์',delQ:'ลบลิสต์นี้ไหม สินค้าในลิสต์อื่นจะยังอยู่',lEmpty:'ลิสต์นี้ยังว่าง กดรูปหัวใจที่สินค้าเพื่อเพิ่ม',rec:'บันทึกล่าสุด',old:'บันทึกเก่าสุด',done:'เสร็จ',ok:'บันทึก',cancel:'ยกเลิก'}};
 const lt=k=>LT[L][k];
 S.lists=(()=>{try{const x=JSON.parse(localStorage.getItem('relo_lists'));if(Array.isArray(x)&&x.length)return x}catch(e){}return[{id:1,name:'',items:[]}]})();
-S.sl='all';S.pk=null;S.led=null;S.sf={size:'',cond:'',sort:'rec'};
+S.sl='all';S.pk=null;S.led=null;S.sf={size:[],cond:[],sort:'rec'};
 S.st=(()=>{try{return JSON.parse(localStorage.getItem('relo_st'))||{}}catch(e){return{}}})(); // when each item was first saved
 const stamp=id=>{if(!S.st[id])S.st[id]=Date.now()};
 function savedItems(){const f=S.sf,base=items.filter(i=>inSel(i.id));
-const r=base.filter(i=>(!f.size||i.size===f.size)&&(!f.cond||i.cond===f.cond));
+const r=base.filter(i=>(!f.size.length||f.size.includes(i.size))&&(!f.cond.length||f.cond.includes(i.cond)));
 r.sort(f.sort==='lo'?(a,b)=>a.price-b.price:f.sort==='hi'?(a,b)=>b.price-a.price:f.sort==='old'?(a,b)=>(S.st[a.id]||0)-(S.st[b.id]||0):(a,b)=>(S.st[b.id]||0)-(S.st[a.id]||0));
 return{base,r}}
-function savedFilters(){const f=S.sf;return `<div class="filters"><select data-sk="sort" aria-label="${t('sort')}">${opt(['rec','old','lo','hi'],f.sort,v=>v==='rec'?lt('rec'):v==='old'?lt('old'):t(v))}</select><select data-sk="size" aria-label="${t('size')}"><option value="">${t('anysz')}</option>${opt(SIZES,f.size,sz)}</select><select data-sk="cond" aria-label="${t('cond')}"><option value="">${t('anyc')}</option>${opt(CONDS,f.cond,c=>t('c_'+c))}</select><span id="scount" class="sub" style="margin-left:auto">${savedItems().r.length}${t('n')}</span></div>`}
+function savedFilters(){const f=S.sf;return `<div class="filters"><select data-sk="sort" aria-label="${t('sort')}">${opt(['rec','old','lo','hi'],f.sort,v=>v==='rec'?lt('rec'):v==='old'?lt('old'):t(v))}</select>${msDD('s','size')}${msDD('s','cond')}<span id="scount" class="sub" style="margin-left:auto">${savedItems().r.length}${t('n')}</span></div>`}
 document.addEventListener('change',e=>{const k=e.target.dataset.sk;if(k){S.sf[k]=e.target.value;grid();const c=$('#scount');if(c)c.textContent=savedItems().r.length+t('n')}});
 const lname=l=>l.name||lt('fav'),has=id=>items.some(x=>x.id===id),cnt=l=>l.items.filter(has).length,curList=()=>S.lists.find(l=>l.id===S.sl);
 const inSel=id=>S.sl==='all'?S.saved.has(id):!!curList()&&curList().items.includes(id);
@@ -29,7 +29,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 if(a==='pkbg'){if(e.target===el){S.pk=null;render()}}
 else if(a==='pkdone'){S.pk=null;render()}
 else if(a==='pkt'){const l=S.lists.find(x=>x.id===+id),k=l.items.indexOf(S.pk);if(k<0){stamp(S.pk);l.items.push(S.pk)}else l.items.splice(k,1);saveLists();render()}
-else if(a==='sclear'){S.sf={size:'',cond:'',sort:S.sf.sort};render()}
+else if(a==='sclear'){S.sf={size:[],cond:[],sort:S.sf.sort};render()}
 else if(a==='pknew')pkNew();
 else if(a==='sl'){S.sl=id==='all'?'all':+id;S.led=null;render()}
 else if(a==='lnew'){S.led={m:'new',v:''};render();$('#ln').focus()}

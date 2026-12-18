@@ -7,6 +7,6 @@ function sellForm(){const f=S.f;return `<h2>${t('sellT')}</h2><div class="form">
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.dataset.a!=='post')return;
 const f=S.f;if(!(f.title||'').trim()||!(+f.price>0)){f.err=1;render();return}
 items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:(f.brand||'').trim()||'—',g:f.g,clr:f.clr,cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',rt:5,sl:0,loc:f.loc||'Bangkok',de:'',dt:'',photo:f.photo});
-S.f=DF();S.v='browse';S.cat='all';render();toast(t('done'));dbPost(items[0])});
+S.f=DF();S.v='browse';S.cat=[];render();toast(t('done'));dbPost(items[0])});
 document.addEventListener('input',e=>{const g=e.target;if(g.dataset.f)S.f[g.dataset.f]=g.value});
 document.addEventListener('change',e=>{const g=e.target;if(g.id==='file'&&g.files[0]){const r=new FileReader();r.onload=()=>{S.f.photo=r.result;render()};r.readAsDataURL(g.files[0])}});
