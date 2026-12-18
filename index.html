@@ -47,7 +47,7 @@ main{max-width:1100px;margin:0 auto;padding:12px 14px}
 .tags i{font-style:normal;font-size:11px;border:1px solid var(--ln);border-radius:6px;padding:0 6px}
 .empty{text-align:center;color:var(--mu);padding:40px 10px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;align-items:center;z-index:5}
-nav button{border:0;background:none;padding:8px 16px;border-radius:20px;color:var(--mu)}
+nav button{border:0;background:none;padding:8px 10px;border-radius:20px;color:var(--mu)}
 nav button.on{color:var(--ink);font-weight:500}
 nav .sell{background:var(--ac);color:var(--on);font-weight:500}
 .btn{border:0;border-radius:10px;padding:12px 16px;font-weight:500;background:var(--ac);color:var(--on)}
@@ -78,6 +78,7 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .pi{width:96px;border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:6px 8px;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -143,8 +144,8 @@ else body=`<div class="in"><b class="pr" style="font-size:24px">฿${i.price.toL
 return `<div class="ov" data-a="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(nm(i))}">${top}${body}</div></div>`}
 function render(){const v=S.v;
 $('#app').innerHTML=`<header><div class="row"><span class="logo">Relo<small>${t('tag')}</small></span><button class="lang" data-a="lang" aria-label="Language">${L==='th'?'EN':'ไทย'}</button></div>${v==='browse'?`<input class="search" id="q" type="search" placeholder="${esc(t('q'))}" value="${esc(S.q)}" aria-label="${esc(t('q'))}">`:''}</header>
-<main>${v==='browse'?filters():v==='saved'?`<h2>${t('saved')}</h2>`:''}<div id="grid">${v==='sell'?sellForm():gridHTML()}</div></main>
-<nav><button class="${v==='browse'?'on':''}" data-a="nav" data-id="browse">${t('browse')}</button><button class="${v==='saved'?'on':''}" data-a="nav" data-id="saved">${t('saved')}${S.saved.size?' ('+S.saved.size+')':''}</button><button class="sell" data-a="nav" data-id="sell">+ ${t('sell')}</button></nav>${S.d?sheet():''}`;
+<main>${v==='browse'?filters():v==='saved'?`<h2>${t('saved')}</h2>`:''}<div id="grid">${v==='sell'?sellForm():v==='inbox'?inboxHTML():v==='account'?acctHTML():gridHTML()}</div></main>
+<nav><button class="${v==='browse'?'on':''}" data-a="nav" data-id="browse">${t('browse')}</button><button class="${v==='saved'?'on':''}" data-a="nav" data-id="saved">${t('saved')}${S.saved.size?' ('+S.saved.size+')':''}</button><button class="${v==='inbox'?'on':''}" data-a="nav" data-id="inbox">${u('inbox')}</button><button class="${v==='account'?'on':''}" data-a="nav" data-id="account">${S.u?'● ':''}${u('acct')}</button><button class="sell" data-a="nav" data-id="sell">+ ${t('sell')}</button></nav>${S.d?sheet():''}`;
 document.documentElement.lang=L}
 function grid(){$('#grid').innerHTML=gridHTML();const c=$('#count');if(c)c.textContent=list().length+t('n')}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
@@ -155,7 +156,7 @@ else if(a==='open'){S.d={id:+id,m:'view'};render()}
 else if(a==='close'||a==='bg'){S.d=null;render()}
 else if(a==='view'||a==='pay'||a==='offer'){S.d.m=a;render()}
 else if(a==='ship'){S.ship=+id;render()}
-else if(a==='send'){S.d=null;render();toast(t('sent')+' ฿'+(+id).toLocaleString()+' '+t('toS'))}
+else if(a==='send'){offerSend(+id)}
 else if(a==='lang'){L=L==='th'?'en':'th';render()}
 else if(a==='cat'){S.cat=id;render()}
 else if(a==='clear'){S.q='';S.cat='all';S.size='';S.cond='';S.g='';S.brand='';S.clr='';S.min='';S.max='';render()}
@@ -165,11 +166,50 @@ else if(a==='ssr'){S.ss.splice(+id,1);sav();render()}
 else if(a==='nav'){S.v=id;render();scrollTo(0,0)}
 else if(a==='post'){const f=S.f;if(!(f.title||'').trim()||!(+f.price>0)){f.err=1;render();return}
 items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:(f.brand||'').trim()||'—',g:f.g,clr:f.clr,cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',rt:5,sl:0,loc:f.loc||'Bangkok',de:'',dt:'',photo:f.photo});
-S.f=DF();S.v='browse';S.cat='all';render();toast(t('done'))}});
+S.f=DF();S.v='browse';S.cat='all';render();toast(t('done'));dbPost(items[0])}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.d){S.d=null;render()}else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ph[role=button],.drop')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{const g=e.target;if(g.id==='q'){S.q=g.value;grid()}else if(g.dataset.f)S.f[g.dataset.f]=g.value});
 document.addEventListener('change',e=>{const g=e.target;if(g.dataset.k){S[g.dataset.k]=g.value;grid()}
 else if(g.id==='file'&&g.files[0]){const r=new FileReader();r.onload=()=>{S.f.photo=r.result;render()};r.readAsDataURL(g.files[0])}});
+
+/* ---------- Supabase: accounts, listings, offers, chat ---------- */
+const SB_URL='https://zpfprqmpixzufzxkrhed.supabase.co',SB_KEY='sb_publishable__3RvrTkxd8tdQuV0i6uz4g_RhUZjf7E'; // publishable key: safe in public code. NEVER put a secret key here.
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+S.u=null;S.ib={offers:[],th:null,msgs:[],ch:null};S.au={email:'',pw:'',err:''};
+const U={en:{inbox:'Inbox',acct:'Account',email:'Email',pw:'Password',login:'Log in',signup:'Sign up',logout:'Log out',loginFirst:'Log in to make offers and see messages.',noOff:'No offers yet. Use a second account to make an offer on an item you posted.',youOff:'You offered',recv:'Offer received',accept:'Accept',decline:'Decline',typeMsg:'Type a message',send:'Send',noMsg:'No messages yet. Say hi!',own:'This is your own item.',sample:'Sample listing: demo only. Real offers work on items posted by members.',checkMail:'Check your email to confirm, then log in.',noSb:'Could not connect to Supabase.',st_pending:'Pending',st_accepted:'Accepted',st_declined:'Declined',st_countered:'Countered'},
+th:{inbox:'ข้อความ',acct:'บัญชี',email:'อีเมล',pw:'รหัสผ่าน',login:'เข้าสู่ระบบ',signup:'สมัครสมาชิก',logout:'ออกจากระบบ',loginFirst:'เข้าสู่ระบบเพื่อต่อราคาและดูข้อความ',noOff:'ยังไม่มีข้อเสนอ ใช้อีกบัญชีหนึ่งต่อราคาสินค้าที่คุณลงขาย',youOff:'คุณเสนอ',recv:'ได้รับข้อเสนอ',accept:'ตกลง',decline:'ปฏิเสธ',typeMsg:'พิมพ์ข้อความ',send:'ส่ง',noMsg:'ยังไม่มีข้อความ ทักทายเลย',own:'นี่คือสินค้าของคุณ',sample:'สินค้าตัวอย่าง เดโมเท่านั้น ต่อราคาจริงได้กับสินค้าที่สมาชิกลงขาย',checkMail:'ตรวจอีเมลเพื่อยืนยัน แล้วเข้าสู่ระบบ',noSb:'เชื่อมต่อ Supabase ไม่ได้',st_pending:'รอตอบ',st_accepted:'ตกลงแล้ว',st_declined:'ปฏิเสธ',st_countered:'ต่อรอง'}};
+const u=k=>U[L][k];
+function loadDb(){if(!sb)return;sb.from('listings').select('*').order('id',{ascending:false}).then(r=>{if(r.error){toast(r.error.message);return}
+items=[...r.data.map(x=>{const d=x.data||{};return{id:1000+x.id,db:x.id,sellerId:x.seller,en:x.title,th:x.title,brand:d.brand||'—',cat:d.cat||'tops',size:d.size||'M',cond:d.cond||'good',price:x.price,col:x.id,sel:x.seller===(S.u&&S.u.id)?'you':'member',rt:5,sl:0,loc:d.loc||'Bangkok',de:'',dt:'',g:d.g||'u',clr:d.clr||'black'}}),...items.filter(i=>!i.db)];render()})}
+function dbPost(it){if(!sb||!S.u)return;sb.from('listings').insert({title:it.en,price:it.price,data:{brand:it.brand,cat:it.cat,size:it.size,cond:it.cond,g:it.g,clr:it.clr,loc:it.loc}}).then(r=>{if(r.error)toast(r.error.message);else{items=items.filter(x=>x!==it);loadDb()}})}
+function offerSend(amount){const i=items.find(x=>x.id===S.d.id);S.d=null;
+if(!i||!i.db){render();toast(u('sample'));return}
+if(!S.u){S.v='account';render();toast(u('loginFirst'));return}
+if(i.sellerId===S.u.id){render();toast(u('own'));return}
+sb.from('offers').insert({listing:i.db,seller:i.sellerId,amount}).then(r=>{if(r.error){render();toast(r.error.message)}else{S.v='inbox';S.ib.th=null;render();loadOffers();toast(t('sent')+' ฿'+amount.toLocaleString())}})}
+function loadOffers(){if(!sb||!S.u)return;sb.from('offers').select('*,listings(title)').order('id',{ascending:false}).then(r=>{if(r.error)toast(r.error.message);S.ib.offers=r.data||[];if(S.v==='inbox'&&!S.ib.th)render()})}
+function inboxHTML(){const b=S.ib;if(!S.u)return `<div class="empty">${u('loginFirst')}<br><br><button class="btn" data-a="nav" data-id="account">${u('acct')}</button></div>`;
+if(b.th)return threadHTML();
+if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${u('noOff')}</div>`;
+return `<h2>${u('inbox')}</h2><div style="display:flex;flex-direction:column;gap:8px">${b.offers.map(o=>`<button class="seller" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}"><div><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${o.buyer===S.u.id?u('youOff'):u('recv')} ฿${o.amount.toLocaleString()}, ${u('st_'+o.status)}</div></div></button>`).join('')}</div>`}
+function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const sl=o.seller===S.u.id;
+return `<button class="btn o" data-a="tback">${t('back')}</button><h2 style="margin-top:12px">${esc(o.listings?o.listings.title:'')}</h2><div class="sub">฿${o.amount.toLocaleString()}, ${u('st_'+o.status)}</div>${sl&&o.status==='pending'?`<div class="acts" style="margin:10px 0"><button class="btn" data-a="accept">${u('accept')}</button><button class="btn o" data-a="decline">${u('decline')}</button></div>`:''}<div id="msgs" style="display:flex;flex-direction:column;gap:6px;margin:12px 0;min-height:120px"></div><div class="acts"><input id="mi" class="pi" style="flex:1;width:auto" placeholder="${u('typeMsg')}" maxlength="1000"><button class="btn" data-a="msg">${u('send')}</button></div>`}
+function paintMsgs(){const e=$('#msgs');if(!e)return;const me=S.u.id;e.innerHTML=S.ib.msgs.map(m=>`<div style="align-self:${m.sender===me?'flex-end':'flex-start'};background:${m.sender===me?'var(--ac)':'var(--sf)'};color:${m.sender===me?'var(--on)':'var(--ink)'};border:1px solid var(--ln);border-radius:12px;padding:6px 12px;max-width:80%">${esc(m.body)}</div>`).join('')||`<div class="sub">${u('noMsg')}</div>`}
+function openThread(id){const b=S.ib;b.th=id;b.msgs=[];render();paintMsgs();if(b.ch)sb.removeChannel(b.ch);
+sb.from('messages').select('*').eq('offer',id).order('id').then(r=>{b.msgs=r.data||[];paintMsgs()});
+b.ch=sb.channel('o'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'offer=eq.'+id},p=>{if(!b.msgs.some(m=>m.id===p.new.id)){b.msgs.push(p.new);paintMsgs()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'offers',filter:'id=eq.'+id},p=>{const o=b.offers.find(x=>x.id===id);if(o){o.status=p.new.status;render();paintMsgs()}}).subscribe()}
+function acctHTML(){if(!sb)return `<div class="empty">${u('noSb')}</div>`;if(S.u)return `<h2>${u('acct')}</h2><p>${esc(S.u.email)}</p><button class="btn o" data-a="logout">${u('logout')}</button>`;
+const x=S.au;return `<h2>${u('acct')}</h2><div class="form"><label>${u('email')}<input data-au="email" type="email" autocomplete="email" value="${esc(x.email)}"></label><label>${u('pw')}<input data-au="pw" type="password" autocomplete="current-password" value="${esc(x.pw)}"></label>${x.err?`<div class="er" role="alert">${esc(x.err)}</div>`:''}<div class="acts"><button class="btn" data-a="login">${u('login')}</button><button class="btn o" data-a="signup">${u('signup')}</button></div></div>`}
+document.addEventListener('input',e=>{const k=e.target.dataset.au;if(k)S.au[k]=e.target.value});
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!sb)return;const a=el.dataset.a,id=el.dataset.id,b=S.ib;
+if(a==='nav'&&id==='inbox'){b.th=null;loadOffers()}
+else if(a==='thread')openThread(+id);
+else if(a==='tback'){b.th=null;render()}
+else if(a==='msg'){const i=$('#mi'),v=i.value.trim();if(!v)return;i.value='';const r=await sb.from('messages').insert({offer:b.th,body:v}).select().single();if(r.error)toast(r.error.message);else if(!b.msgs.some(m=>m.id===r.data.id)){b.msgs.push(r.data);paintMsgs()}}
+else if(a==='accept'||a==='decline'){const st=a==='accept'?'accepted':'declined',r=await sb.from('offers').update({status:st}).eq('id',b.th);if(r.error)toast(r.error.message);else{b.offers.find(o=>o.id===b.th).status=st;render();paintMsgs()}}
+else if(a==='login'||a==='signup'){const x=S.au;x.err='';const r=await(a==='login'?sb.auth.signInWithPassword({email:x.email,password:x.pw}):sb.auth.signUp({email:x.email,password:x.pw}));if(r.error)x.err=r.error.message;else if(!r.data.session)x.err=u('checkMail');else{S.v='browse';loadDb()}render()}
+else if(a==='logout'){await sb.auth.signOut();S.u=null;b.offers=[];b.th=null;render()}});
+if(sb){sb.auth.getSession().then(({data})=>{S.u=data.session?data.session.user:null;loadDb();render()});sb.auth.onAuthStateChange((_,x)=>{S.u=x?x.user:null})}
 render();
 </script>
 </body>
