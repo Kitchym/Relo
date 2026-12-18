@@ -7,7 +7,7 @@ S.sl='all';S.pk=null;S.led=null;S.sf={size:[],cond:[],sort:'rec'};
 S.st=(()=>{try{return JSON.parse(localStorage.getItem('relo_st'))||{}}catch(e){return{}}})(); // when each item was first saved
 const stamp=id=>{if(!S.st[id])S.st[id]=Date.now()};
 function savedItems(){const f=S.sf,base=items.filter(i=>inSel(i.id));
-const r=base.filter(i=>(!f.size.length||f.size.includes(i.size))&&(!f.cond.length||f.cond.includes(i.cond)));
+const r=base.filter(i=>szPass(f.size,i,[])&&(!f.cond.length||f.cond.includes(i.cond)));
 r.sort(f.sort==='lo'?(a,b)=>a.price-b.price:f.sort==='hi'?(a,b)=>b.price-a.price:f.sort==='old'?(a,b)=>(S.st[a.id]||0)-(S.st[b.id]||0):(a,b)=>(S.st[b.id]||0)-(S.st[a.id]||0));
 return{base,r}}
 function savedFilters(){const f=S.sf;return `<div class="filters"><select data-sk="sort" aria-label="${t('sort')}">${opt(['rec','old','lo','hi'],f.sort,v=>v==='rec'?lt('rec'):v==='old'?lt('old'):t(v))}</select>${msDD('s','size')}${msDD('s','cond')}<span id="scount" class="sub" style="margin-left:auto">${savedItems().r.length}${t('n')}</span></div>`}

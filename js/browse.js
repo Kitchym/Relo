@@ -2,7 +2,7 @@
 const brandList=()=>`<datalist id="brands">${brands().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`;
 const MSK=['cat','g','brand','clr','size','cond']; // the multi-select filters (cat = category chips)
 const any=(sel,v)=>!sel.length||sel.includes(v);
-function list(){const q=S.q.trim().toLowerCase(),lo=+S.min||0,hi=+S.max||Infinity;let r=items.filter(i=>any(S.cat,i.cat)&&any(S.size,i.size)&&any(S.cond,i.cond)&&(any(S.g,i.g)||i.g==='u')&&any(S.brand,i.brand)&&any(S.clr,i.clr)&&i.price>=lo&&i.price<=hi&&(!q||(i.en+i.th+i.brand).toLowerCase().includes(q)));
+function list(){const q=S.q.trim().toLowerCase(),lo=+S.min||0,hi=+S.max||Infinity;let r=items.filter(i=>any(S.cat,i.cat)&&szPass(S.size,i,S.cat)&&any(S.cond,i.cond)&&(any(S.g,i.g)||i.g==='u')&&any(S.brand,i.brand)&&any(S.clr,i.clr)&&i.price>=lo&&i.price<=hi&&(!q||(i.en+i.th+i.brand).toLowerCase().includes(q)));
 r.sort(S.sort==='lo'?(a,b)=>a.price-b.price:S.sort==='hi'?(a,b)=>b.price-a.price:(a,b)=>b.id-a.id);return r}
 // label for a saved search chip
 const slab=s=>[s.q&&'“'+s.q+'”',msNorm('cat',s.cat).map(t).join(' / '),...['brand','g','size','clr','cond'].map(k=>msNorm(k,s[k]).map(MF[k].lab).join(' / ')),(s.min||s.max)&&'฿'+(s.min||0)+'–'+(s.max||'∞')].filter(Boolean).join(', ')||t('all');
