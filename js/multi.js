@@ -11,13 +11,12 @@ const MF={
   g:{opts:()=>GEND,lab:x=>t('g_'+x),any:'anyg',name:'gender'},
   brand:{opts:()=>brands(),lab:x=>x,any:'anyb',name:'brand',search:1},
   clr:{opts:()=>CLRS,lab:x=>t('k_'+x),any:'anycl',name:'color',dot:1},
-  size:{lab:szLab,any:'anysz',name:'size',val:szKey,
-    groups:sc=>szGroups(sc==='b'?S.cat:[]).map(g=>({h:t('sg_'+g),opts:SZG[g].map(v=>g+':'+v)}))},
+  size:{lab:szLab,any:'anysz',name:'size',drill:1}, // two-step panel: clothing type, then sizes (sizes.js)
   cond:{opts:()=>CONDS,lab:x=>t('c_'+x),any:'anyc',name:'cond'}};
 
 // Turn anything stored by older versions (a single value, '' or 'all', 'bottoms', sizes without a group) into an array
 const msNorm=(k,x)=>{const a=Array.isArray(x)?[...x]:!x||x==='all'?[]:k==='brand'?brands().filter(b=>bnorm(b).includes(bnorm(x))):[x];
-return k==='cat'?a.flatMap(c=>c==='bottoms'?['pants','shorts','skirts']:[c]):k==='size'?a.map(szKeyOf).filter(Boolean):a};
+return k==='cat'?a.flatMap(c=>c==='bottoms'?['pants','shorts','skirts']:[c]):k==='size'?a.flatMap(szKeysOf):a};
 
 // Which set of filters a dropdown belongs to: 'b' = Browse (S), 's' = Saved tab (S.sf)
 const msState=sc=>sc==='s'?S.sf:S;
@@ -25,6 +24,7 @@ S.dd=null;S.bq=''; // open dropdown ('b:brand', 's:size', …) and the text type
 
 const msLabel=(k,sel)=>{const f=MF[k];return !sel.length?t(f.any):sel.length<=2?sel.map(f.lab).join(', '):t(f.name)+': '+sel.length};
 function msOpts(sc,k){const f=MF[k],sel=msState(sc)[k],q=bnorm(S.bq),pool=sc==='s'?items.filter(i=>inSel(i.id)):items;
+if(f.drill)return szPanel(sc,sel,pool);
 const val=f.val||(i=>i[k]);
 const rows=vals=>vals.filter(v=>!q||bnorm(f.lab(v)).includes(q)).map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`<span class="dot" style="background:${CMAP[v]}"></span>`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${pool.filter(i=>val(i)===v).length}</span></button>`}).join('');
 const html=f.groups?f.groups(sc).map(g=>{const r=rows(g.opts);return r?`<div class="ghead">${esc(g.h)}</div>${r}`:''}).join(''):rows(f.opts());
@@ -39,7 +39,8 @@ function msClose(){if(!S.dd)return;const [sc,k]=S.dd.split(':'),d=document.query
 
 document.addEventListener('click',e=>{if(S.dd&&!e.target.closest('.bdd'))msClose();
 const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
-if(a==='msopen'){const was=S.dd===id;S.dd=was?null:id;S.bq='';render();if(!was){msFix();const q=$('#bq');if(q)q.focus()}}
+if(a==='msopen'){const was=S.dd===id;S.dd=was?null:id;S.bq='';S.szt=null;render();if(!was){msFix();const q=$('#bq');if(q)q.focus()}}
+else if(a==='szt'&&S.dd){S.szt=id||null;const [sc,k]=S.dd.split(':');$('#blist').innerHTML=msOpts(sc,k)} // size: open a clothing type, or go back
 else if(a==='mstog'&&S.dd){const [sc,k]=S.dd.split(':'),arr=msState(sc)[k],i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);render();msFix()}
 else if(a==='msclr'&&S.dd){const [sc,k]=S.dd.split(':');msState(sc)[k]=[];render();msFix()}});
 document.addEventListener('input',e=>{if(e.target.id==='bq'&&S.dd){S.bq=e.target.value;const [sc,k]=S.dd.split(':');$('#blist').innerHTML=msOpts(sc,k)}});
