@@ -66,6 +66,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
 #toast.show{opacity:1}
 h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
+.pi.bsearch{width:140px}
 .pi{width:96px;border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:6px 8px;color:var(--ink)}
 .lrow{width:100%;text-align:left}
 .lrow.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
