@@ -91,3 +91,5 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .szrow .bopt{flex:1;min-width:0}
 .szgo{flex:none;border:0;background:none;color:var(--mu);font-size:12px;padding:6px 4px;white-space:nowrap;border-radius:6px}
 .szgo:hover{background:var(--bg);color:var(--ink)}
+.bopt.ssrow{flex-direction:column;align-items:flex-start;gap:0}
+.bopt.ssrow .sub{white-space:normal}
