@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Relo · ตลาดของมือสอง</title>
+<meta name="claude:search" content="Relo is a prototype secondhand fashion marketplace for Thailand, similar to Depop or Vinted. Browse and filter sample listings, save items, make offers, see a PromptPay checkout mockup and post your own item. Works in Thai and English, mobile first.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F6F3;--sf:#fff;--ink:#1E2A5E;--mu:#5B6485;--ln:#DDE1EA;--ac:#F2A900;--on:#1E2A5E;--er:#B3261E;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1530;--sf:#182046;--ink:#EEF0F8;--mu:#A4ACC8;--ln:#2A3466;--ac:#F2B731;--er:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1530;--sf:#182046;--ink:#EEF0F8;--mu:#A4ACC8;--ln:#2A3466;--ac:#F2B731;--er:#FF8A80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;padding-bottom:84px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:10px 14px}
+.row{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
+.logo{font:700 22px Prompt,sans-serif;letter-spacing:-.5px;margin-right:auto}
+.logo small{font:500 12px "IBM Plex Sans Thai",sans-serif;color:var(--mu);margin-left:6px}
+.lang{border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:4px 12px}
+.search{width:100%;max-width:1100px;margin:10px auto 0;display:block;border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:10px 14px}
+main{max-width:1100px;margin:0 auto;padding:12px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:6px 14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
+.filters select{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:6px 8px}
+#count{margin-left:auto;color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.ph{aspect-ratio:4/5;cursor:pointer}
+.ph img,.tile{width:100%;height:100%;object-fit:cover;display:grid;place-items:center}
+.tile svg{width:46%;color:rgba(255,255,255,.92)}
+.heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:var(--sf);display:grid;place-items:center;color:var(--ink)}
+.heart.on{color:#D6336C}
+.meta{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.pr{font:600 17px Prompt,sans-serif}
+.nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--mu)}
+.tags{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.tags i{font-style:normal;font-size:11px;border:1px solid var(--ln);border-radius:6px;padding:0 6px}
+.empty{text-align:center;color:var(--mu);padding:40px 10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-around;align-items:center;z-index:5}
+nav button{border:0;background:none;padding:8px 16px;border-radius:20px;color:var(--mu)}
+nav button.on{color:var(--ink);font-weight:500}
+nav .sell{background:var(--ac);color:var(--on);font-weight:500}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:500;background:var(--ac);color:var(--on)}
+.btn.o{background:none;border:1px solid var(--ln);color:var(--ink)}
+.ov{position:fixed;inset:0;background:rgba(10,15,40,.55);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:0 0 calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:16px}}
+.sheet .ph{aspect-ratio:1/1;max-height:340px;cursor:default}
+.in{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.x{position:absolute;top:10px;left:10px}
+.seller{display:flex;gap:10px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font:600 16px Prompt,sans-serif}
+.ship{display:flex;gap:8px;flex-wrap:wrap}
+.ship button{border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:6px 10px;text-align:left}
+.ship button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.acts{display:flex;gap:8px}.acts .btn:first-child{flex:1}
+form,.form{display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
+.form input,.form select{border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:10px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:1.5px dashed var(--ln);border-radius:12px;min-height:140px;display:grid;place-items:center;color:var(--mu);cursor:pointer;overflow:hidden;background:var(--sf)}
+.drop img{width:100%;max-height:260px;object-fit:cover}
+.er{color:var(--er);font-size:13px}
+.tot{display:flex;justify-content:space-between}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+#toast.show{opacity:1}
+h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script type='text/javascript' nonce='RGkGs8yRK27P+9PVyKNlVA==' src='https://feaf68d1-33b1-45b2-9102-6fdd0800e37f.frame.claudeusercontent.com/_YRN-3PiToJXeD1U3mbe4J3gNZEF7y83UDYkq5jMMGO5oJcGMdCMx2O-01sYfNnfDWjQc1jCPnrTr-7UElGTDvQu5boosp7NrGzzbfmVDvATS819GgyyVy92GtyKx72TVzTrr8i75rxrhYuPLkYPwoRJOb9X_TknOKBMmRCzi1fWv8nVgeZPJ0GiTQM1xGc-nCc77jEdOoXHEsCBdznfoLclcH-m576pd4rQViL8GPiY9QhZmVI29Q5m_mNQwJoQymktC4UsIv4aIyeoyv3uZrUj8QT7PJ_VoZB2Ub2see7i-C-i895vx-Y0UTa83ghkbLrFth-CgCr1DSwjom4UX3caRmiyVfXcivfxpDV3mO1LjRObjdJ9JOp_YQMqRRz7IjaKeVr4LCawf8HDmJH02xWs5LlXyct12lPw0CbNScHDKMDlJAjXP6sn5Gqk9t293Ovy_-BooUM3b-KTcC4LquTo7cgXB-QbtfRZ6AR0itzZzJH6MLmVU8qHs3kdyappAz1bVHMXUSb1mJD1Vfke5dcczxQPRI_h9tyEEI_9mI63xVk3paVqvppCA-f0RD_yRkC95qaXBYm-LOklohbzY_k9n6Fl0xzk6T5XSkMHRklaDA0ZfCgk8g'></script></head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script>
+const T={en:{tag:'Pre-loved fashion',q:'Search jeans, vintage, Nike…',all:'All',tops:'Tops',outerwear:'Jackets',dresses:'Dresses',bottoms:'Bottoms',bags:'Bags',shoes:'Shoes',size:'Size',anysz:'Any size',cond:'Condition',anyc:'Any condition',sort:'Sort',new:'Newest',lo:'Price: low to high',hi:'Price: high to low',c_new:'New with tags',c_like:'Like new',c_good:'Good',c_fair:'Worn',n:' items',empty:'No items match your search.',clear:'Clear filters',sEmpty:'Nothing saved yet. Tap the heart on an item to keep it.',browse:'Browse',saved:'Saved',sell:'Sell',buy:'Buy now',offer:'Make an offer',save:'Save',close:'Close',ship:'Shipping (sample prices)',ver:'Verified seller',sales:'sales',pay:'Pay with PromptPay',tot:'Total',itemP:'Item',shipP:'Shipping',demo:'Demo only. No real payment is made.',back:'Back',pick:'Choose your offer',sent:'Offer sent',toS:'to the seller (demo)',sellT:'Sell an item',photo:'Tap to add a photo',title:'Item name',price:'Price (THB)',cat:'Category',loc:'Location',pub:'Post item',err:'Add an item name and a price.',done:'Item posted',free:'Free size'},
+th:{tag:'แฟชั่นมือสอง',q:'ค้นหา ยีนส์ วินเทจ Nike…',all:'ทั้งหมด',tops:'เสื้อ',outerwear:'แจ็คเก็ต',dresses:'เดรส',bottoms:'กางเกง/กระโปรง',bags:'กระเป๋า',shoes:'รองเท้า',size:'ไซส์',anysz:'ทุกไซส์',cond:'สภาพ',anyc:'ทุกสภาพ',sort:'เรียง',new:'ใหม่ล่าสุด',lo:'ราคาต่ำไปสูง',hi:'ราคาสูงไปต่ำ',c_new:'ใหม่มีแท็ก',c_like:'เหมือนใหม่',c_good:'สภาพดี',c_fair:'มีรอยใช้งาน',n:' ชิ้น',empty:'ไม่พบสินค้าที่ตรงกับการค้นหา',clear:'ล้างตัวกรอง',sEmpty:'ยังไม่มีรายการที่บันทึก กดรูปหัวใจที่สินค้าเพื่อเก็บไว้',browse:'ดูสินค้า',saved:'ที่บันทึก',sell:'ลงขาย',buy:'ซื้อเลย',offer:'ต่อราคา',save:'บันทึก',close:'ปิด',ship:'การจัดส่ง (ราคาตัวอย่าง)',ver:'ผู้ขายยืนยันตัวตนแล้ว',sales:'ออเดอร์',pay:'ชำระด้วย PromptPay',tot:'ยอดรวม',itemP:'สินค้า',shipP:'ค่าส่ง',demo:'เดโมเท่านั้น ไม่มีการชำระเงินจริง',back:'กลับ',pick:'เลือกราคาที่จะเสนอ',sent:'ส่งข้อเสนอ',toS:'ให้ผู้ขายแล้ว (เดโม)',sellT:'ลงขายสินค้า',photo:'แตะเพื่อเพิ่มรูป',title:'ชื่อสินค้า',price:'ราคา (บาท)',cat:'หมวดหมู่',loc:'พื้นที่',pub:'ลงขาย',err:'กรอกชื่อสินค้าและราคาให้ครบ',done:'ลงขายแล้ว',free:'ฟรีไซส์'}};
+const CATS=['tops','outerwear','dresses','bottoms','bags','shoes'],SIZES=['XS','S','M','L','XL','38','40','42','Free'],CONDS=['new','like','good','fair'];
+const COL=['#5E7CE2','#E26D5C','#3FA796','#8E6BBF','#D9893B','#4F8A5B','#C25B8E','#6B7A90'];
+const G={tops:'M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-7 2-8 0z',outerwear:'M8 3 3 7v13h5V9l4 2 4-2v11h5V7l-5-4c-1 2-7 2-8 0z',dresses:'M9 3l-1 7-3 11h14l-3-11-1-7h-2l-1 2-1-2z',bottoms:'M7 3h10l1 18h-5l-1-11-1 11H6z',bags:'M5 8h14l1 13H4zM9.5 8V6.5a2.5 2.5 0 0 1 5 0V8H16V6.5a4 4 0 0 0-8 0V8z',shoes:'M3 15v3h18v-2c0-2-4-2-6-4l-3-2-3 3c-2 0-4 0-6 2z'};
+const SH=[['Flash',40],['Kerry',50],['ไปรษณีย์ไทย / Thailand Post',35]];
+const mk=(id,en,th,brand,cat,size,cond,price,col,sel,rt,sl,loc,de,dt)=>({id,en,th,brand,cat,size,cond,price,col,sel,rt,sl,loc,de,dt});
+let items=[
+mk(1,'Vintage Levi’s 501 jeans','ยีนส์ Levi’s 501 วินเทจ','Levi’s','bottoms','M','good',890,0,'bkk_vintage_vol',4.9,212,'Chatuchak, Bangkok','Faded straight leg, made in USA. Waist about 32 in.','ทรงตรงสีซีด Made in USA เอวประมาณ 32 นิ้ว'),
+mk(2,'Carhartt Detroit jacket','แจ็คเก็ต Carhartt Detroit','Carhartt','outerwear','L','good',2400,4,'ari.workwear',4.8,96,'Ari, Bangkok','Brown duck canvas, blanket lined. Light wear at cuffs.','ผ้าแคนวาสสีน้ำตาล บุด้านใน ปลายแขนมีรอยใช้งานเล็กน้อย'),
+mk(3,'Floral midi dress','เดรสลายดอกยาวคลุมเข่า','Zara','dresses','S','like',450,6,'ploy.closet',4.7,58,'Nimman, Chiang Mai','Worn once. Soft cotton, side zip.','ใส่ครั้งเดียว ผ้าฝ้ายนุ่ม ซิปข้าง'),
+mk(4,'Oversized white tee','เสื้อยืดโอเวอร์ไซส์สีขาว','Uniqlo','tops','M','like',150,7,'noon.thrifts',4.6,134,'Bang Na, Bangkok','Heavy cotton, no stains.','ผ้าคอตตอนหนา ไม่มีคราบ'),
+mk(5,'Nike Air Force 1 white','Nike Air Force 1 สีขาว','Nike','shoes','42','good',1500,2,'sneakerhead.th',4.9,305,'Thonglor, Bangkok','EU 42. Clean soles, light creasing.','ไซส์ EU 42 พื้นสะอาด มีรอยพับเล็กน้อย'),
+mk(6,'Coach crossbody bag','กระเป๋าสะพาย Coach','Coach','bags','Free','good',3200,3,'luxe.second',4.8,77,'Thonglor, Bangkok','Leather, brass hardware. Dust bag included.','หนังแท้ อะไหล่ทองเหลือง มีถุงผ้าให้'),
+mk(7,'Y2K baby tee','เสื้อครอปเบบี้ทีสไตล์ Y2K','Vintage','tops','XS','good',220,5,'mint.preloved',4.7,41,'Phuket Town','Pink, star print.','สีชมพู ลายดาว'),
+mk(8,'Adidas track jacket','แจ็คเก็ตแทร็ก Adidas','Adidas','outerwear','M','like',780,1,'island.fits',4.5,29,'Phuket Town','Navy with white stripes. Full zip.','สีกรมท่าแถบขาว ซิปเต็มตัว'),
+mk(9,'Linen button-up shirt','เสื้อเชิ้ตลินิน','Muji','tops','L','new',320,2,'ploy.closet',4.7,58,'Nimman, Chiang Mai','New with tags. Good for hot days.','ใหม่ มีแท็ก ใส่สบายหน้าร้อน'),
+mk(10,'Pleated mini skirt','กระโปรงสั้นพลีท','H&M','bottoms','S','good',280,3,'noon.thrifts',4.6,134,'Bang Na, Bangkok','Black, lined, elastic waist.','สีดำ มีซับใน เอวยืด'),
+mk(11,'Dr. Martens 1460 boots','รองเท้าบู๊ต Dr. Martens 1460','Dr. Martens','shoes','40','good',2100,7,'bkk_vintage_vol',4.9,212,'Chatuchak, Bangkok','Black leather, EU 40. Broken in.','หนังสีดำ EU 40 ใส่นิ่มแล้ว'),
+mk(12,'Silk slip dress','เดรสสลิปผ้าซาติน','Mango','dresses','M','like',690,0,'luxe.second',4.8,77,'Thonglor, Bangkok','Champagne colour, adjustable straps.','สีแชมเปญ สายปรับได้')];
+const S={v:'browse',q:'',cat:'all',size:'',cond:'',sort:'new',saved:new Set(),d:null,ship:0,f:{cat:'tops',size:'M',cond:'good',loc:'Bangkok'}};
+let L='th',nid=100;const t=k=>T[L][k],nm=i=>L==='th'?i.th:i.en,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const heart=on=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>`;
+const pic=i=>i.photo?`<img src="${i.photo}" alt="">`:`<div class="tile" style="background:${COL[i.col%8]}"><svg viewBox="0 0 24 24"><path d="${G[i.cat]}" fill="currentColor"/></svg></div>`;
+const sz=s=>s==='Free'?t('free'):s;
+function list(){const q=S.q.trim().toLowerCase();let r=items.filter(i=>(S.cat==='all'||i.cat===S.cat)&&(!S.size||i.size===S.size)&&(!S.cond||i.cond===S.cond)&&(!q||(i.en+i.th+i.brand).toLowerCase().includes(q)));
+r.sort(S.sort==='lo'?(a,b)=>a.price-b.price:S.sort==='hi'?(a,b)=>b.price-a.price:(a,b)=>b.id-a.id);return r}
+function card(i){const s=S.saved.has(i.id);return `<article class="card"><div class="ph" data-a="open" data-id="${i.id}" role="button" tabindex="0" aria-label="${esc(nm(i))}">${pic(i)}</div><button class="heart${s?' on':''}" data-a="save" data-id="${i.id}" aria-label="${t('save')}" aria-pressed="${s}">${heart(s)}</button><div class="meta" data-a="open" data-id="${i.id}"><b class="pr">฿${i.price.toLocaleString()}</b><span class="nm">${esc(nm(i))}</span><span class="sub">${esc(i.brand)}</span><span class="tags"><i>${sz(i.size)}</i><i>${t('c_'+i.cond)}</i></span></div></article>`}
+function gridHTML(){const r=S.v==='saved'?items.filter(i=>S.saved.has(i.id)):list();
+if(!r.length)return `<div class="empty">${S.v==='saved'?t('sEmpty'):t('empty')}<br><br>${S.v==='saved'?'':`<button class="btn o" data-a="clear">${t('clear')}</button>`}</div>`;
+return `<div class="grid">${r.map(card).join('')}</div>`}
+const opt=(arr,cur,lab)=>arr.map(v=>`<option value="${v}"${v===cur?' selected':''}>${lab(v)}</option>`).join('');
+function filters(){return `<div class="chips">${['all',...CATS].map(c=>`<button class="chip${S.cat===c?' on':''}" data-a="cat" data-id="${c}">${t(c)}</button>`).join('')}</div>
+<div class="filters"><select data-k="size" aria-label="${t('size')}"><option value="">${t('anysz')}</option>${opt(SIZES,S.size,sz)}</select>
+<select data-k="cond" aria-label="${t('cond')}"><option value="">${t('anyc')}</option>${opt(CONDS,S.cond,c=>t('c_'+c))}</select>
+<select data-k="sort" aria-label="${t('sort')}">${opt(['new','lo','hi'],S.sort,v=>t(v))}</select><span id="count">${list().length}${t('n')}</span></div>`}
+function sellForm(){const f=S.f;return `<h2>${t('sellT')}</h2><div class="form"><label class="drop" for="file" tabindex="0">${f.photo?`<img src="${f.photo}" alt="">`:t('photo')}</label><input id="file" type="file" accept="image/*" hidden>
+<label>${t('title')}<input data-f="title" value="${esc(f.title||'')}"></label>
+<div class="two"><label>${t('price')}<input data-f="price" type="number" min="1" inputmode="numeric" value="${esc(f.price||'')}"></label><label>${t('cat')}<select data-f="cat">${opt(CATS,f.cat,c=>t(c))}</select></label></div>
+<div class="two"><label>${t('size')}<select data-f="size">${opt(SIZES,f.size,sz)}</select></label><label>${t('cond')}<select data-f="cond">${opt(CONDS,f.cond,c=>t('c_'+c))}</select></label></div>
+<label>${t('loc')}<input data-f="loc" value="${esc(f.loc||'')}"></label>${f.err?`<div class="er" role="alert">${t('err')}</div>`:''}<button class="btn" data-a="post">${t('pub')}</button></div>`}
+function qr(){let s=7,o='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){s=(s*1103515245+12345)&0x7fffffff;const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);if(f?(x%6==0||y%6==0||x%6==6||(x>1&&x<5&&y>1&&y<5)||(x>15&&x<19&&y>1&&y<5)||(x>1&&x<5&&y>15&&y<19)):(s>>8)%2)o+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}return `<svg viewBox="0 0 21 21" width="150" height="150" fill="currentColor" style="background:#fff;color:#000;padding:6px;border-radius:8px" aria-hidden="true">${o}</svg>`}
+function sheet(){const i=items.find(x=>x.id===S.d.id);if(!i)return '';const m=S.d.m,sp=SH[S.ship][1];
+const top=`<div style="position:relative"><button class="btn o x" data-a="close" style="background:var(--sf)">${t('close')}</button><div class="ph">${pic(i)}</div></div>`;
+let body;
+if(m==='pay')body=`<div class="in"><h2>${t('pay')}</h2><div style="display:grid;place-items:center">${qr()}</div><div class="tot"><span>${t('itemP')}</span><span>฿${i.price.toLocaleString()}</span></div><div class="tot"><span>${t('shipP')} (${SH[S.ship][0]})</span><span>฿${sp}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">฿${(i.price+sp).toLocaleString()}</b></div><div class="sub">${t('demo')}</div><button class="btn o" data-a="view">${t('back')}</button></div>`;
+else if(m==='offer')body=`<div class="in"><h2>${t('pick')}</h2><div class="acts">${[90,80,70].map(p=>`<button class="btn o" style="flex:1" data-a="send" data-id="${Math.round(i.price*p/100)}">฿${Math.round(i.price*p/100).toLocaleString()}</button>`).join('')}</div><button class="btn o" data-a="view">${t('back')}</button></div>`;
+else body=`<div class="in"><b class="pr" style="font-size:24px">฿${i.price.toLocaleString()}</b><div>${esc(nm(i))}</div><div class="tags"><i>${esc(i.brand)}</i><i>${sz(i.size)}</i><i>${t('c_'+i.cond)}</i><i>${esc(i.loc)}</i></div><p style="margin:0;color:var(--mu)">${esc(L==='th'?i.dt:i.de)}</p>
+<div class="seller"><div class="av">${esc(i.sel[0].toUpperCase())}</div><div><b>${esc(i.sel)}</b><div class="sub">★ ${i.rt} · ${i.sl} ${t('sales')} · ${t('ver')}</div></div></div>
+<div class="sub">${t('ship')}</div><div class="ship">${SH.map((s,k)=>`<button class="${k===S.ship?'on':''}" data-a="ship" data-id="${k}">${s[0]}<br><b>฿${s[1]}</b></button>`).join('')}</div>
+<div class="acts"><button class="btn" data-a="pay">${t('buy')}</button><button class="btn o" data-a="offer">${t('offer')}</button></div></div>`;
+return `<div class="ov" data-a="bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(nm(i))}">${top}${body}</div></div>`}
+function render(){const v=S.v;
+$('#app').innerHTML=`<header><div class="row"><span class="logo">Relo<small>${t('tag')}</small></span><button class="lang" data-a="lang" aria-label="Language">${L==='th'?'EN':'ไทย'}</button></div>${v==='browse'?`<input class="search" id="q" type="search" placeholder="${esc(t('q'))}" value="${esc(S.q)}" aria-label="${esc(t('q'))}">`:''}</header>
+<main>${v==='browse'?filters():v==='saved'?`<h2>${t('saved')}</h2>`:''}<div id="grid">${v==='sell'?sellForm():gridHTML()}</div></main>
+<nav><button class="${v==='browse'?'on':''}" data-a="nav" data-id="browse">${t('browse')}</button><button class="${v==='saved'?'on':''}" data-a="nav" data-id="saved">${t('saved')}${S.saved.size?' ('+S.saved.size+')':''}</button><button class="sell" data-a="nav" data-id="sell">+ ${t('sell')}</button></nav>${S.d?sheet():''}`;
+document.documentElement.lang=L}
+function grid(){$('#grid').innerHTML=gridHTML();const c=$('#count');if(c)c.textContent=list().length+t('n')}
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+if(a==='bg'&&e.target!==el)return;
+if(a==='save'){const n=+id;S.saved.has(n)?S.saved.delete(n):S.saved.add(n);render()}
+else if(a==='open'){S.d={id:+id,m:'view'};render()}
+else if(a==='close'||a==='bg'){S.d=null;render()}
+else if(a==='view'||a==='pay'||a==='offer'){S.d.m=a;render()}
+else if(a==='ship'){S.ship=+id;render()}
+else if(a==='send'){S.d=null;render();toast(t('sent')+' ฿'+(+id).toLocaleString()+' '+t('toS'))}
+else if(a==='lang'){L=L==='th'?'en':'th';render()}
+else if(a==='cat'){S.cat=id;render()}
+else if(a==='clear'){S.q='';S.cat='all';S.size='';S.cond='';render()}
+else if(a==='nav'){S.v=id;render();scrollTo(0,0)}
+else if(a==='post'){const f=S.f;if(!(f.title||'').trim()||!(+f.price>0)){f.err=1;render();return}
+items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:'—',cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',rt:5,sl:0,loc:f.loc||'Bangkok',de:'',dt:'',photo:f.photo});
+S.f={cat:'tops',size:'M',cond:'good',loc:'Bangkok'};S.v='browse';S.cat='all';render();toast(t('done'))}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.d){S.d=null;render()}else if((e.key==='Enter'||e.key===' ')&&e.target.matches('.ph[role=button],.drop')){e.preventDefault();e.target.click()}});
+document.addEventListener('input',e=>{const g=e.target;if(g.id==='q'){S.q=g.value;grid()}else if(g.dataset.f)S.f[g.dataset.f]=g.value});
+document.addEventListener('change',e=>{const g=e.target;if(g.dataset.k){S[g.dataset.k]=g.value;grid()}
+else if(g.id==='file'&&g.files[0]){const r=new FileReader();r.onload=()=>{S.f.photo=r.result;render()};r.readAsDataURL(g.files[0])}});
+render();
+</script>
+</body>
+</html>
