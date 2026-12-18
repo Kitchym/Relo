@@ -1,7 +1,7 @@
 /* App state, shared helpers, rendering and page-level events */
-const S={v:'browse',q:'',cat:'all',size:'',cond:'',g:'',brand:'',clr:'',min:'',max:'',sort:'new',ss:(()=>{try{return JSON.parse(localStorage.getItem('relo_ss'))||[]}catch(e){return[]}})(),saved:new Set(),d:null,ship:0,f:DF()};
-const brands=()=>[...new Set(items.map(i=>i.brand).filter(b=>b!=='—'))].sort(),snap=()=>({q:S.q,cat:S.cat,size:S.size,cond:S.cond,g:S.g,brand:S.brand,clr:S.clr,min:S.min,max:S.max,sort:S.sort}),sav=()=>{try{localStorage.setItem('relo_ss',JSON.stringify(S.ss))}catch(e){}},
-slab=s=>[s.q&&'“'+s.q+'”',s.brand,s.cat!=='all'&&t(s.cat),s.g&&t('g_'+s.g),s.size&&sz(s.size),s.clr&&t('k_'+s.clr),s.cond&&t('c_'+s.cond),(s.min||s.max)&&'฿'+(s.min||0)+'–'+(s.max||'∞')].filter(Boolean).join(', ')||t('all');
+const S={v:'browse',q:'',cat:'all',size:'',cond:'',g:'',brand:[],clr:'',min:'',max:'',sort:'new',ss:(()=>{try{return JSON.parse(localStorage.getItem('relo_ss'))||[]}catch(e){return[]}})(),saved:new Set(),d:null,ship:0,f:DF()};
+const brands=()=>[...new Set(items.map(i=>i.brand).filter(b=>b!=='—'))].sort(),snap=()=>({q:S.q,cat:S.cat,size:S.size,cond:S.cond,g:S.g,brand:[...S.brand],clr:S.clr,min:S.min,max:S.max,sort:S.sort}),sav=()=>{try{localStorage.setItem('relo_ss',JSON.stringify(S.ss))}catch(e){}},
+slab=s=>[s.q&&'“'+s.q+'”',barr(s.brand).join(' / '),s.cat!=='all'&&t(s.cat),s.g&&t('g_'+s.g),s.size&&sz(s.size),s.clr&&t('k_'+s.clr),s.cond&&t('c_'+s.cond),(s.min||s.max)&&'฿'+(s.min||0)+'–'+(s.max||'∞')].filter(Boolean).join(', ')||t('all');
 let L='th',nid=100;const t=k=>T[L][k],nm=i=>L==='th'?i.th:i.en,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const heart=on=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>`;
