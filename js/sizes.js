@@ -27,19 +27,36 @@ function szKeysOf(k){const [a,b]=String(k).includes(':')?k.split(':'):['',k];if(
 const g=SZG[a]&&SZG[a].includes(b)?a:['alpha','eu','waist'].find(g=>SZG[g].includes(b));
 return g?SZCATS().filter(c=>CATSZ[c]===g).map(c=>c+':'+b):[]}
 
-// Does an item pass the size filter?
-// Picked sizes apply per clothing type. A type with no picked size still shows if its category chip was picked
-// (e.g. Tops + Shoes chips with "Tops M" picked shows M tops and all shoes).
-function szPass(sel,i,cats){if(!sel.length)return true;if(sel.includes(i.cat+':'+i.size))return true;
-return !sel.some(s=>s.startsWith(i.cat+':'))&&cats.includes(i.cat)}
+/* ---------- The "Category & size" filter ----------
+   Its state is two lists on Browse (S.cat, S.size) and on the Saved tab (S.sf.cat, S.sf.size):
+   - cat:  the categories picked ("Pants")
+   - size: sizes picked inside those categories ("pants:30")
+   A picked category with no picked sizes means "all sizes" of it. Picking a size also picks its category. */
 
-// The size dropdown's panel: first a list of clothing types, then the sizes of the chosen type (S.szt)
+// Does an item pass the size part? (the category part is checked with S.cat)
+function szPass(sel,i){const p=i.cat+':';return !sel.some(s=>s.startsWith(p))||sel.includes(p+i.size)}
+
+// Button text: "Pants 30"/32", Shorts" — or "Category & size: 3" when 3 or more categories are picked
+const szParts=st=>st.cat.map(c=>{const z=st.size.filter(s=>s.startsWith(c+':')).map(s=>valLab(c,s.split(':')[1]));return t(c)+(z.length?' '+z.join('/'):'')});
+function szLabel(sc){const parts=szParts(msState(sc));
+return !parts.length?t('anycs'):parts.length<=2?parts.join(', '):t('catsz')+': '+parts.length}
+
+// Tick / untick a whole category (unticking also drops its sizes)
+function szCat(st,c){const k=st.cat.indexOf(c);if(k<0)st.cat.push(c);else{st.cat.splice(k,1);st.size=st.size.filter(s=>!s.startsWith(c+':'))}}
+// "All sizes" row: pick the category with no size limits (or untick it if that's already the case)
+function szAll(st,c){const has=st.size.some(s=>s.startsWith(c+':'));if(st.cat.includes(c)&&!has)szCat(st,c);else{if(!st.cat.includes(c))st.cat.push(c);st.size=st.size.filter(s=>!s.startsWith(c+':'))}}
+// Tick / untick one size; ticking also picks its category
+function szTog(st,k){const i=st.size.indexOf(k),c=k.split(':')[0];if(i<0){st.size.push(k);if(!st.cat.includes(c))st.cat.push(c)}else st.size.splice(i,1)}
+
+// The dropdown's panel: step 1 lists categories (tick = whole category, › = choose its sizes); step 2 (S.szt) lists one category's sizes
 S.szt=null;
-function szPanel(sc,sel,pool){const types=(sc==='b'&&S.cat.length?S.cat:CATS).filter(c=>CATSZ[c]);
-if(!types.length)return `<div class="sub" style="padding:8px">${t('onesz')}</div>`;
-const ty=types.includes(S.szt)?S.szt:types.length===1?types[0]:null;
-if(!ty)return `<div class="ghead">${t('sztype')}</div>`+types.map(c=>{const n=sel.filter(s=>s.startsWith(c+':')).length;
-  return `<button type="button" class="bopt" data-a="szt" data-id="${c}"><span>${t(c)}</span>${n?`<span class="badge">${n}</span>`:''}<span class="sub" style="margin-left:auto">${t('sg_'+CATSZ[c])} ›</span></button>`}).join('');
-return (types.length>1?`<button type="button" class="bopt sback" data-a="szt" data-id="">‹ ${t(ty)}</button>`:`<div class="ghead">${t(ty)}</div>`)
-+`<div class="sub" style="padding:0 4px 4px">${t('sg_'+CATSZ[ty])}</div>`
-+sizesFor(ty).map(v=>{const k=ty+':'+v,on=sel.includes(k);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(k)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span><span>${esc(valLab(ty,v))}</span><span class="sub" style="margin-left:auto">${pool.filter(i=>i.cat===ty&&i.size===v).length}</span></button>`}).join('')}
+function szPanel(sc,pool){const st=msState(sc),ty=S.szt;
+const row=(on,a,id,label,extra)=>`<button type="button" class="bopt" data-a="${a}" data-id="${id}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span><span>${label}</span>${extra}</button>`;
+const num=n=>`<span class="sub" style="margin-left:auto">${n}</span>`;
+if(!ty)return `<div class="ghead">${t('sztype')}</div>`+CATS.map(c=>{const n=st.size.filter(s=>s.startsWith(c+':')).length;
+  return `<div class="szrow">${row(st.cat.includes(c),'szcat',c,esc(t(c)),(n?`<span class="badge">${n}</span>`:'')+num(pool.filter(i=>i.cat===c).length))}${CATSZ[c]?`<button type="button" class="szgo" data-a="szt" data-id="${c}" aria-label="${t('size')}: ${esc(t(c))}">${t('sg_'+CATSZ[c])} ›</button>`:''}</div>`}).join('');
+const pre=ty+':',all=st.cat.includes(ty)&&!st.size.some(s=>s.startsWith(pre));
+return `<button type="button" class="bopt sback" data-a="szt" data-id="">‹ ${esc(t(ty))}</button>`
++row(all,'szall',ty,t('allsz'),num(pool.filter(i=>i.cat===ty).length))
++`<div class="ghead">${t('sg_'+CATSZ[ty])}</div>`
++sizesFor(ty).map(v=>row(st.size.includes(pre+v),'mstog',esc(pre+v),esc(valLab(ty,v)),num(pool.filter(i=>i.cat===ty&&i.size===v).length))).join('')}

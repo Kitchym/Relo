@@ -87,3 +87,7 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 .badge{background:var(--ac);color:var(--on);border-radius:10px;font-size:11px;font-weight:600;padding:0 7px;line-height:18px}
 .bopt.sback{font-weight:600;color:var(--ink)}
+.szrow{display:flex;align-items:center}
+.szrow .bopt{flex:1;min-width:0}
+.szgo{flex:none;border:0;background:none;color:var(--mu);font-size:12px;padding:6px 4px;white-space:nowrap;border-radius:6px}
+.szgo:hover{background:var(--bg);color:var(--ink)}
