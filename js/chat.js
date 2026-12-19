@@ -53,10 +53,10 @@ return r&&r[0]<=r[1]?r:null}
 function inboxHTML(){const b=S.ib;if(!S.u)return `<div class="empty">${u('loginFirst')}<br><br><button class="btn" data-a="nav" data-id="account">${u('acct')}</button></div>`;
 if(b.th)return threadHTML();
 if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${u('noOff')}</div>`;
-return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}<div style="display:flex;flex-direction:column;gap:8px">${b.offers.map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}"><div style="flex:1"><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
+return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}${inboxFilterBar()}<div style="display:flex;flex-direction:column;gap:8px">${inboxList().map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
 function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0;
-return `<button class="btn o" data-a="tback">${t('back')}</button><h2 style="margin-top:12px">${esc(o.listings?o.listings.title:'')}</h2>
-<div class="sub">${t('listP')} ${baht(p)} · ${esc(offState(o))}</div>
+return `<button class="btn o" data-a="tback">${t('back')}</button>${lstCard(o)}
+<div class="sub">${esc(offState(o))}</div>
 <div id="msgs" class="msgs"></div><div class="acts"><input id="mi" class="pi" style="flex:1;width:auto" placeholder="${u('typeMsg')}" maxlength="1000"><button class="btn" data-a="msg">${u('send')}</button></div>`}
 // The reply card that sits in the chat right under the latest offer: Accept / Counter / Decline (and the price box), or "Waiting for…"
 function offCard(o){const b=S.ib,p=o.listings?o.listings.price:0,sl=o.seller===S.u.id,turn=myTurn(o),rg=coRange(o),dec=o.status==='declined';
@@ -71,7 +71,7 @@ return who+' '+(u('ev_'+k)||k)+(v?' '+baht(v):'')}
 function paintMsgs(){const e=$('#msgs');if(!e)return;const me=S.u.id,o=S.ib.offers.find(x=>x.id===S.ib.th)||{},ms=S.ib.msgs;
 const typed=$('#offv')&&$('#offv').value; // keep what's typed in the price box when a new message arrives
 let last=-1;ms.forEach((m,k)=>{if(m.body[0]==='§')last=k});
-const rows=ms.map(m=>m.body[0]==='§'?`<div class="mev${m.body.startsWith('§accept')?' ok':''}">${esc(evText(m,o))}</div>`:`<div class="msg${m.sender===me?' me':''}">${esc(m.body)}</div>`);
+const rows=ms.map(m=>m.body[0]==='§'?evCard(m,o)||`<div class="mev${m.body.startsWith('§accept')?' ok':''}">${esc(evText(m,o))}</div>`:`<div class="msg${m.sender===me?' me':''}">${esc(m.body)}</div>`);
 rows.splice(last+1,0,o.id?offCard(o):'');
 e.innerHTML=rows.join('')+(ms.length?'':`<div class="sub" style="align-self:center">${u('noMsg')}</div>`);
 if(S.ib.th&&!document.hidden)markRead(S.ib.th); // this chat is on screen: count it as read
