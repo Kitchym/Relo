@@ -53,7 +53,7 @@ return r&&r[0]<=r[1]?r:null}
 function inboxHTML(){const b=S.ib;if(!S.u)return `<div class="empty">${u('loginFirst')}<br><br><button class="btn" data-a="nav" data-id="account">${u('acct')}</button></div>`;
 if(b.th)return threadHTML();
 if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${u('noOff')}</div>`;
-return `<h2>${u('inbox')}</h2><div style="display:flex;flex-direction:column;gap:8px">${b.offers.map(o=>`<button class="seller" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}"><div style="flex:1"><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}</button>`).join('')}</div>`}
+return `<h2>${u('inbox')}</h2>${ntAsk()}<div style="display:flex;flex-direction:column;gap:8px">${b.offers.map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}"><div style="flex:1"><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
 function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0;
 return `<button class="btn o" data-a="tback">${t('back')}</button><h2 style="margin-top:12px">${esc(o.listings?o.listings.title:'')}</h2>
 <div class="sub">${t('listP')} ${baht(p)} · ${esc(offState(o))}</div>
@@ -74,6 +74,7 @@ let last=-1;ms.forEach((m,k)=>{if(m.body[0]==='§')last=k});
 const rows=ms.map(m=>m.body[0]==='§'?`<div class="mev${m.body.startsWith('§accept')?' ok':''}">${esc(evText(m,o))}</div>`:`<div class="msg${m.sender===me?' me':''}">${esc(m.body)}</div>`);
 rows.splice(last+1,0,o.id?offCard(o):'');
 e.innerHTML=rows.join('')+(ms.length?'':`<div class="sub" style="align-self:center">${u('noMsg')}</div>`);
+if(S.ib.th&&!document.hidden)markRead(S.ib.th); // this chat is on screen: count it as read
 if(typed&&$('#offv')){$('#offv').value=typed;offCheck()}
 const c=$('.offcard');if(S.ib.co&&c)c.scrollIntoView({block:'nearest'});else e.scrollTop=e.scrollHeight}
 function loadMsgs(id){return sb.from('messages').select('*').eq('offer',id).order('id').then(r=>{if(S.ib.th===id){S.ib.msgs=r.data||[];paintMsgs()}})}

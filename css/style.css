@@ -147,3 +147,11 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .bklnk{align-self:flex-start;border:0;background:none;padding:2px 0;font-size:13px;color:var(--mu);text-decoration:underline;text-underline-offset:3px}
 .bklnk:hover{color:var(--ink)}
 .bklnk b{color:var(--ink);font-weight:600}
+nav button{position:relative}
+.nb{display:inline-block;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:#e0413a;color:#fff;font-size:11px;font-weight:700;text-align:center;vertical-align:1px}
+nav .nb{position:absolute;top:0;right:-2px;margin:0;box-shadow:0 0 0 2px var(--sf)}
+.seller.unread{border-color:var(--ink)}
+.seller.unread .sub{color:var(--ink);font-weight:600}
+.ntask{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.ntask>div{flex:1;min-width:0}
+.ntask .btn{flex:none;padding:9px 12px;font-size:14px}
