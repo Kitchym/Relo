@@ -10,7 +10,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);padding:10px 14px}
 .row{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
-.logo{font:700 22px Prompt,sans-serif;letter-spacing:-.5px;margin-right:auto}
+.logo{font:700 22px Prompt,sans-serif;letter-spacing:-.5px;margin-right:auto;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}
 .logo small{font:500 12px "IBM Plex Sans Thai",sans-serif;color:var(--mu);margin-left:6px}
 .lang{border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:4px 12px}
 .search{width:100%;max-width:1100px;margin:10px auto 0;display:block;border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:10px 14px}
