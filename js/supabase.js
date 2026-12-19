@@ -15,7 +15,7 @@ const r=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpe
 catch(e){toast(/bucket|not found|row-level|policy|unauthorized/i.test(e.message||'')?u('needPh'):e.message||String(e));return}}
 const r=await sb.from('listings').insert({title:it.en,price:it.price,data:{brand:it.brand,cat:it.cat,size:it.size,cond:it.cond,g:it.g,clr:it.clr,loc:it.loc,photos}});
 if(r.error)toast(r.error.message);else{items=items.filter(x=>x!==it);loadDb()}}
-function acctHTML(){if(!sb)return `<div class="empty">${u('noSb')}</div>`;if(S.u)return `<h2>${u('acct')}</h2>${unBox()}<p class="sub">${esc(S.u.email)}</p><button class="btn o" data-a="logout">${u('logout')}</button>${myListingsHTML()}`;
+function acctHTML(){if(!sb)return `<div class="empty">${u('noSb')}</div>`;if(S.u)return accountHTML(); // account.js
 const x=S.au;return `<h2>${u('acct')}</h2><div class="form"><label>${nmt('unSignup')}<input data-au="name" maxlength="20" autocomplete="username" placeholder="${nmt('unHint')}" value="${esc(x.name||'')}"></label><label>${u('email')}<input data-au="email" type="email" autocomplete="email" value="${esc(x.email)}"></label><label>${u('pw')}<input data-au="pw" type="password" autocomplete="current-password" value="${esc(x.pw)}"></label>${x.err?`<div class="er" role="alert">${esc(x.err)}</div>`:''}<div class="acts"><button class="btn" data-a="login">${u('login')}</button><button class="btn o" data-a="signup">${u('signup')}</button></div></div>`}
 document.addEventListener('input',e=>{const k=e.target.dataset.au;if(k)S.au[k]=e.target.value});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!sb)return;const a=el.dataset.a,id=el.dataset.id,b=S.ib;

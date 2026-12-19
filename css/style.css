@@ -235,3 +235,27 @@ button.mystats,.mystats>button{font:inherit;cursor:pointer}
 .unbox.need{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
 .unrow{display:flex;gap:8px;margin-top:4px}
 .unrow input{flex:1;min-width:0}
+/* account area */
+.prof{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
+.avt{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px}
+.avt.big{width:76px;height:76px;font-size:30px}
+.pname{font-size:20px}
+.pbio{font-size:14px;color:var(--ink);margin:2px 0}
+.acmenu{display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:hidden;margin-top:4px}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow:hover{background:var(--bg)}
+.mic{font-size:20px;width:26px;text-align:center}
+.avedit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.avedit label.btn{display:inline-flex;flex-direction:row;color:var(--ink);font-size:inherit}
+textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px;resize:vertical}
+.sset{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.sset h3{margin:0;font-size:15px}
+.sset.danger{border-color:#e8b4ae}
+.sset .btn{align-self:flex-start}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:var(--bg);padding:8px 16px;font:inherit;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.stc{font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;background:var(--bg);border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.st-accepted{color:#1e7d4f;border-color:#1e7d4f}
+.st-declined{color:#c0392b;border-color:#e8b4ae}
