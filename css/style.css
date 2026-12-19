@@ -98,6 +98,7 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .offin input{flex:1;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;color:var(--ink);width:100%;min-width:0}
 .offbox .err{color:#c0392b}
 .offbox .btn:disabled{opacity:.45;cursor:not-allowed}
-.offpicks{display:flex;gap:10px;flex-wrap:wrap}
-.offpk{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-.offpk span{margin-top:-1px;font-size:10.5px;font-weight:700;color:#c0392b;padding-right:12px;letter-spacing:.2px;line-height:1}
+.offpicks{display:flex;gap:12px;flex-wrap:wrap;padding-top:8px}
+.offpk{position:relative;font-weight:600;padding:8px 16px;transition:background .15s,color .15s,border-color .15s}
+.offtag{position:absolute;top:-9px;right:-8px;background:var(--ac);color:var(--on);font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:rotate(4deg);pointer-events:none}
+.offpk.on .offtag{box-shadow:0 0 0 2px var(--bg)}

@@ -11,12 +11,12 @@ if(v<lo)return {ok:false,txt:(lo===offMin(p)?t('offLow'):rng)};
 if(v>hi)return {ok:false,txt:t('offHigh')+' · '+rng};
 const pct=Math.round((1-v/p)*100);return {ok:true,txt:(pct>0?pct+'% '+t('offOff')+' · ':'')+rng}}
 function offBox(p,lo,hi,val,act,label){const h=offHint(lo,hi,p,val),chips=[5,10,15].map(x=>Math.round(p*(100-x)/100)).filter(v=>v>=lo&&v<=hi);
-return `<div class="offbox" data-lo="${lo}" data-hi="${hi}" data-p="${p}">${chips.length?`<div class="offpicks">${chips.map(v=>`<div class="offpk"><button type="button" class="chip" data-a="offpick" data-id="${v}">${baht(v)}</button><span>−${Math.round((1-v/p)*100)}%</span></div>`).join('')}</div>`:''}
+return `<div class="offbox" data-lo="${lo}" data-hi="${hi}" data-p="${p}">${chips.length?`<div class="offpicks">${chips.map(v=>`<button type="button" class="chip offpk${v===val?' on':''}" data-a="offpick" data-id="${v}" aria-pressed="${v===val}">${baht(v)}<span class="offtag">−${Math.round((1-v/p)*100)}%</span></button>`).join('')}</div>`:''}
 <label class="offin"><span>฿</span><input id="offv" type="number" inputmode="numeric" min="${lo}" max="${hi}" step="1" value="${val}" aria-label="${t('offAmt')}"></label>
 <div class="sub${h.ok?'':' err'}" id="offhint">${esc(h.txt)}</div><button class="btn" data-a="${act}" id="offgo"${h.ok?'':' disabled'}>${label}</button></div>`}
 // re-check the amount as it's typed; offVal() gives the amount if it's allowed, else 0
 function offCheck(){const b=$('.offbox'),i=$('#offv');if(!b||!i)return 0;const v=Math.round(+i.value),h=offHint(+b.dataset.lo,+b.dataset.hi,+b.dataset.p,v);
-const e=$('#offhint');e.textContent=h.txt;e.classList.toggle('err',!h.ok);$('#offgo').disabled=!h.ok;return h.ok?v:0}
+document.querySelectorAll("[data-a=offpick]").forEach(c=>{const on=+c.dataset.id===v;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)});const e=$('#offhint');e.textContent=h.txt;e.classList.toggle('err',!h.ok);$('#offgo').disabled=!h.ok;return h.ok?v:0}
 const offVal=()=>offCheck();
 document.addEventListener('input',e=>{if(e.target.id==='offv')offCheck()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a=offpick]');if(el){$('#offv').value=el.dataset.id;offCheck()}});
