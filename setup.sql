@@ -167,3 +167,6 @@ revoke all on function make_offer(bigint, int) from public, anon;
 grant execute on function make_offer(bigint, int) to authenticated;
 revoke all on function respond_offer(bigint, text, int) from public, anon;
 grant execute on function respond_offer(bigint, text, int) to authenticated;
+
+-- Tell Supabase's API about the new functions straight away
+notify pgrst, 'reload schema';
