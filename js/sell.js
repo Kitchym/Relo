@@ -23,7 +23,8 @@ im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.
 c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
 document.addEventListener('change',async e=>{const g=e.target;if(g.id!=='file'||!g.files.length)return;
 const ps=S.f.photos=S.f.photos||[],room=PHMAX-ps.length,files=[...g.files].slice(0,room);if(g.files.length>room)toast(t('phMax'));
-const out=await Promise.all(files.map(shrink));out.forEach(d=>{if(d)ps.push(d)});render()});
+const out=await Promise.all(files.map(shrink));out.forEach(d=>{if(d)ps.push(d)});render();
+if(out.includes(null))toast(t('phBad'))}); // e.g. iPhone HEIC photos on a computer
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a=phrm],[data-a=phcov]');if(!el)return;const ps=S.f.photos||[],k=+el.dataset.id;
 if(el.dataset.a==='phrm')ps.splice(k,1);else if(k>0)ps.unshift(ps.splice(k,1)[0]); // tap a photo: make it the cover
 render()});

@@ -34,10 +34,10 @@ if(first)rdSave();S.nt.un=un;ntPaint()}
 function ntNew(m){if(!S.u||m.sender===S.u.id)return;
 const open=S.v==='inbox'&&S.ib.th===m.offer;
 if(open&&!document.hidden){RD[m.offer]=Math.max(RD[m.offer]||0,m.id);rdSave()}else{S.nt.un[m.offer]=(S.nt.un[m.offer]||0)+1;ntPaint()}
-const alert=o=>{const title=o&&o.listings?o.listings.title:'Relo',body=m.body[0]==='§'?evText(m,o||{}):m.body;
+const ev=m.body[0]==='§',alert=o=>{const title=(ev?'🏷️ ':'')+(o&&o.listings?o.listings.title:'Relo'),body=m.body[0]==='§'?evText(m,o||{}):m.body;
 if(document.hidden&&canNotify()&&Notification.permission==='granted'){const n=new Notification(title,{body,tag:'relo-'+m.offer});
 n.onclick=()=>{window.focus();S.d=null;S.v='inbox';openThread(m.offer);n.close()}}
-else if(!open)toast(`💬 ${title}: ${body.length>60?body.slice(0,60)+'…':body}`)};
+else if(!open)toast(`${ev?'':'💬 '}${title}: ${body.length>60?body.slice(0,60)+'…':body}`)};
 const o=S.ib.offers.find(x=>x.id===m.offer);
 // offer steps change the chat's status, and a brand-new chat isn't in the list yet: reload the list
 if(!o||m.body[0]==='§')loadOffers().then(()=>{alert(S.ib.offers.find(x=>x.id===m.offer));ntPaint()});else alert(o)}
