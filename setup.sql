@@ -141,7 +141,7 @@ begin
     if act = 'accept' then update offers set status = 'accepted' where id = oid;
     elsif act = 'decline' then update offers set status = 'declined' where id = oid;
     elsif act = 'counter' then
-      if amt is null or amt <= o.amount or amt >= case when o.status = 'declined' then p else coalesce(o.counter, p) end then
+      if amt is null or amt <= o.amount or amt >= (case when o.status = 'declined' then p else coalesce(o.counter, p) end) then
         raise exception 'A counteroffer must be above the buyer''s offer and below your last price'; end if;
       update offers set status = 'countered', counter = amt where id = oid;
     else raise exception 'Unknown action'; end if;
