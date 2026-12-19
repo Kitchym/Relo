@@ -1,9 +1,9 @@
-/* Baskets: "Add to basket" always puts items in the main basket (S.bks[0]); personal baskets are optional extra groupings.
+/* Baskets: "Add to basket" always puts items in the main basket (S.bks[0]); custom baskets are optional extra groupings.
    Check out any basket (PromptPay mockup, like Buy now).
    S.bks = [{id, name, items:[{id, price}]}]; price is the listed price, or the deal price from an accepted offer.
    S.cb = the basket you're looking at. Kept on this device (localStorage 'relo_bks'). Items are one-offs: no quantities. */
-const BK={en:{basket:'Basket',baskets:'Baskets',bkAdd:'Add to basket',bkIn:'In basket ✓',bkInN:'In {n} baskets ✓',bkAddTo:'Personal baskets',bkAdded:'Added to',bkGone:'Removed from basket',bkEmpty:'This basket is empty. Tap “Add to basket” on anything you like.',bkShop:'Browse items',bkDeal:'Deal price',bkParcels:'parcels',bkParcel:'parcel',bkCheckout:'Check out',bkPaid:'I’ve paid',bkDone:'Order placed (demo). Thank you!',bkSeller:'From',bkDealAdd:'Add to basket at',bkScan:'Scan to pay the total',bkNew:'New basket',bkName:'Basket name',bkCreate:'Create',bkSave:'Save',bkRen:'Rename',bkDel:'Delete basket',bkDelQ:'Delete “{n}” and everything in it?',bkDone2:'Done',bkItems:'items',bkItem:'item',bkPh:'e.g. Birthday gifts',bkPers:'Also add to a personal basket',bkAlso:'Also in',bkChange:'change',bkPersHint:'Everything stays in your main basket too. Personal baskets just help you sort things.',bkMainHint:'Everything you add is here. Your personal baskets are in the tabs above.'},
-th:{basket:'ตะกร้า',baskets:'ตะกร้า',bkAdd:'ใส่ตะกร้า',bkIn:'อยู่ในตะกร้า ✓',bkInN:'อยู่ใน {n} ตะกร้า ✓',bkAddTo:'ตะกร้าส่วนตัว',bkAdded:'ใส่แล้วใน',bkGone:'นำออกจากตะกร้าแล้ว',bkEmpty:'ตะกร้านี้ว่างอยู่ กด “ใส่ตะกร้า” ที่สินค้าที่ชอบได้เลย',bkShop:'ดูสินค้า',bkDeal:'ราคาที่ตกลง',bkParcels:'พัสดุ',bkParcel:'พัสดุ',bkCheckout:'ชำระเงิน',bkPaid:'ชำระแล้ว',bkDone:'สั่งซื้อแล้ว (เดโม) ขอบคุณ!',bkSeller:'จาก',bkDealAdd:'ใส่ตะกร้าที่ราคา',bkScan:'สแกนเพื่อชำระยอดรวม',bkNew:'ตะกร้าใหม่',bkName:'ชื่อตะกร้า',bkCreate:'สร้าง',bkSave:'บันทึก',bkRen:'เปลี่ยนชื่อ',bkDel:'ลบตะกร้า',bkDelQ:'ลบ “{n}” และของทั้งหมดในตะกร้านี้?',bkDone2:'เสร็จ',bkItems:'ชิ้น',bkItem:'ชิ้น',bkPh:'เช่น ของขวัญวันเกิด',bkPers:'ใส่ตะกร้าส่วนตัวด้วย',bkAlso:'อยู่ใน',bkChange:'เปลี่ยน',bkPersHint:'ของทุกชิ้นยังอยู่ในตะกร้าหลักด้วย ตะกร้าส่วนตัวไว้ช่วยจัดกลุ่ม',bkMainHint:'ของทุกชิ้นที่ใส่ตะกร้าอยู่ที่นี่ ตะกร้าส่วนตัวอยู่ในแท็บด้านบน'}};
+const BK={en:{basket:'Basket',baskets:'Baskets',bkAdd:'Add to basket',bkIn:'In basket ✓',bkInN:'In {n} baskets ✓',bkAddTo:'My custom baskets',bkAdded:'Added to',bkGone:'Removed from basket',bkEmpty:'This basket is empty. Tap “Add to basket” on anything you like.',bkShop:'Browse items',bkDeal:'Deal price',bkParcels:'parcels',bkParcel:'parcel',bkCheckout:'Check out',bkPaid:'I’ve paid',bkDone:'Order placed (demo). Thank you!',bkSeller:'From',bkDealAdd:'Add to basket at',bkScan:'Scan to pay the total',bkNew:'New basket',bkName:'Basket name',bkCreate:'Create',bkSave:'Save',bkRen:'Rename',bkDel:'Delete basket',bkDelQ:'Delete “{n}” and everything in it?',bkDone2:'Done',bkItems:'items',bkItem:'item',bkPh:'e.g. Birthday gifts',bkPers:'Add to my custom basket',bkAlso:'Also in',bkChange:'change',bkPersHint:'Everything stays in your main basket too. Custom baskets just help you sort things.',bkMainHint:'Everything you add is here. Your custom baskets are in the tabs above.'},
+th:{basket:'ตะกร้า',baskets:'ตะกร้า',bkAdd:'ใส่ตะกร้า',bkIn:'อยู่ในตะกร้า ✓',bkInN:'อยู่ใน {n} ตะกร้า ✓',bkAddTo:'ตะกร้าของฉัน',bkAdded:'ใส่แล้วใน',bkGone:'นำออกจากตะกร้าแล้ว',bkEmpty:'ตะกร้านี้ว่างอยู่ กด “ใส่ตะกร้า” ที่สินค้าที่ชอบได้เลย',bkShop:'ดูสินค้า',bkDeal:'ราคาที่ตกลง',bkParcels:'พัสดุ',bkParcel:'พัสดุ',bkCheckout:'ชำระเงิน',bkPaid:'ชำระแล้ว',bkDone:'สั่งซื้อแล้ว (เดโม) ขอบคุณ!',bkSeller:'จาก',bkDealAdd:'ใส่ตะกร้าที่ราคา',bkScan:'สแกนเพื่อชำระยอดรวม',bkNew:'ตะกร้าใหม่',bkName:'ชื่อตะกร้า',bkCreate:'สร้าง',bkSave:'บันทึก',bkRen:'เปลี่ยนชื่อ',bkDel:'ลบตะกร้า',bkDelQ:'ลบ “{n}” และของทั้งหมดในตะกร้านี้?',bkDone2:'เสร็จ',bkItems:'ชิ้น',bkItem:'ชิ้น',bkPh:'เช่น ของขวัญวันเกิด',bkPers:'ใส่ตะกร้าของฉัน',bkAlso:'อยู่ใน',bkChange:'เปลี่ยน',bkPersHint:'ของทุกชิ้นยังอยู่ในตะกร้าหลักด้วย ตะกร้าของฉันไว้ช่วยจัดกลุ่ม',bkMainHint:'ของทุกชิ้นที่ใส่ตะกร้าอยู่ที่นี่ ตะกร้าของฉันอยู่ในแท็บด้านบน'}};
 const bt=k=>BK[L][k];
 
 // load (older versions kept a single basket in 'relo_bk')
@@ -13,7 +13,7 @@ S.bks=d.bks;S.cb=S.bks.some(b=>b.id===d.cb)?d.cb:S.bks[0].id})();
 S.bkPay=false;S.bkEd=null; // checkout screen open? / 'new' or 'ren' while typing a basket name
 const bkSave=()=>{try{localStorage.setItem('relo_bks',JSON.stringify({bks:S.bks,cb:S.cb}))}catch(e){}};
 const curBk=()=>S.bks.find(b=>b.id===S.cb)||S.bks[0];
-// S.bks[0] is the main basket: "Add to basket" always puts things here. The others are optional personal baskets.
+// S.bks[0] is the main basket: "Add to basket" always puts things here. The others are optional custom baskets.
 const MAIN=()=>S.bks[0],isMain=b=>b===S.bks[0];
 const bkName=b=>isMain(b)?bt('basket'):b.name||bt('basket')+' '+(S.bks.indexOf(b)+1);
 // a basket's entries whose item still exists, with the item attached
@@ -30,10 +30,10 @@ const bkBtn=()=>{const n=bkRows(MAIN()).length;return `<button class="bkbtn${S.v
 
 // item page button: always adds to the main basket (or opens it, once the item is in)
 const bkItemBtn=i=>`<button class="btn o" data-a="bkadd" data-id="${i.id}">${inBk(i.id,MAIN())?bt('bkIn'):bt('bkAdd')}</button>`;
-// item page, small link under the buttons: optionally also put it in a personal basket
+// item page, small link under the buttons: optionally also put it in a custom basket
 function bkMore(i){const w=S.bks.slice(1).filter(b=>inBk(i.id,b));
 return `<button class="bklnk" data-a="bkpick">${w.length?`${bt('bkAlso')} <b>${esc(w.map(bkName).join(', '))}</b> · ${bt('bkChange')}`:'+ '+bt('bkPers')}</button>`}
-// item page, "which personal basket?" step: tick baskets, or make a new one
+// item page, "which custom basket?" step: tick baskets, or make a new one
 function bkPickHTML(i){return `<div class="in"><h2>${bt('bkAddTo')}</h2><div class="sub">${bt('bkPersHint')}</div>${S.bks.length>1?`<div class="bkpick">${S.bks.slice(1).map(b=>{const on=inBk(i.id,b);return `<button type="button" class="bopt" data-a="bktog" data-id="${b.id}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span><span>${esc(bkName(b))}</span><span class="sub" style="margin-left:auto">${bkRows(b).length} ${bkRows(b).length===1?bt('bkItem'):bt('bkItems')}</span></button>`}).join('')}</div>`:''}
 ${S.bkEd==='new'||S.bks.length===1?`<div class="acts"><input class="pi" id="bknm" style="flex:1;width:auto" maxlength="30" placeholder="${esc(bt('bkPh'))}" aria-label="${bt('bkName')}"><button class="btn" data-a="bkmk" data-id="${i.id}">${bt('bkCreate')}</button></div>`:`<button class="chip" style="align-self:flex-start" data-a="bknewin">+ ${bt('bkNew')}</button>`}
 <button class="btn" data-a="view">${bt('bkDone2')}</button></div>`}
@@ -69,7 +69,7 @@ else if(a==='bksel'){S.cb=id;S.bkEd=null;bkSave();render()}
 else if(a==='bknew'||a==='bkren'){S.bkEd=a==='bknew'?'new':'ren';render();const i=$('#bknm');if(i){i.focus();i.select()}}
 else if(a==='bkok')bkNameOk();
 else if(a==='bkx'){S.bkEd=null;render()}
-else if(a==='bkdel'){const b=curBk();if(isMain(b))return; // personal baskets only; their items stay in the main basket
+else if(a==='bkdel'){const b=curBk();if(isMain(b))return; // custom baskets only; their items stay in the main basket
 S.bks=S.bks.filter(x=>x!==b);if(!S.bks.length)S.bks=[{id:'b1',name:'',items:[]}];S.cb=S.bks[0].id;bkSave();render()}
 else if(a==='bkrm'){const b=curBk();(isMain(b)?S.bks:[b]).forEach(x=>x.items=x.items.filter(y=>y.id!==+id)); // out of the main basket = out of every basket
 bkSave();render();toast(bt('bkGone'))}
