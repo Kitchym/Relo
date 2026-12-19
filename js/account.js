@@ -28,6 +28,7 @@ const mrow=(a,id,ic,title,sub,extra='')=>`<button class="mrow" data-a="${a}" dat
 /* ---------- Account home ---------- */
 function accountHTML(){if(!S.me||S.me.uid!==S.u.id)meLoad();
 if(S.as==='edit')return editHTML();if(S.as==='offers')return myOffersHTML();if(S.as==='settings')return settingsHTML();
+if(S.as==='addr')return addrListHTML();if(S.as==='addrEdit')return addrFormHTML(); // addr.js
 const me=S.me||{},name=myName(),d=myData(),mo=myOffers(),mot=mo.filter(myTurn).length,bk=MAIN().items.length;
 const since=new Date(S.u.created_at||Date.now()).toLocaleDateString(L==='th'?'th-TH':'en-GB',{month:'long',year:'numeric'});
 return `<div class="prof">${avatar(me.avatar,name||S.u.email,'big')}<div class="lin"><b class="pname">${esc(name||ac('noName'))}</b><span class="sub">${esc(S.u.email)}</span>${me.bio?`<span class="pbio">${esc(me.bio)}</span>`:''}<span class="sub">${me.loc?'📍 '+esc(me.loc)+' · ':''}${ac('since')} ${since}</span></div></div>
@@ -37,6 +38,7 @@ return `<div class="prof">${avatar(me.avatar,name||S.u.email,'big')}<div class="
 ${mrow('acgo','offers','🏷️',ac('myOff'),mo.length?ac('myOffN').replace('{n}',mo.length):ac('myOffNone'),mot?`<span class="badge">${u('yourTurn')}</span>`:'')}
 ${mrow('nav','saved','♥',t('saved'),ac('savedN').replace('{n}',S.saved.size))}
 ${mrow('nav','basket','🛍️',bt('basket'),ac('bkN').replace('{n}',bk))}
+${mrow('acgo','addr','📍',ad('addrs'),S.ads&&S.ads.length?ad('addrN').replace('{n}',S.ads.length):ad('addrSub'))}
 ${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}</div>
 <button class="btn o" style="width:100%;margin-top:16px" data-a="logout">${u('logout')}</button>`}
 
