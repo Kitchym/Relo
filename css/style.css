@@ -93,3 +93,8 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .szgo:hover{background:var(--bg);color:var(--ink)}
 .bopt.ssrow{flex-direction:column;align-items:flex-start;gap:0}
 .bopt.ssrow .sub{white-space:normal}
+.offbox{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.offin{display:flex;flex-direction:row;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:12px;padding:6px 12px;background:var(--sf);font-size:22px;font-weight:600}
+.offin input{flex:1;margin:0;padding:0;border:0;outline:0;background:none;font:inherit;color:var(--ink);width:100%;min-width:0}
+.offbox .err{color:#c0392b}
+.offbox .btn:disabled{opacity:.45;cursor:not-allowed}
