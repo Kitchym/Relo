@@ -47,8 +47,6 @@ if(!rows.length)return tabs+head+`<div class="empty">${bt('bkEmpty')}<br><br><bu
 const by={};rows.forEach(x=>{(by[x.i.sel]=by[x.i.sel]||[]).push(x)});const sellers=Object.keys(by),fee=SH[S.ship][1];
 const sub=rows.reduce((s,x)=>s+x.price,0),ship=fee*sellers.length,tot=sub+ship;
 const sum=`<div class="tot"><span>${t('itemP')} (${rows.length})</span><span>${baht(sub)}</span></div><div class="tot"><span>${t('shipP')} (${SH[S.ship][0]} · ${sellers.length} ${sellers.length>1?bt('bkParcels'):bt('bkParcel')})</span><span>${baht(ship)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(tot)}</b></div>`;
-if(S.bkPay)return `<h2>${t('pay')} · ${esc(bkName(b))}</h2><div class="bkpay">${shipTo()}${shipPick()}<div style="display:grid;place-items:center">${qr()}</div><div class="sub" style="text-align:center">${bt('bkScan')}</div>${sum}
-<div class="sub">${t('demo')}</div><div class="acts"><button class="btn" style="flex:1" data-a="bkpaid">${bt('bkPaid')}</button><button class="btn o" data-a="bkback">${t('back')}</button></div></div>`;
 return tabs+head+sellers.map(s=>`<div class="bkgrp"><div class="bksel"><div class="av">${esc(s[0].toUpperCase())}</div>${bt('bkSeller')} <b>${esc(s)}</b></div>${by[s].map(x=>`<div class="bkrow"><div class="bkph" data-a="open" data-id="${x.i.id}" role="button" tabindex="0" aria-label="${esc(nm(x.i))}">${pic(x.i)}</div><div class="bkinfo" data-a="open" data-id="${x.i.id}"><span class="nm">${esc(nm(x.i))}</span><span class="sub">${esc(x.i.brand)} · ${t('g_'+x.i.g)} ${isz(x.i)}</span>${x.price<x.i.price?`<span class="bkdeal">${bt('bkDeal')}</span>`:''}</div><div class="bkpr">${x.price<x.i.price?`<s>${baht(x.i.price)}</s>`:''}<b>${baht(x.price)}</b></div><button class="bkx" data-a="bkrm" data-id="${x.i.id}" aria-label="${t('rm')}">×</button></div>`).join('')}</div>`).join('')
 +`<div class="bksum">${sum}<button class="btn" style="width:100%;margin-top:8px" data-a="bkpay">${bt('bkCheckout')} · ${baht(tot)}</button></div>`}
 
@@ -73,7 +71,6 @@ else if(a==='bkdel'){const b=curBk();if(isMain(b))return; // custom baskets only
 S.bks=S.bks.filter(x=>x!==b);if(!S.bks.length)S.bks=[{id:'b1',name:'',items:[]}];S.cb=S.bks[0].id;bkSave();render()}
 else if(a==='bkrm'){const b=curBk();(isMain(b)?S.bks:[b]).forEach(x=>x.items=x.items.filter(y=>y.id!==+id)); // out of the main basket = out of every basket
 bkSave();render();toast(bt('bkGone'))}
-else if(a==='bkpay'){S.bkPay=true;render();scrollTo(0,0)}
 else if(a==='bkback'){S.bkPay=false;render()}
 else if(a==='bkpaid'){const paid=curBk().items.map(x=>x.id);S.bks.forEach(b=>b.items=b.items.filter(x=>!paid.includes(x.id))); // bought: gone from every basket
 S.bkPay=false;bkSave();S.v='browse';render();scrollTo(0,0);toast(bt('bkDone'))}
