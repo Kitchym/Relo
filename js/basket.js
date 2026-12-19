@@ -1,39 +1,75 @@
-/* Basket: collect items, then check out together (PromptPay mockup, like Buy now).
-   Each entry is {id, price}; price is the listed price, or the deal price from an accepted offer.
-   Kept on this device (localStorage 'relo_bk'). Items are one-offs, so there are no quantities. */
-const BK={en:{basket:'Basket',bkAdd:'Add to basket',bkIn:'In basket ✓',bkAdded:'Added to basket',bkGone:'Removed from basket',bkEmpty:'Your basket is empty. Tap “Add to basket” on anything you like.',bkShop:'Browse items',bkDeal:'Deal price',bkParcels:'parcels',bkParcel:'parcel',bkCheckout:'Check out',bkPaid:'I’ve paid',bkDone:'Order placed (demo). Thank you!',bkSeller:'From',bkDealAdd:'Add to basket at',bkScan:'Scan to pay the total'},
-th:{basket:'ตะกร้า',bkAdd:'ใส่ตะกร้า',bkIn:'อยู่ในตะกร้า ✓',bkAdded:'ใส่ตะกร้าแล้ว',bkGone:'นำออกจากตะกร้าแล้ว',bkEmpty:'ตะกร้าว่างอยู่ กด “ใส่ตะกร้า” ที่สินค้าที่ชอบได้เลย',bkShop:'ดูสินค้า',bkDeal:'ราคาที่ตกลง',bkParcels:'พัสดุ',bkParcel:'พัสดุ',bkCheckout:'ชำระเงิน',bkPaid:'ชำระแล้ว',bkDone:'สั่งซื้อแล้ว (เดโม) ขอบคุณ!',bkSeller:'จาก',bkDealAdd:'ใส่ตะกร้าที่ราคา',bkScan:'สแกนเพื่อชำระยอดรวม'}};
+/* Baskets: collect items in one or more named baskets, then check out a basket (PromptPay mockup, like Buy now).
+   S.bks = [{id, name, items:[{id, price}]}]; price is the listed price, or the deal price from an accepted offer.
+   S.cb = the basket you're looking at. Kept on this device (localStorage 'relo_bks'). Items are one-offs: no quantities. */
+const BK={en:{basket:'Basket',baskets:'Baskets',bkAdd:'Add to basket',bkIn:'In basket ✓',bkInN:'In {n} baskets ✓',bkAddTo:'Add to which basket?',bkAdded:'Added to',bkGone:'Removed from basket',bkEmpty:'This basket is empty. Tap “Add to basket” on anything you like.',bkShop:'Browse items',bkDeal:'Deal price',bkParcels:'parcels',bkParcel:'parcel',bkCheckout:'Check out',bkPaid:'I’ve paid',bkDone:'Order placed (demo). Thank you!',bkSeller:'From',bkDealAdd:'Add to basket at',bkScan:'Scan to pay the total',bkNew:'New basket',bkName:'Basket name',bkCreate:'Create',bkSave:'Save',bkRen:'Rename',bkDel:'Delete basket',bkDelQ:'Delete “{n}” and everything in it?',bkDone2:'Done',bkItems:'items',bkItem:'item',bkPh:'e.g. Birthday gifts'},
+th:{basket:'ตะกร้า',baskets:'ตะกร้า',bkAdd:'ใส่ตะกร้า',bkIn:'อยู่ในตะกร้า ✓',bkInN:'อยู่ใน {n} ตะกร้า ✓',bkAddTo:'ใส่ตะกร้าไหน?',bkAdded:'ใส่แล้วใน',bkGone:'นำออกจากตะกร้าแล้ว',bkEmpty:'ตะกร้านี้ว่างอยู่ กด “ใส่ตะกร้า” ที่สินค้าที่ชอบได้เลย',bkShop:'ดูสินค้า',bkDeal:'ราคาที่ตกลง',bkParcels:'พัสดุ',bkParcel:'พัสดุ',bkCheckout:'ชำระเงิน',bkPaid:'ชำระแล้ว',bkDone:'สั่งซื้อแล้ว (เดโม) ขอบคุณ!',bkSeller:'จาก',bkDealAdd:'ใส่ตะกร้าที่ราคา',bkScan:'สแกนเพื่อชำระยอดรวม',bkNew:'ตะกร้าใหม่',bkName:'ชื่อตะกร้า',bkCreate:'สร้าง',bkSave:'บันทึก',bkRen:'เปลี่ยนชื่อ',bkDel:'ลบตะกร้า',bkDelQ:'ลบ “{n}” และของทั้งหมดในตะกร้านี้?',bkDone2:'เสร็จ',bkItems:'ชิ้น',bkItem:'ชิ้น',bkPh:'เช่น ของขวัญวันเกิด'}};
 const bt=k=>BK[L][k];
-S.bk=(()=>{try{return JSON.parse(localStorage.getItem('relo_bk'))||[]}catch(e){return[]}})();S.bkPay=false;
-const bkSave=()=>{try{localStorage.setItem('relo_bk',JSON.stringify(S.bk))}catch(e){}};
-const inBk=id=>S.bk.some(x=>x.id===id);
-// basket entries whose item still exists, with the item attached
-const bkRows=()=>S.bk.map(x=>({...x,i:items.find(i=>i.id===x.id)})).filter(x=>x.i);
-function bkAdd(id,price){const i=items.find(x=>x.id===id);if(!i)return;
-if(S.u&&i.sellerId===S.u.id){toast(u('own'));return}
-const e=S.bk.find(x=>x.id===id);if(e)e.price=Math.min(e.price,price||i.price);else S.bk.push({id,price:price||i.price});bkSave();toast(bt('bkAdded'))}
 
-// header button with the item count
+// load (older versions kept a single basket in 'relo_bk')
+(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('relo_bks'))}catch(e){}
+if(!d||!Array.isArray(d.bks)||!d.bks.length){let old=[];try{old=JSON.parse(localStorage.getItem('relo_bk'))||[]}catch(e){}d={bks:[{id:'b1',name:'',items:old}],cb:'b1'}}
+S.bks=d.bks;S.cb=S.bks.some(b=>b.id===d.cb)?d.cb:S.bks[0].id})();
+S.bkPay=false;S.bkEd=null; // checkout screen open? / 'new' or 'ren' while typing a basket name
+const bkSave=()=>{try{localStorage.setItem('relo_bks',JSON.stringify({bks:S.bks,cb:S.cb}))}catch(e){}};
+const curBk=()=>S.bks.find(b=>b.id===S.cb)||S.bks[0];
+const bkName=b=>b.name||bt('basket')+(S.bks.indexOf(b)>0?' '+(S.bks.indexOf(b)+1):'');
+// a basket's entries whose item still exists, with the item attached
+const bkRows=(b=curBk())=>b.items.map(x=>({...x,i:items.find(i=>i.id===x.id)})).filter(x=>x.i);
+const inBk=(id,b=curBk())=>b.items.some(x=>x.id===id);
+const bksWith=id=>S.bks.filter(b=>inBk(id,b));
+function bkAdd(id,price,b=curBk()){const i=items.find(x=>x.id===id);if(!i)return false;
+if(S.u&&i.sellerId===S.u.id){toast(u('own'));return false}
+const e=b.items.find(x=>x.id===id);if(e)e.price=Math.min(e.price,price||i.price);else b.items.push({id,price:price||i.price});bkSave();toast(bt('bkAdded')+' '+bkName(b));return true}
+function bkNewB(name){const b={id:'b'+Date.now().toString(36),name:(name||'').trim().slice(0,30),items:[]};S.bks.push(b);bkSave();return b}
+
+// header button: how many items are in the basket you're looking at
 const bkBtn=()=>{const n=bkRows().length;return `<button class="bkbtn${S.v==='basket'?' on':''}" data-a="nav" data-id="basket" aria-label="${bt('basket')}${n?' ('+n+')':''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1.4 11.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>${n?`<span class="bkn">${n}</span>`:''}</button>`};
 
-function basketHTML(){const rows=bkRows();
-if(!rows.length)return `<h2>${bt('basket')}</h2><div class="empty">${bt('bkEmpty')}<br><br><button class="btn o" data-a="nav" data-id="browse">${bt('bkShop')}</button></div>`;
+// item page button: one basket = add straight away; several = choose which (with ▾)
+function bkItemBtn(i){const w=bksWith(i.id),many=S.bks.length>1;
+const lab=!w.length?bt('bkAdd'):many?(w.length===1?'✓ '+bkName(w[0]):bt('bkInN').replace('{n}',w.length)):bt('bkIn');
+return `<button class="btn o" data-a="${many?'bkpick':'bkadd'}" data-id="${i.id}">${esc(lab)}${many?' ▾':''}</button>`}
+// item page, "which basket?" step: tick baskets, or make a new one
+function bkPickHTML(i){return `<div class="in"><h2>${bt('bkAddTo')}</h2><div class="bkpick">${S.bks.map(b=>{const on=inBk(i.id,b);return `<button type="button" class="bopt" data-a="bktog" data-id="${b.id}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span><span>${esc(bkName(b))}</span><span class="sub" style="margin-left:auto">${bkRows(b).length} ${bkRows(b).length===1?bt('bkItem'):bt('bkItems')}</span></button>`}).join('')}</div>
+${S.bkEd==='new'?`<div class="acts"><input class="pi" id="bknm" style="flex:1;width:auto" maxlength="30" placeholder="${esc(bt('bkPh'))}" aria-label="${bt('bkName')}"><button class="btn" data-a="bkmk" data-id="${i.id}">${bt('bkCreate')}</button></div>`:`<button class="chip" style="align-self:flex-start" data-a="bknewin">+ ${bt('bkNew')}</button>`}
+<button class="btn" data-a="view">${bt('bkDone2')}</button></div>`}
+
+function basketHTML(){const b=curBk(),rows=bkRows();
+const tabs=`<div class="chips bktabs" style="padding-left:0">${S.bks.map(x=>`<button class="chip${x.id===b.id?' on':''}" data-a="bksel" data-id="${x.id}">${esc(bkName(x))} <span class="bkc">${bkRows(x).length}</span></button>`).join('')}<button class="chip" data-a="bknew">+ ${bt('bkNew')}</button></div>`;
+const head=S.bkEd?`<div class="acts" style="margin:6px 0"><input class="pi" id="bknm" style="flex:1;width:auto" maxlength="30" value="${S.bkEd==='ren'?esc(b.name||bkName(b)):''}" placeholder="${esc(bt('bkPh'))}" aria-label="${bt('bkName')}"><button class="btn" data-a="bkok">${S.bkEd==='ren'?bt('bkSave'):bt('bkCreate')}</button><button class="btn o" data-a="bkx">${t('back')}</button></div>`
+:`<div class="bkhead"><h2>${esc(bkName(b))}</h2><button class="szgo" data-a="bkren" aria-label="${bt('bkRen')}">✎</button><button class="szgo" data-a="bkdel" aria-label="${bt('bkDel')}">🗑</button></div>`;
+if(!rows.length)return tabs+head+`<div class="empty">${bt('bkEmpty')}<br><br><button class="btn o" data-a="nav" data-id="browse">${bt('bkShop')}</button></div>`;
 // one parcel (and one shipping fee) per seller
 const by={};rows.forEach(x=>{(by[x.i.sel]=by[x.i.sel]||[]).push(x)});const sellers=Object.keys(by),fee=SH[S.ship][1];
 const sub=rows.reduce((s,x)=>s+x.price,0),ship=fee*sellers.length,tot=sub+ship;
-if(S.bkPay)return `<h2>${t('pay')}</h2><div class="bkpay"><div style="display:grid;place-items:center">${qr()}</div><div class="sub" style="text-align:center">${bt('bkScan')}</div>
-<div class="tot"><span>${t('itemP')} (${rows.length})</span><span>${baht(sub)}</span></div><div class="tot"><span>${t('shipP')} (${SH[S.ship][0]} × ${sellers.length})</span><span>${baht(ship)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(tot)}</b></div>
+const sum=`<div class="tot"><span>${t('itemP')} (${rows.length})</span><span>${baht(sub)}</span></div><div class="tot"><span>${t('shipP')} (${SH[S.ship][0]} · ${sellers.length} ${sellers.length>1?bt('bkParcels'):bt('bkParcel')})</span><span>${baht(ship)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(tot)}</b></div>`;
+if(S.bkPay)return `<h2>${t('pay')} · ${esc(bkName(b))}</h2><div class="bkpay">${shipPick()}<div style="display:grid;place-items:center">${qr()}</div><div class="sub" style="text-align:center">${bt('bkScan')}</div>${sum}
 <div class="sub">${t('demo')}</div><div class="acts"><button class="btn" style="flex:1" data-a="bkpaid">${bt('bkPaid')}</button><button class="btn o" data-a="bkback">${t('back')}</button></div></div>`;
-return `<h2>${bt('basket')} (${rows.length})</h2>${sellers.map(s=>`<div class="bkgrp"><div class="bksel"><div class="av">${esc(s[0].toUpperCase())}</div>${bt('bkSeller')} <b>${esc(s)}</b></div>${by[s].map(x=>`<div class="bkrow"><div class="bkph" data-a="open" data-id="${x.i.id}" role="button" tabindex="0" aria-label="${esc(nm(x.i))}">${pic(x.i)}</div><div class="bkinfo" data-a="open" data-id="${x.i.id}"><span class="nm">${esc(nm(x.i))}</span><span class="sub">${esc(x.i.brand)} · ${t('g_'+x.i.g)} ${isz(x.i)}</span>${x.price<x.i.price?`<span class="bkdeal">${bt('bkDeal')}</span>`:''}</div><div class="bkpr">${x.price<x.i.price?`<s>${baht(x.i.price)}</s>`:''}<b>${baht(x.price)}</b></div><button class="bkx" data-a="bkrm" data-id="${x.i.id}" aria-label="${t('rm')}">×</button></div>`).join('')}</div>`).join('')}
-<div class="sub" style="margin-top:12px">${t('ship')}</div><div class="ship">${SH.map((s,k)=>`<button class="${k===S.ship?'on':''}" data-a="ship" data-id="${k}">${s[0]}<br><b>฿${s[1]}</b></button>`).join('')}</div>
-<div class="bksum"><div class="tot"><span>${t('itemP')} (${rows.length})</span><span>${baht(sub)}</span></div><div class="tot"><span>${t('shipP')} (${sellers.length} ${sellers.length>1?bt('bkParcels'):bt('bkParcel')})</span><span>${baht(ship)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(tot)}</b></div>
-<button class="btn" style="width:100%;margin-top:8px" data-a="bkpay">${bt('bkCheckout')} · ${baht(tot)}</button></div>`}
+return tabs+head+sellers.map(s=>`<div class="bkgrp"><div class="bksel"><div class="av">${esc(s[0].toUpperCase())}</div>${bt('bkSeller')} <b>${esc(s)}</b></div>${by[s].map(x=>`<div class="bkrow"><div class="bkph" data-a="open" data-id="${x.i.id}" role="button" tabindex="0" aria-label="${esc(nm(x.i))}">${pic(x.i)}</div><div class="bkinfo" data-a="open" data-id="${x.i.id}"><span class="nm">${esc(nm(x.i))}</span><span class="sub">${esc(x.i.brand)} · ${t('g_'+x.i.g)} ${isz(x.i)}</span>${x.price<x.i.price?`<span class="bkdeal">${bt('bkDeal')}</span>`:''}</div><div class="bkpr">${x.price<x.i.price?`<s>${baht(x.i.price)}</s>`:''}<b>${baht(x.price)}</b></div><button class="bkx" data-a="bkrm" data-id="${x.i.id}" aria-label="${t('rm')}">×</button></div>`).join('')}</div>`).join('')
++`<div class="bksum">${sum}<button class="btn" style="width:100%;margin-top:8px" data-a="bkpay">${bt('bkCheckout')} · ${baht(tot)}</button></div>`}
+
+// finish typing a basket name (Create / Save / Enter)
+function bkNameOk(){const v=($('#bknm')||{}).value||'';
+if(S.bkEd==='ren'){curBk().name=v.trim().slice(0,30);bkSave()}else{S.cb=bkNewB(v).id;bkSave()}
+S.bkEd=null;render()}
+function bkMakeIn(itemId){const b=bkNewB(($('#bknm')||{}).value);S.bkEd=null;bkAdd(itemId,0,b);render()}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
-if(a==='nav'){S.bkPay=false}
-if(a==='bkadd'){const n=+id;if(inBk(n)){S.d=null;S.v='basket';render();scrollTo(0,0)}else{bkAdd(n,+el.dataset.p||0);render();if(S.v==='inbox')paintMsgs()}}
-else if(a==='bkrm'){S.bk=S.bk.filter(x=>x.id!==+id);bkSave();render();toast(bt('bkGone'))}
+if(a==='nav'){S.bkPay=false;S.bkEd=null}
+if(a==='bkadd'){const n=+id;if(inBk(n)&&S.bks.length===1){S.d=null;S.v='basket';render();scrollTo(0,0)}else{bkAdd(n,+el.dataset.p||0);render();if(S.v==='inbox')paintMsgs()}}
+else if(a==='bkpick'){S.d.m='bk';S.bkEd=null;render()}
+else if(a==='bktog'){const b=S.bks.find(x=>x.id===id),n=S.d.id;if(inBk(n,b)){b.items=b.items.filter(x=>x.id!==n);bkSave();toast(bt('bkGone'))}else bkAdd(n,0,b);render()}
+else if(a==='bknewin'){S.bkEd='new';render();const i=$('#bknm');if(i)i.focus()}
+else if(a==='bkmk')bkMakeIn(+id);
+else if(a==='bksel'){S.cb=id;S.bkEd=null;bkSave();render()}
+else if(a==='bknew'||a==='bkren'){S.bkEd=a==='bknew'?'new':'ren';render();const i=$('#bknm');if(i){i.focus();i.select()}}
+else if(a==='bkok')bkNameOk();
+else if(a==='bkx'){S.bkEd=null;render()}
+else if(a==='bkdel'){const b=curBk();if(b.items.length&&!confirm(bt('bkDelQ').replace('{n}',bkName(b))))return;
+S.bks=S.bks.filter(x=>x!==b);if(!S.bks.length)S.bks=[{id:'b1',name:'',items:[]}];S.cb=S.bks[0].id;bkSave();render()}
+else if(a==='bkrm'){const b=curBk();b.items=b.items.filter(x=>x.id!==+id);bkSave();render();toast(bt('bkGone'))}
 else if(a==='bkpay'){S.bkPay=true;render();scrollTo(0,0)}
 else if(a==='bkback'){S.bkPay=false;render()}
-else if(a==='bkpaid'){S.bk=[];S.bkPay=false;bkSave();S.v='browse';render();scrollTo(0,0);toast(bt('bkDone'))}
+else if(a==='bkpaid'){curBk().items=[];S.bkPay=false;bkSave();S.v='browse';render();scrollTo(0,0);toast(bt('bkDone'))}
 });
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.id!=='bknm')return;if(S.d&&S.d.m==='bk')bkMakeIn(S.d.id);else bkNameOk()});

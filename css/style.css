@@ -137,3 +137,10 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .iacts{flex-wrap:wrap}
 .iacts>.btn{flex:1 1 calc(50% - 8px);white-space:nowrap}
 .iacts>.btn.o[data-a=save]{flex:0 0 auto}
+.bktabs{padding-top:0}
+.bkc{display:inline-block;min-width:18px;font-size:11px;font-weight:700;border-radius:9px;padding:0 5px;margin-left:2px;background:var(--bg);color:var(--mu);text-align:center}
+.chip.on .bkc{background:var(--ac);color:var(--on)}
+.bkhead{display:flex;align-items:center;gap:4px;margin-top:6px}
+.bkhead h2{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkpick{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:12px;padding:4px;background:var(--sf)}
+.bkhead .szgo{font-size:17px;padding:6px 9px;color:var(--ink);border:1px solid var(--ln);background:var(--sf);border-radius:10px}
