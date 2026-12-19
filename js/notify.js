@@ -41,13 +41,13 @@ setInterval(ntPoll,15000);
 function ntNew(m){if(!S.u||m.sender===S.u.id||S.nt.seen.has(m.id))return;S.nt.seen.add(m.id);S.nt.max=Math.max(S.nt.max,m.id);
 const open=S.v==='inbox'&&S.ib.th===m.offer;
 if(open&&!document.hidden){RD[m.offer]=Math.max(RD[m.offer]||0,m.id);rdSave()}else{S.nt.un[m.offer]=(S.nt.un[m.offer]||0)+1;ntPaint()}
-const ev=m.body[0]==='§',alert=o=>{const title=(ev?'🏷️ ':'')+(o&&o.listings?o.listings.title:'Relo'),body=m.body[0]==='§'?evText(m,o||{}):m.body;
+const ev=m.body[0]==='§',alert=o=>{const title=(ev?'🏷️ ':'')+(o?chatNameText(o)+(o.listings?' · '+o.listings.title:''):'Relo'),body=m.body[0]==='§'?evText(m,o||{}):m.body;
 if(document.hidden&&canNotify()&&Notification.permission==='granted'){const n=new Notification(title,{body,tag:'relo-'+m.offer});
 n.onclick=()=>{window.focus();S.d=null;S.v='inbox';openThread(m.offer);n.close()}}
 else if(!open)toast(`${ev?'':'💬 '}${title}: ${body.length>60?body.slice(0,60)+'…':body}`)};
 const o=S.ib.offers.find(x=>x.id===m.offer);
 // offer steps change the chat's status, and a brand-new chat isn't in the list yet: reload the list
-if(!o||m.body[0]==='§')loadOffers().then(()=>{alert(S.ib.offers.find(x=>x.id===m.offer));ntPaint()});else alert(o)}
+if(!o||m.body[0]==='§')loadOffers().then(loadNames).then(()=>{alert(S.ib.offers.find(x=>x.id===m.offer));ntPaint()});else alert(o)}
 
 // start / stop when you log in / out
 function ntUser(){if(!sb)return;const id=S.u?S.u.id:null;if(id===S.nt.uid)return;

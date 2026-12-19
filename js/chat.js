@@ -34,7 +34,7 @@ if(i.sellerId===S.u.id){render();toast(u('own'));return}
 const r=await sb.rpc('make_offer',{lid:i.db,amt:amount});
 if(r.error){render();toast(needSql(r));return}
 S.v='inbox';await loadOffers();openThread(r.data.id);toast(t('sent')+' '+baht(amount))}
-function loadOffers(){if(!sb||!S.u)return Promise.resolve();return sb.from('offers').select('*,listings(title,price)').order('id',{ascending:false}).then(r=>{if(r.error)toast(r.error.message);S.ib.offers=r.data||[];if(S.v==='inbox'&&!S.ib.th)render()})}
+function loadOffers(){if(!sb||!S.u)return Promise.resolve();return sb.from('offers').select('*,listings(title,price)').order('id',{ascending:false}).then(r=>{if(r.error)toast(r.error.message);S.ib.offers=r.data||[];if(S.v==='inbox'&&!S.ib.th)render();loadNames()})}
 
 // Whose move is it? pending = seller answers the buyer's offer; countered = buyer answers the seller's counteroffer
 const myTurn=o=>(o.status==='pending'&&o.seller===S.u.id)||(o.status==='countered'&&o.buyer===S.u.id);
@@ -53,9 +53,9 @@ return r&&r[0]<=r[1]?r:null}
 function inboxHTML(){const b=S.ib;if(!S.u)return `<div class="empty">${u('loginFirst')}<br><br><button class="btn" data-a="nav" data-id="account">${u('acct')}</button></div>`;
 if(b.th)return threadHTML();
 if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${u('noOff')}</div>`;
-return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}${inboxFilterBar()}<div style="display:flex;flex-direction:column;gap:8px">${inboxList().map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
+return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}${unAsk()}${inboxFilterBar()}<div style="display:flex;flex-direction:column;gap:8px">${inboxList().map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><div class="cname"><b>${chatName(o)}</b><span>· ${esc(o.listings?o.listings.title:'')}</span></div><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
 function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0;
-return `<button class="btn o" data-a="tback">${t('back')}</button>${lstCard(o)}
+return `<div class="thead"><button class="btn o" data-a="tback">${t('back')}</button><div class="lin"><b class="tname">${chatName(o)}</b><span class="sub">${roleOf(o)} · ${esc(o.listings?o.listings.title:'')}</span></div></div>${lstCard(o)}
 <div class="sub">${esc(offState(o))}</div>
 <div id="msgs" class="msgs"></div><div class="acts"><input id="mi" class="pi" style="flex:1;width:auto" placeholder="${u('typeMsg')}" maxlength="1000"><button class="btn" data-a="msg">${u('send')}</button></div>`}
 // The reply card that sits in the chat right under the latest offer: Accept / Counter / Decline (and the price box), or "Waiting for…"

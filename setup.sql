@@ -187,3 +187,13 @@ create policy "photos upload own" on storage.objects for insert to authenticated
 drop policy if exists "photos delete own" on storage.objects;
 create policy "photos delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 7. Usernames (same as upgrade-usernames.sql)
+create unique index if not exists profiles_name_unique on profiles (lower(name)) where name <> 'user';
+
+-- 3 to 20 characters, no spaces.
+alter table profiles drop constraint if exists profiles_name_format;
+alter table profiles add constraint profiles_name_format
+  check (name = 'user' or (char_length(name) between 3 and 20 and name !~ '\s')) not valid;
+
+notify pgrst, 'reload schema';
