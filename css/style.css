@@ -259,3 +259,7 @@ textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var
 .stc{font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;background:var(--bg);border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
 .st-accepted{color:#1e7d4f;border-color:#1e7d4f}
 .st-declined{color:#c0392b;border-color:#e8b4ae}
+.authseg{display:flex;width:100%;margin:0 0 4px}
+.authseg button{flex:1;padding:10px}
+.okmsg{color:#1e7d4f;background:#e8f6ee;border:1px solid #b6e2c8;border-radius:10px;padding:8px 12px;font-size:14px}
+.lnk{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}

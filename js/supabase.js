@@ -16,11 +16,32 @@ catch(e){toast(/bucket|not found|row-level|policy|unauthorized/i.test(e.message|
 const r=await sb.from('listings').insert({title:it.en,price:it.price,data:{brand:it.brand,cat:it.cat,size:it.size,cond:it.cond,g:it.g,clr:it.clr,loc:it.loc,photos}});
 if(r.error)toast(r.error.message);else{items=items.filter(x=>x!==it);loadDb()}}
 function acctHTML(){if(!sb)return `<div class="empty">${u('noSb')}</div>`;if(S.u)return accountHTML(); // account.js
-const x=S.au;return `<h2>${u('acct')}</h2><div class="form"><label>${nmt('unSignup')}<input data-au="name" maxlength="20" autocomplete="username" placeholder="${nmt('unHint')}" value="${esc(x.name||'')}"></label><label>${u('email')}<input data-au="email" type="email" autocomplete="email" value="${esc(x.email)}"></label><label>${u('pw')}<input data-au="pw" type="password" autocomplete="current-password" value="${esc(x.pw)}"></label>${x.err?`<div class="er" role="alert">${esc(x.err)}</div>`:''}<div class="acts"><button class="btn" data-a="login">${u('login')}</button><button class="btn o" data-a="signup">${u('signup')}</button></div></div>`}
+// logged out: a Log in tab (email or username + password) and a Sign up tab (username, email, password, confirm)
+const x=S.au,su=x.mode==='signup',f=(k,lab,type,ac,extra='')=>`<label>${lab}<input data-au="${k}" type="${type}" autocomplete="${ac}" value="${esc(x[k]||'')}"${extra}></label>`;
+return `<h2>${u('acct')}</h2><div class="form"><div class="seg authseg" role="tablist"><button role="tab" aria-selected="${!su}" class="${su?'':'on'}" data-a="aumode" data-id="login">${u('login')}</button><button role="tab" aria-selected="${su}" class="${su?'on':''}" data-a="aumode" data-id="signup">${u('signup')}</button></div>
+${su?f('name',nmt('uname'),'text','username',` maxlength="20" autocapitalize="none" placeholder="${nmt('unHint')}"`)+f('email',u('email'),'email','email')+f('pw',u('pw'),'password','new-password',` placeholder="${nmt('pwMin')}"`)+f('pw2',nmt('pw2'),'password','new-password')
+:f('id',nmt('emailOrUn'),'text','username',' autocapitalize="none"')+f('pw',u('pw'),'password','current-password')}
+${x.err?`<div class="er" role="alert">${esc(x.err)}</div>`:''}${x.info?`<div class="okmsg" role="status">${esc(x.info)}</div>`:''}<button class="btn" data-a="${su?'signup':'login'}">${su?u('signup'):u('login')}</button>
+<div class="sub" style="text-align:center">${su?nmt('haveAcc'):nmt('noAcc')} <button class="lnk" data-a="aumode" data-id="${su?'login':'signup'}">${su?u('login'):u('signup')}</button></div></div>`}
+// Enter in the form = press the main button
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.au){const b=$('[data-a=login],[data-a=signup]');if(b)b.click()}});
 document.addEventListener('input',e=>{const k=e.target.dataset.au;if(k)S.au[k]=e.target.value});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!sb)return;const a=el.dataset.a,id=el.dataset.id,b=S.ib;
-if(a==='login'||a==='signup'){const x=S.au;x.err='';
-// sign-up needs a username; it's saved on the first log-in (localStorage 'relo_pn' until then)
-if(a==='signup'){const n=(x.name||'').trim();if(!UN_OK.test(n)){x.err=nmt('unBad');render();return}localStorage.setItem('relo_pn',n)}
-const r=await(a==='login'?sb.auth.signInWithPassword({email:x.email,password:x.pw}):sb.auth.signUp({email:x.email,password:x.pw}));if(r.error)x.err=r.error.message;else if(!r.data.session)x.err=u('checkMail');else{S.v='browse';loadDb()}render()}
+if(a==='aumode'){S.au.mode=id;S.au.err='';S.au.info='';render()}
+else if(a==='login'||a==='signup'){const x=S.au;x.err='';x.info='';const fail=m=>{x.err=m;render()};
+if(a==='signup'){const n=(x.name||'').trim(),em=(x.email||'').trim();
+if(!UN_OK.test(n))return fail(nmt('unBad'));if(!/^\S+@\S+\.\S+$/.test(em))return fail(nmt('mailBad'));if((x.pw||'').length<6)return fail(nmt('pwShort'));if(x.pw!==x.pw2)return fail(nmt('pwMatch'));
+// username already taken? (profiles are public once upgrade-account.sql has run; otherwise this check is skipped)
+const ck=await sb.from('profiles').select('id').ilike('name',n.replace(/[%_\\]/g,'\\$&')).limit(1);if(ck.data&&ck.data.length)return fail(nmt('unTaken'));
+// the username is saved to the profile on the first log-in (localStorage 'relo_pn' until then)
+localStorage.setItem('relo_pn',n);const r=await sb.auth.signUp({email:em,password:x.pw});if(r.error)return fail(r.error.message);
+if(!r.data.session){S.au={mode:'login',id:em,info:u('checkMail')};render();return} // email confirmation needed
+S.au={};S.v='browse';loadDb();render();return}
+// log in with email or username
+let em=(x.id||'').trim();if(!em||!x.pw)return fail(nmt('fillIn'));
+if(!em.includes('@')){const r=await sb.rpc('login_email',{uname:em,pw:x.pw});
+if(r.error)return fail(/find the function|PGRST202|schema cache/i.test(r.error.message+' '+(r.error.code||''))?nmt('unLoginSql'):/too many/i.test(r.error.message)?nmt('tooMany'):r.error.message);
+if(!r.data)return fail(nmt('badLogin'));em=r.data}
+const r=await sb.auth.signInWithPassword({email:em,password:x.pw});if(r.error)return fail(/invalid login/i.test(r.error.message)?nmt('badLogin'):r.error.message);
+S.au={};S.v='browse';loadDb();render()}
 else if(a==='logout'){await sb.auth.signOut();S.u=null;b.offers=[];b.th=null;render()}});
