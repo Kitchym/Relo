@@ -155,3 +155,4 @@ nav .nb{position:absolute;top:0;right:-2px;margin:0;box-shadow:0 0 0 2px var(--s
 .ntask{display:flex;align-items:center;gap:12px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .ntask>div{flex:1;min-width:0}
 .ntask .btn{flex:none;padding:9px 12px;font-size:14px}
+.nthead{margin-left:10px;vertical-align:3px;font:600 12px "IBM Plex Sans Thai",sans-serif;color:#fff;background:#e0413a;border-radius:10px;padding:2px 9px}

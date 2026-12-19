@@ -1,20 +1,21 @@
 /* Message notifications (needs Supabase + login): unread counts per chat, and a live alert when a message arrives.
    What you've read is remembered on this device (localStorage 'relo_rd' = {chat id: last message id seen}).
    Alerts: a toast while you're on the page; a browser notification when Relo is in a background tab (if allowed). */
-const NT={en:{ntOn:'Turn on notifications',ntHint:'Get a pop-up when someone messages you, even when Relo is in another tab.',ntOk:'Notifications are on',ntNo:'Notifications are blocked in your browser settings.',ntNew:'New message'},
-th:{ntOn:'เปิดการแจ้งเตือน',ntHint:'รับการแจ้งเตือนเมื่อมีคนส่งข้อความถึงคุณ แม้เปิด Relo ไว้ในแท็บอื่น',ntOk:'เปิดการแจ้งเตือนแล้ว',ntNo:'การแจ้งเตือนถูกปิดในการตั้งค่าเบราว์เซอร์',ntNew:'ข้อความใหม่'}};
+const NT={en:{ntOn:'Turn on notifications',ntHint:'Get a pop-up when someone messages you, even when Relo is in another tab.',ntOk:'Notifications are on',ntNo:'Notifications are blocked in your browser settings.',ntNew:'New message',ntNewN:'{n} new messages',ntNew1:'1 new message'},
+th:{ntOn:'เปิดการแจ้งเตือน',ntHint:'รับการแจ้งเตือนเมื่อมีคนส่งข้อความถึงคุณ แม้เปิด Relo ไว้ในแท็บอื่น',ntOk:'เปิดการแจ้งเตือนแล้ว',ntNo:'การแจ้งเตือนถูกปิดในการตั้งค่าเบราว์เซอร์',ntNew:'ข้อความใหม่',ntNewN:'{n} ข้อความใหม่',ntNew1:'1 ข้อความใหม่'}};
 const nt=k=>NT[L][k];
 S.nt={un:{},ch:null,uid:null}; // unread count per chat, live channel, whose account it's for
 const NT_TITLE=document.title;
 let RD=(()=>{try{return JSON.parse(localStorage.getItem('relo_rd'))||{}}catch(e){return{}}})();
 const rdSave=()=>{try{localStorage.setItem('relo_rd',JSON.stringify(RD))}catch(e){}};
-const unTotal=()=>Object.values(S.nt.un).reduce((a,b)=>a+b,0);
+const unTotal=()=>Object.values(S.nt.un).reduce((a,b)=>a+b,0); // unread messages, all chats
+const unChats=()=>Object.keys(S.nt.un).filter(k=>S.nt.un[k]>0).length; // chats with something unread
 const canNotify=()=>'Notification' in window;
 
-// small red count, used on the Inbox tab and each chat
+// small red count: on the bottom Inbox tab it's the number of chats with unread messages; on each chat, its unread messages
 const ntBadge=n=>n?`<span class="nb">${n>99?'99+':n}</span>`:'';
 // update the counts on screen without redrawing the whole page (so nothing you're typing is lost)
-function ntPaint(){const n=unTotal(),b=document.querySelector('nav [data-id=inbox]');
+function ntPaint(){const n=unChats(),b=document.querySelector('nav [data-id=inbox]');
 if(b)b.innerHTML=u('inbox')+ntBadge(n);document.title=(n?`(${n}) `:'')+NT_TITLE;
 if(S.v==='inbox'&&!S.ib.th&&!S.d){const g=$('#grid');if(g)g.innerHTML=inboxHTML()}}
 
@@ -53,3 +54,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.u){if(S
 const ntAsk=()=>canNotify()&&Notification.permission==='default'?`<div class="ntask"><div><b>🔔 ${nt('ntOn')}</b><div class="sub">${nt('ntHint')}</div></div><button class="btn" data-a="ntperm">${nt('ntOn')}</button></div>`:'';
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a=ntperm]');if(!el)return;
 Notification.requestPermission().then(p=>{toast(p==='granted'?nt('ntOk'):nt('ntNo'));ntPaint()})});
+// next to the Inbox heading: total unread messages
+const ntHead=()=>{const n=unTotal();return n?`<span class="nthead">${n===1?nt('ntNew1'):nt('ntNewN').replace('{n}',n)}</span>`:''};
