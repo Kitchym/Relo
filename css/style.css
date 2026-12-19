@@ -156,3 +156,26 @@ nav .nb{position:absolute;top:0;right:-2px;margin:0;box-shadow:0 0 0 2px var(--s
 .ntask>div{flex:1;min-width:0}
 .ntask .btn{flex:none;padding:9px 12px;font-size:14px}
 .nthead{margin-left:10px;vertical-align:3px;font:600 12px "IBM Plex Sans Thai",sans-serif;color:#fff;background:#e0413a;border-radius:10px;padding:2px 9px}
+.ph{position:relative}
+.phn{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;border-radius:10px;padding:2px 7px;pointer-events:none}
+.galw{position:relative}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+.garr{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#111;font-size:20px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.garr.l{left:8px}.garr.r{right:8px}
+@media (hover:none){.garr{display:none}}
+.gdots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
+.gdots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 2px rgba(0,0,0,.4)}
+.gdots button.on{background:#fff;width:18px;border-radius:4px}
+.phgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.phth{position:relative;aspect-ratio:1/1;border-radius:10px;overflow:hidden;border:1px solid var(--ln)}
+.phth.cov{outline:2px solid var(--ac);outline-offset:1px}
+.phth img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.phcover{position:absolute;left:4px;bottom:4px;background:var(--ac);color:var(--on);font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
+.phx{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;padding:0}
+.phadd{aspect-ratio:1/1;border:1.5px dashed var(--ln);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;color:var(--mu);background:var(--sf);cursor:pointer}
+.phadd small{font-size:11px}
+.sheet .x{z-index:2}
+.sheet .ph{aspect-ratio:auto;width:100%;height:min(92vw,420px);max-height:none}
+.sheet .ph img{object-fit:contain;background:var(--sf)}

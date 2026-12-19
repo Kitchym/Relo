@@ -170,3 +170,20 @@ grant execute on function respond_offer(bigint, text, int) to authenticated;
 
 -- Tell Supabase's API about the new functions straight away
 notify pgrst, 'reload schema';
+
+-- 6. Listing photos in Supabase Storage (same as upgrade-photos.sql)
+-- A public "photos" bucket: anyone can view listing photos.
+insert into storage.buckets (id, name, public) values ('photos', 'photos', true)
+  on conflict (id) do update set public = true;
+
+-- Logged-in members can upload only into their own folder (photos/<their user id>/...),
+-- and can delete only their own photos.
+drop policy if exists "photos read" on storage.objects;
+create policy "photos read" on storage.objects for select
+  using (bucket_id = 'photos');
+drop policy if exists "photos upload own" on storage.objects;
+create policy "photos upload own" on storage.objects for insert to authenticated
+  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "photos delete own" on storage.objects;
+create policy "photos delete own" on storage.objects for delete to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
