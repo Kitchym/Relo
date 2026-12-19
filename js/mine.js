@@ -1,7 +1,7 @@
 /* My listings (on the Account page), and the listing card shown in offer chats.
    Sold: stored as data.sold=true on the listing; sold items leave Browse but stay in Saved with a "Sold" tag. */
-const MY={en:{myL:'My listings',myNone:'You haven\'t listed anything yet.',sellNow:'+ Sell an item',active:'For sale',sold:'Sold',toAns:'Offers to answer',offN:'{n} offers',off1:'1 offer',noOffY:'No offers yet',best:'best',view:'View listing',viewOff:'See offers',mkSold:'Mark as sold',relist:'Put back on sale',del:'Delete',delQ:'Delete this listing? Its offers and chats are deleted too. This can\'t be undone.',deleted:'Listing deleted',nowSold:'Marked as sold',nowLive:'Back on sale',yourL:'This is your listing',openChat:'Open your chat',soldTag:'Sold',soldNote:'This item has been sold',gone:'This listing was removed',noSold:'Nothing sold yet.',noSale:'Nothing for sale right now.',lfAll:'Show all chats',lfOn:'Offers on',offT:'Offers'},
-th:{myL:'รายการของฉัน',myNone:'คุณยังไม่ได้ลงขายสินค้า',sellNow:'+ ลงขายสินค้า',active:'กำลังขาย',sold:'ขายแล้ว',toAns:'ข้อเสนอรอตอบ',offN:'{n} ข้อเสนอ',off1:'1 ข้อเสนอ',noOffY:'ยังไม่มีข้อเสนอ',best:'สูงสุด',view:'ดูสินค้า',viewOff:'ดูข้อเสนอ',mkSold:'ทำเครื่องหมายว่าขายแล้ว',relist:'นำกลับมาขาย',del:'ลบ',delQ:'ลบรายการนี้? ข้อเสนอและแชตของรายการนี้จะถูกลบด้วย และกู้คืนไม่ได้',deleted:'ลบรายการแล้ว',nowSold:'ทำเครื่องหมายว่าขายแล้ว',nowLive:'นำกลับมาขายแล้ว',yourL:'นี่คือสินค้าของคุณ',openChat:'เปิดแชตของคุณ',soldTag:'ขายแล้ว',soldNote:'สินค้านี้ขายแล้ว',gone:'รายการนี้ถูกลบแล้ว',noSold:'ยังไม่มีสินค้าที่ขายแล้ว',noSale:'ตอนนี้ไม่มีสินค้าที่กำลังขาย',lfAll:'ดูแชตทั้งหมด',lfOn:'ข้อเสนอของ',offT:'ข้อเสนอ'}};
+const MY={en:{myL:'My listings',myNone:'You haven\'t listed anything yet.',sellNow:'+ Sell an item',active:'For sale',sold:'Sold',toAns:'Offers to answer',offN:'{n} offers',off1:'1 offer',noOffY:'No offers yet',best:'best',view:'View listing',viewOff:'See offers',mkSold:'Mark as sold',relist:'Put back on sale',del:'Delete',delQ:'Delete this listing? Its offers and chats are deleted too. This can\'t be undone.',deleted:'Listing deleted',nowSold:'Marked as sold',nowLive:'Back on sale',yourL:'This is your listing',openChat:'Open your chat',soldTag:'Sold',soldNote:'This item has been sold',gone:'This listing was removed',noSold:'Nothing sold yet.',noSale:'Nothing for sale right now.',lfAll:'Show all chats',lfOn:'Offers on',offT:'Offers',buyerN:'Buyer {n}'},
+th:{myL:'รายการของฉัน',myNone:'คุณยังไม่ได้ลงขายสินค้า',sellNow:'+ ลงขายสินค้า',active:'กำลังขาย',sold:'ขายแล้ว',toAns:'ข้อเสนอรอตอบ',offN:'{n} ข้อเสนอ',off1:'1 ข้อเสนอ',noOffY:'ยังไม่มีข้อเสนอ',best:'สูงสุด',view:'ดูสินค้า',viewOff:'ดูข้อเสนอ',mkSold:'ทำเครื่องหมายว่าขายแล้ว',relist:'นำกลับมาขาย',del:'ลบ',delQ:'ลบรายการนี้? ข้อเสนอและแชตของรายการนี้จะถูกลบด้วย และกู้คืนไม่ได้',deleted:'ลบรายการแล้ว',nowSold:'ทำเครื่องหมายว่าขายแล้ว',nowLive:'นำกลับมาขายแล้ว',yourL:'นี่คือสินค้าของคุณ',openChat:'เปิดแชตของคุณ',soldTag:'ขายแล้ว',soldNote:'สินค้านี้ขายแล้ว',gone:'รายการนี้ถูกลบแล้ว',noSold:'ยังไม่มีสินค้าที่ขายแล้ว',noSale:'ตอนนี้ไม่มีสินค้าที่กำลังขาย',lfAll:'ดูแชตทั้งหมด',lfOn:'ข้อเสนอของ',offT:'ข้อเสนอ',buyerN:'ผู้ซื้อ {n}'}};
 const my=k=>MY[L][k];
 const itemOf=o=>items.find(i=>i.db&&i.db===o.listing);
 const offersOn=i=>S.ib.offers.filter(o=>i.db&&o.listing===i.db);
@@ -45,7 +45,7 @@ return `<button class="myentry" data-a="mygo" data-id="sale"><span class="lin"><
 function mineHTML(){if(!S.u){S.v='account';return acctHTML()}const d=myData(),k=S.mt;
 const head=`<button class="btn o" data-a="nav" data-id="account">${t('back')}</button><h2 style="margin-top:12px">${my('myL')}</h2>${myTabs(d,k)}`;
 if(!d.sale.length&&!d.sold.length)return head+`<div class="empty">${my('myNone')}<br><br><button class="btn" data-a="nav" data-id="sell">${my('sellNow')}</button></div>`;
-if(k==='off')return head+(d.off.length?`<div class="mylist">${d.off.map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="mychat" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`:`<div class="empty">${my('noOffY')}</div>`);
+if(k==='off')return head+(d.off.length?`<div class="mylist">${offGroups(d.off).map(offGroup).join('')}</div>`:`<div class="empty">${my('noOffY')}</div>`);
 const list=d[k];return head+(list.length?`<div class="mylist">${list.map(myRow).join('')}</div>`:`<div class="empty">${k==='sold'?my('noSold'):my('noSale')}</div>`)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a=mygo]');if(!el)return;S.mt=el.dataset.id;S.v='mine';render();scrollTo(0,0)});
 function myRow(i){const os=offersOn(i),best=os.filter(o=>o.status!=='declined').reduce((a,o)=>Math.max(a,o.amount),0),turn=os.some(myTurn),un=os.reduce((a,o)=>a+(S.nt.un[o.id]||0),0);
@@ -73,3 +73,18 @@ if(a==='mychat'){S.d=null;S.v='inbox';openThread(+el.dataset.id);return}
 if(!i)return;
 if(a==='mysold')mySold(i);else if(a==='mydel')myDel(i);
 else{const os=offersOn(i);S.d=null;S.v='inbox';if(os.length===1)openThread(os[0].id);else{S.ib.th=null;S.ib.lf=i.db;render()}}});
+
+/* Offers tab: one row per listing; tap it to drop down that listing's offers (one per buyer) */
+S.mx=new Set(); // listings whose offers are dropped down
+// group offers by listing: listings with an offer waiting on you first
+function offGroups(os){const g=new Map();os.forEach(o=>{if(!g.has(o.listing))g.set(o.listing,[]);g.get(o.listing).push(o)});
+return [...g.values()].map(list=>({i:itemOf(list[0]),list:list.sort((a,b)=>myTurn(b)-myTurn(a)||b.amount-a.amount)})).sort((a,b)=>b.list.some(myTurn)-a.list.some(myTurn))}
+function offGroup({i,list}){const open=S.mx.has(i.db),turn=list.filter(myTurn).length,un=list.reduce((a,o)=>a+(S.nt.un[o.id]||0),0),best=list.reduce((a,o)=>Math.max(a,o.amount),0);
+// buyers are numbered in the order their offers came in
+const nums=new Map([...list].sort((a,b)=>a.id-b.id).map((o,k)=>[o.id,k+1]));
+return `<div class="ogrp${open?' open':''}"><button class="ohead" data-a="mxtog" data-id="${i.db}" aria-expanded="${open}"><span class="lth">${pic(i)}</span>
+<span class="lin"><b>${esc(nm(i))}</b><span class="sub">${t('listP')} ${baht(i.price)}</span><span class="sub">${list.length===1?my('off1'):my('offN').replace('{n}',list.length)} · ${my('best')} ${baht(best)}</span></span>
+${turn?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(un)}<span class="ocar" aria-hidden="true">▾</span></button>
+${open?`<div class="olist">${list.map(o=>`<button class="orow${S.nt.un[o.id]?' unread':''}" data-a="mychat" data-id="${o.id}"><span class="lin"><b>${my('buyerN').replace('{n}',nums.get(o.id))} · ${baht(o.amount)}</b><span class="sub">${esc(offState(o))}</span></span>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}<span class="mygo">›</span></button>`).join('')}
+<button class="chip" data-a="open" data-id="${i.id}">${my('view')} ›</button></div>`:''}</div>`}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a=mxtog]');if(!el)return;const id=+el.dataset.id;S.mx.has(id)?S.mx.delete(id):S.mx.add(id);render()});
