@@ -22,12 +22,19 @@ document.addEventListener('input',e=>{if(e.target.id==='offv')offCheck()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a=offpick]');if(el){$('#offv').value=el.dataset.id;offCheck()}});
 
 /* ---------- Offers ---------- */
-function offerSend(amount){const i=items.find(x=>x.id===S.d.id);S.d=null;
+/* ---------- Offers ----------
+   One chat per buyer per item: making another offer on the same item goes into the same chat.
+   Offers and answers go through two database functions (make_offer, respond_offer) that check the rules
+   and add a line to the chat ("§offer 1200", "§counter 1700", "§accept 1400", "§decline"). */
+const needSql=r=>/make_offer|respond_offer|function/.test(r.error.message)?u('needSql'):r.error.message;
+async function offerSend(amount){const i=items.find(x=>x.id===S.d.id);S.d=null;
 if(!i||!i.db){render();toast(u('sample'));return}
 if(!S.u){S.v='account';render();toast(u('loginFirst'));return}
 if(i.sellerId===S.u.id){render();toast(u('own'));return}
-sb.from('offers').insert({listing:i.db,seller:i.sellerId,amount}).then(r=>{if(r.error){render();toast(r.error.message)}else{S.v='inbox';S.ib.th=null;render();loadOffers();toast(t('sent')+' '+baht(amount))}})}
-function loadOffers(){if(!sb||!S.u)return;sb.from('offers').select('*,listings(title,price)').order('id',{ascending:false}).then(r=>{if(r.error)toast(r.error.message);S.ib.offers=r.data||[];if(S.v==='inbox'&&!S.ib.th)render()})}
+const r=await sb.rpc('make_offer',{lid:i.db,amt:amount});
+if(r.error){render();toast(needSql(r));return}
+S.v='inbox';await loadOffers();openThread(r.data.id);toast(t('sent')+' '+baht(amount))}
+function loadOffers(){if(!sb||!S.u)return Promise.resolve();return sb.from('offers').select('*,listings(title,price)').order('id',{ascending:false}).then(r=>{if(r.error)toast(r.error.message);S.ib.offers=r.data||[];if(S.v==='inbox'&&!S.ib.th)render()})}
 
 // Whose move is it? pending = seller answers the buyer's offer; countered = buyer answers the seller's counteroffer
 const myTurn=o=>(o.status==='pending'&&o.seller===S.u.id)||(o.status==='countered'&&o.buyer===S.u.id);
@@ -37,35 +44,48 @@ if(o.status==='accepted')return u('dealAt')+' '+baht(o.amount);
 if(o.status==='declined')return u('st_declined')+' · '+baht(o.amount);
 if(o.status==='countered')return (sl?u('youCo'):u('theyCo'))+' '+baht(o.counter)+' · '+(sl?u('buyerOff'):u('youOff'))+' '+baht(o.amount);
 return (sl?u('recv'):u('youOff'))+' '+baht(o.amount)}
-// the range a counteroffer can be in: seller goes between the buyer's offer and their own last price; buyer between their last offer and the seller's counter (never below 60% off)
-function coRange(o){const p=o.listings?o.listings.price:0;return o.seller===S.u.id?[o.amount+1,(o.counter||p)-1]:[Math.max(o.amount+1,offMin(p)),o.counter-1]}
+// the price range for my next counteroffer / new offer, or null if I can't make one now
+function coRange(o){const p=o.listings?o.listings.price:0,sl=o.seller===S.u.id;let r=null;
+if(o.status==='declined')r=sl?[o.amount+1,p-1]:[offMin(p),p];              // after a decline: seller offers another price, buyer makes a new offer
+else if(myTurn(o))r=sl?[o.amount+1,(o.counter||p)-1]:[Math.max(o.amount+1,offMin(p)),o.counter-1];
+return r&&r[0]<=r[1]?r:null}
 
 function inboxHTML(){const b=S.ib;if(!S.u)return `<div class="empty">${u('loginFirst')}<br><br><button class="btn" data-a="nav" data-id="account">${u('acct')}</button></div>`;
 if(b.th)return threadHTML();
 if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${u('noOff')}</div>`;
 return `<h2>${u('inbox')}</h2><div style="display:flex;flex-direction:column;gap:8px">${b.offers.map(o=>`<button class="seller" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}"><div style="flex:1"><b>${esc(o.listings?o.listings.title:'')}</b><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}</button>`).join('')}</div>`}
-function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0,turn=myTurn(o),[lo,hi]=coRange(o);
+function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0,sl=o.seller===S.u.id,turn=myTurn(o),rg=coRange(o);
 const wait=(o.status==='pending'||o.status==='countered')&&!turn?`<div class="sub">${o.status==='pending'?u('waitSeller'):u('waitBuyer')}</div>`:'';
-const take=o.status==='countered'?o.counter:o.amount;
+const take=o.status==='countered'?o.counter:o.amount,dec=o.status==='declined';
+const coLab=dec?(sl?u('another'):u('newOff')):u('counter');
+const acts=turn||(dec&&rg)?`<div class="acts" style="margin:10px 0">${turn?`<button class="btn" data-a="accept">${u('accept')} ${baht(take)}</button>`:''}${rg?`<button class="btn o" data-a="cotog" aria-expanded="${b.co}">${coLab}</button>`:''}${turn?`<button class="btn o" data-a="decline">${u('decline')}</button>`:''}</div>
+${b.co&&rg?offBox(p,rg[0],rg[1],dec&&!sl?Math.round(p*.9):Math.round((rg[0]+rg[1])/2),'cosend',dec&&!sl?t('sendOff'):u('sendCo')):''}`:'';
 return `<button class="btn o" data-a="tback">${t('back')}</button><h2 style="margin-top:12px">${esc(o.listings?o.listings.title:'')}</h2>
-<div class="sub">${t('listP')} ${baht(p)}</div><div style="font-weight:600;margin-top:4px">${esc(offState(o))}</div>${wait}
-${turn?`<div class="acts" style="margin:10px 0"><button class="btn" data-a="accept">${u('accept')} ${baht(take)}</button>${lo<=hi?`<button class="btn o" data-a="cotog" aria-expanded="${b.co}">${u('counter')}</button>`:''}<button class="btn o" data-a="decline">${u('decline')}</button></div>
-${b.co&&lo<=hi?offBox(p,lo,hi,Math.round((lo+hi)/2),'cosend',u('sendCo')):''}`:''}
-<div id="msgs" style="display:flex;flex-direction:column;gap:6px;margin:12px 0;min-height:120px"></div><div class="acts"><input id="mi" class="pi" style="flex:1;width:auto" placeholder="${u('typeMsg')}" maxlength="1000"><button class="btn" data-a="msg">${u('send')}</button></div>`}
-function paintMsgs(){const e=$('#msgs');if(!e)return;const me=S.u.id;e.innerHTML=S.ib.msgs.map(m=>`<div style="align-self:${m.sender===me?'flex-end':'flex-start'};background:${m.sender===me?'var(--ac)':'var(--sf)'};color:${m.sender===me?'var(--on)':'var(--ink)'};border:1px solid var(--ln);border-radius:12px;padding:6px 12px;max-width:80%">${esc(m.body)}</div>`).join('')||`<div class="sub">${u('noMsg')}</div>`}
+<div class="sub">${t('listP')} ${baht(p)}</div><div style="font-weight:600;margin-top:4px">${esc(offState(o))}</div>${wait}${acts}
+<div id="msgs" class="msgs"></div><div class="acts"><input id="mi" class="pi" style="flex:1;width:auto" placeholder="${u('typeMsg')}" maxlength="1000"><button class="btn" data-a="msg">${u('send')}</button></div>`}
+// an offer event line in the chat, e.g. "Buyer offered ฿1,200" / "You countered ฿1,700"
+function evText(m,o){const [k,v]=m.body.slice(1).split(' '),who=m.sender===S.u.id?u('you'):m.sender===o.seller?u('seller'):u('buyer');
+return who+' '+(u('ev_'+k)||k)+(v?' '+baht(v):'')}
+function paintMsgs(){const e=$('#msgs');if(!e)return;const me=S.u.id,o=S.ib.offers.find(x=>x.id===S.ib.th)||{};
+e.innerHTML=S.ib.msgs.map(m=>m.body[0]==='§'?`<div class="mev${m.body.startsWith('§accept')?' ok':''}">${esc(evText(m,o))}</div>`
+:`<div class="msg${m.sender===me?' me':''}">${esc(m.body)}</div>`).join('')||`<div class="sub">${u('noMsg')}</div>`;e.scrollTop=e.scrollHeight}
+function loadMsgs(id){return sb.from('messages').select('*').eq('offer',id).order('id').then(r=>{if(S.ib.th===id){S.ib.msgs=r.data||[];paintMsgs()}})}
 function openThread(id){const b=S.ib;b.th=id;b.co=false;b.msgs=[];render();paintMsgs();if(b.ch)sb.removeChannel(b.ch);
-sb.from('messages').select('*').eq('offer',id).order('id').then(r=>{b.msgs=r.data||[];paintMsgs()});
+loadMsgs(id);
 b.ch=sb.channel('o'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'offer=eq.'+id},p=>{if(!b.msgs.some(m=>m.id===p.new.id)){b.msgs.push(p.new);paintMsgs()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'offers',filter:'id=eq.'+id},p=>{const o=b.offers.find(x=>x.id===id);if(o){const {listings,...rest}=p.new;Object.assign(o,rest);b.co=false;render();paintMsgs()}}).subscribe()}
-// accept / decline / counter: one database function checks it's your turn and the amount is allowed
-async function respond(act,amt){const b=S.ib,r=await sb.rpc('respond_offer',{oid:b.th,act,amt:amt||null});
-if(r.error){toast(/respond_offer/.test(r.error.message)?u('needSql'):r.error.message);return}
-const o=b.offers.find(x=>x.id===b.th);if(o&&r.data)Object.assign(o,r.data);b.co=false;render();paintMsgs();if(act==='counter')toast(u('coSent')+' '+baht(amt))}
+// accept / decline / counter (or the buyer's new offer after a decline): the database checks whose turn it is and the amount
+async function respond(act,amt){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return;
+const buyerNew=act==='counter'&&o.status==='declined'&&o.buyer===S.u.id;
+const r=buyerNew?await sb.rpc('make_offer',{lid:o.listing,amt}):await sb.rpc('respond_offer',{oid:b.th,act,amt:amt||null});
+if(r.error){toast(needSql(r));return}
+if(r.data)Object.assign(o,r.data);b.co=false;render();loadMsgs(b.th);if(amt)toast((buyerNew?t('sent'):u('coSent'))+' '+baht(amt))}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!sb)return;const a=el.dataset.a,id=el.dataset.id,b=S.ib;
 if(a==='nav'&&id==='inbox'){b.th=null;loadOffers()}
 else if(a==='thread')openThread(+id);
-else if(a==='tback'){b.th=null;render()}
+else if(a==='tback'){b.th=null;render();loadOffers()}
 else if(a==='msg'){const i=$('#mi'),v=i.value.trim();if(!v)return;i.value='';const r=await sb.from('messages').insert({offer:b.th,body:v}).select().single();if(r.error)toast(r.error.message);else if(!b.msgs.some(m=>m.id===r.data.id)){b.msgs.push(r.data);paintMsgs()}}
 else if(a==='cotog'){b.co=!b.co;render();paintMsgs();const i=$('#offv');if(i)i.focus()}
 else if(a==='accept'||a==='decline')respond(a);
 else if(a==='cosend'){const v=offVal();if(v)respond('counter',v)}
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mi'){const s=$('[data-a=msg]');if(s)s.click()}});

@@ -102,3 +102,8 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .offpk{position:relative;font-weight:600;padding:8px 16px;transition:background .15s,color .15s,border-color .15s}
 .offtag{position:absolute;top:-9px;right:-8px;background:var(--ac);color:var(--on);font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.18);transform:rotate(4deg);pointer-events:none}
 .offpk.on .offtag{box-shadow:0 0 0 2px var(--bg)}
+.msgs{display:flex;flex-direction:column;gap:6px;margin:12px 0;min-height:120px;max-height:55vh;overflow-y:auto}
+.msg{align-self:flex-start;background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:6px 12px;max-width:80%;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--ac);color:var(--on)}
+.mev{align-self:center;font-size:12px;font-weight:600;color:var(--mu);background:var(--bg);border:1px dashed var(--ln);border-radius:20px;padding:3px 12px;margin:2px 0}
+.mev.ok{color:#1e7d4f;border-color:#1e7d4f;border-style:solid}
