@@ -311,3 +311,26 @@ nav.selling{border-top:3px solid var(--ac)}
 .dstats b{font-size:22px;color:var(--ink)}
 .dstats button.hot{border-color:#e0413a}.dstats button.hot b{color:#e0413a}
 .cosec h3{display:flex;justify-content:space-between;align-items:center}
+/* selling side: its own look */
+:root[data-side="sell"]{--bg:#F1F0EC;--sf:#fff;--ink:#17181C;--mu:#5F6068;--ln:#E1DED6;--ac:#14A37F;--on:#fff;--er:#B3261E;color-scheme:light}
+@media(prefers-color-scheme:dark){:root[data-side="sell"]:not([data-theme="light"]){--bg:#101113;--sf:#1A1B1F;--ink:#F0F0F2;--mu:#A3A3AD;--ln:#2C2D33;--ac:#2CC495;--on:#0C0D0F;color-scheme:dark}}
+:root[data-side="sell"][data-theme="dark"]{--bg:#101113;--sf:#1A1B1F;--ink:#F0F0F2;--mu:#A3A3AD;--ln:#2C2D33;--ac:#2CC495;--on:#0C0D0F;color-scheme:dark}
+:root[data-side="sell"] header{background:#17181C;color:#F0F0F2;border-bottom-color:#17181C}
+:root[data-side="sell"] header .lang{background:#26272D;border-color:#3A3B42;color:#F0F0F2}
+:root[data-side="sell"] nav{background:#17181C;border-top:0}
+:root[data-side="sell"] nav button{color:#A3A3AD}
+:root[data-side="sell"] nav button.on{color:#fff;font-weight:600}
+:root[data-side="sell"] nav .sell{background:var(--ac);color:#fff}
+:root[data-side="sell"] .nb{box-shadow:0 0 0 2px #17181C}
+.seltag{background:var(--ac);color:#fff!important;border-radius:6px;padding:1px 7px;font-weight:600!important;vertical-align:middle}
+.swbtn{position:relative;border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+:root[data-side="sell"] .swbtn{background:#F0F0F2;color:#17181C;border-color:#F0F0F2}
+.swbtn .nb{position:absolute;top:-6px;right:-6px;margin:0}
+.swfx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;animation:swin .25s ease both}
+.swfx.sell{background:#17181C;color:#F0F0F2}.swfx.buy{background:#F4F6F3;color:#1E2A5E}
+.swfx>div{display:flex;flex-direction:column;gap:6px;align-items:center;animation:swup .4s ease both}
+.swfx b{font:700 24px Prompt,sans-serif}.swfx span{opacity:.75;font-size:14px}
+.swic{font-size:54px}
+.swfx.out{opacity:0;transition:opacity .35s}
+@keyframes swin{from{opacity:0}to{opacity:1}}@keyframes swup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.swfx,.swfx>div{animation:none}}

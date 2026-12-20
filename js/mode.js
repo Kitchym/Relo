@@ -16,20 +16,22 @@ noChatB:'ยังไม่มีแชต ลองเสนอราคาส�
 otherUn:'ยังไม่อ่าน {n} แชตในฝั่ง{m}',sw:'สลับ',startSell:'เริ่มขาย',startSub:'ลงขาย ตอบข้อเสนอ และส่งของ',
 backBuy:'สลับไปฝั่งซื้อ',backBuySub:'ดูสินค้า ที่บันทึก คำสั่งซื้อ และข้อเสนอของคุณ',offRecv:'ข้อเสนอที่ได้รับ',offRecvN:'รอคุณตอบ {n}',
 offWait:'{b} เสนอ {p} สำหรับ {t}'}};
+MD.en.shop='Shop';MD.en.seller='Seller';MD.en.toSell='Selling';MD.en.toBuy='Buying';MD.en.goSell='Switching to Selling';MD.en.goBuy='Switching to Buying';MD.en.goSellS='Your shop, orders and offers';MD.en.goBuyS='Browse, saved items and your orders';MD.en.shopSub='How buyers see you, and your shop settings';
+MD.th.shop='ร้านค้า';MD.th.seller='ผู้ขาย';MD.th.toSell='ฝั่งขาย';MD.th.toBuy='ฝั่งซื้อ';MD.th.goSell='กำลังสลับไปฝั่งขาย';MD.th.goBuy='กำลังสลับไปฝั่งซื้อ';MD.th.goSellS='ร้านของคุณ คำสั่งซื้อ และข้อเสนอ';MD.th.goBuyS='ดูสินค้า ที่บันทึก และคำสั่งซื้อของคุณ';MD.th.shopSub='โปรไฟล์ที่ผู้ซื้อเห็น และการตั้งค่าร้าน';
 const md=k=>MD[L][k];
 S.mode=localStorage.getItem('relo_mode')==='sell'?'sell':'buy';
 const MODE=()=>S.u?S.mode:'buy'; // logged out: always buying
 const SELL_V=['dash','mine','sell'],BUY_V=['browse','saved','basket','checkout'];
 // switch sides; unless stay, go to that side's home page
 function setMode(m,stay){S.mode=m;try{localStorage.setItem('relo_mode',m)}catch(e){}
-if(!stay){S.d=null;S.as=null;S.ib.th=null;S.ib.lf=null;S.v=m==='sell'?'dash':'browse';scrollTo(0,0)}}
+if(!stay){swFx(m);S.d=null;S.as=null;S.ib.th=null;S.ib.lf=null;S.v=m==='sell'?'dash':'browse';scrollTo(0,0)}}
 const modeOf=o=>S.u&&o.seller===S.u.id?'sell':'buy';
 const unChatsIn=m=>!S.u?0:Object.keys(S.nt.un).filter(k=>S.nt.un[k]>0&&S.ib.offers.some(o=>o.id===+k&&modeOf(o)===m)).length;
 
 /* ---------- bottom tabs ---------- */
-function navHTML(v){const b=(id,label,on,extra='')=>`<button class="${on?'on':''}" data-a="nav" data-id="${id}">${label}${extra}</button>`,
+function navHTML(v){document.documentElement.dataset.side=MODE();const b=(id,label,on,extra='')=>`<button class="${on?'on':''}" data-a="nav" data-id="${id}">${label}${extra}</button>`,
 inbox=b('inbox',u('inbox'),v==='inbox',ntBadge(unChatsIn(MODE())));
-if(MODE()==='sell')return `<nav class="selling">${b('dash',md('dash'),v==='dash',ntBadge(salToShip()))}${b('mine',md('listings'),v==='mine')}${inbox}${b('account',u('acct'),v==='account')}<button class="sell" data-a="nav" data-id="sell">+ ${t('sell')}</button></nav>`;
+if(MODE()==='sell')return `<nav class="selling">${b('dash',md('dash'),v==='dash',ntBadge(salToShip()))}${b('mine',md('listings'),v==='mine')}${inbox}${b('account',md('shop'),v==='account')}<button class="sell" data-a="nav" data-id="sell">+ ${t('sell')}</button></nav>`;
 return `<nav>${b('browse',t('browse'),v==='browse')}${b('saved',t('saved')+(S.saved.size?' ('+S.saved.size+')':''),v==='saved')}${inbox}${b('account',(S.u?'● ':'')+u('acct'),v==='account',ntBadge(salToShip()))}</nav>`}
 // redraw just the tabs (keeps whatever you're typing)
 function navPaint(){const n=document.querySelector('nav');if(n)n.outerHTML=navHTML(S.v)}
@@ -67,3 +69,12 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 if(a==='mode'){const st=el.dataset.stay;setMode(id,!!st);if(st)S.v=st;render()}
 else if(a==='dashgo'){S.v='account';S.as=id;S.sal.open=null;render();scrollTo(0,0)}
 else if(a==='dashord'){S.v='account';S.as='sales';S.sal.open=+id;render();scrollTo(0,0)}});
+
+/* ---------- the two sides look different ----------
+   Selling uses its own colours (set on <html data-side="sell">), a "Seller" tag by the logo, no search or basket,
+   and the Account tab becomes Shop. The switch button sits in the header; switching shows a short full-screen card. */
+const swBtn=()=>S.u?`<button class="swbtn" data-a="mode" data-id="${S.mode==='sell'?'buy':'sell'}" aria-label="${S.mode==='sell'?md('backBuy'):md('startSell')}">${S.mode==='sell'?'🛍️ '+md('toBuy'):'🏷️ '+md('toSell')}${ntBadge(S.mode==='sell'?unChatsIn('buy'):salToShip()+unChatsIn('sell'))}</button>`:'';
+const logoTag=()=>MODE()==='sell'?`<small class="seltag">${md('seller')}</small>`:`<small>${t('tag')}</small>`;
+function swFx(m){const old=document.querySelector('.swfx');if(old)old.remove();const d=document.createElement('div');d.className='swfx '+m;d.setAttribute('aria-hidden','true');
+d.innerHTML=`<div><div class="swic">${m==='sell'?'🏷️':'🛍️'}</div><b>${md(m==='sell'?'goSell':'goBuy')}</b><span>${md(m==='sell'?'goSellS':'goBuyS')}</span></div>`;
+document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),650);setTimeout(()=>d.remove(),1000)}
