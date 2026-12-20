@@ -7,7 +7,7 @@ function sellForm(){const f=S.f;return `<h2>${t('sellT')}</h2><div class="form">
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.dataset.a!=='post')return;
 const f=S.f;if(!(f.title||'').trim()||!(+f.price>0)){f.err=1;render();return}
 items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:(f.brand||'').trim()||'—',g:f.g,clr:f.clr,cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',rt:5,sl:0,loc:f.loc||'Bangkok',de:'',dt:'',photos:f.photos||[]});
-S.f=DF();S.v='browse';S.q='';MSK.forEach(k=>S[k]=[]);S.min='';S.max=''; // clear filters so the new item shows
+S.f=DF();S.v=MODE()==='sell'?'mine':'browse';S.mt='sale';S.q='';MSK.forEach(k=>S[k]=[]);S.min='';S.max=''; // clear filters so the new item shows
 render();toast(t('done'));dbPost(items[0])});
 document.addEventListener('input',e=>{const g=e.target;if(!g.dataset.f)return;S.f[g.dataset.f]=g.value;
 // a new category may use a different size system: switch to that system's usual size and redraw the form

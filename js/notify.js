@@ -15,8 +15,8 @@ const canNotify=()=>'Notification' in window;
 // small red count: on the bottom Inbox tab it's the number of chats with unread messages; on each chat, its unread messages
 const ntBadge=n=>n?`<span class="nb">${n>99?'99+':n}</span>`:'';
 // update the counts on screen without redrawing the whole page (so nothing you're typing is lost)
-function ntPaint(){const n=unChats(),b=document.querySelector('nav [data-id=inbox]');
-if(b)b.innerHTML=u('inbox')+ntBadge(n);document.title=(n?`(${n}) `:'')+NT_TITLE;
+function ntPaint(){const n=unChats();navPaint();
+document.title=(n?`(${n}) `:'')+NT_TITLE;
 if(S.v==='inbox'&&!S.ib.th&&!S.d){const g=$('#grid');if(g)g.innerHTML=inboxHTML()}}
 
 // the open chat counts as read

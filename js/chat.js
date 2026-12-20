@@ -52,8 +52,8 @@ return r&&r[0]<=r[1]?r:null}
 
 function inboxHTML(){const b=S.ib;if(!S.u)return `<div class="empty">${u('loginFirst')}<br><br><button class="btn" data-a="nav" data-id="account">${u('acct')}</button></div>`;
 if(b.th)return threadHTML();
-if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${u('noOff')}</div>`;
-return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}${unAsk()}${inboxFilterBar()}<div style="display:flex;flex-direction:column;gap:8px">${inboxList().map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><div class="cname"><b>${chatName(o)}</b><span>· ${esc(o.listings?o.listings.title:'')}</span></div><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
+if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${MODE()==='sell'?md('noChatS'):u('noOff')}</div>`;
+return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}${unAsk()}${modeOther()}${inboxFilterBar()}${inboxList().length?"":`<div class="empty">${md(MODE()==="sell"?"noChatS":"noChatB")}</div>`}<div style="display:flex;flex-direction:column;gap:8px">${inboxList().map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><div class="cname"><b>${chatName(o)}</b><span>· ${esc(o.listings?o.listings.title:'')}</span></div><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
 function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0;
 return `<div class="thead"><button class="btn o" data-a="tback">${t('back')}</button><div class="lin"><b class="tname">${chatName(o)}</b><span class="sub">${roleOf(o)} · ${esc(o.listings?o.listings.title:'')}</span></div></div>${lstCard(o)}
 <div class="sub">${esc(offState(o))}</div>

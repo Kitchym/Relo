@@ -19,7 +19,7 @@ return `<button class="mevc" data-a="open" data-id="${i.id}"><span class="lth">$
 // small picture at the start of each inbox row
 const inboxThumb=o=>{const i=itemOf(o);return `<span class="lth sm">${i?pic(i):''}</span>`};
 // the inbox can be narrowed to one listing's offers (from My listings)
-const inboxList=()=>S.ib.lf?S.ib.offers.filter(o=>o.listing===S.ib.lf):S.ib.offers;
+const inboxList=()=>(S.ib.lf?S.ib.offers.filter(o=>o.listing===S.ib.lf):S.ib.offers).filter(o=>modeOf(o)===MODE());
 const inboxFilterBar=()=>{if(!S.ib.lf)return '';const i=items.find(x=>x.db===S.ib.lf);
 return `<div class="lfbar"><span>${my('lfOn')} <b>${esc(i?nm(i):'')}</b></span><button class="chip" data-a="lfclr">${my('lfAll')} ×</button></div>`};
 
@@ -43,7 +43,7 @@ function myListingsHTML(){if(!S.u)return '';const d=myData(),n=d.sale.length+d.s
 return `<button class="myentry" data-a="mygo" data-id="sale"><span class="lin"><b>📦 ${my('myL')}</b><span class="sub">${n?`${d.sale.length} ${my('active')} · ${d.sold.length} ${my('sold')}`:my('myNone')}</span></span>${d.ans?`<span class="badge">${d.ans} ${my('toAns')}</span>`:''}<span class="mygo">›</span></button>`}
 // the My listings page
 function mineHTML(){if(!S.u){S.v='account';return acctHTML()}const d=myData(),k=S.mt;
-const head=`<button class="btn o" data-a="nav" data-id="account">${t('back')}</button><h2 style="margin-top:12px">${my('myL')}</h2>${myTabs(d,k)}`;
+const head=`<h2>${my('myL')}</h2>${myTabs(d,k)}`;
 if(!d.sale.length&&!d.sold.length)return head+`<div class="empty">${my('myNone')}<br><br><button class="btn" data-a="nav" data-id="sell">${my('sellNow')}</button></div>`;
 if(k==='off')return head+(d.off.length?`<div class="mylist">${offGroups(d.off).map(offGroup).join('')}</div>`:`<div class="empty">${my('noOffY')}</div>`);
 const list=d[k];return head+(list.length?`<div class="mylist">${list.map(myRow).join('')}</div>`:`<div class="empty">${k==='sold'?my('noSold'):my('noSale')}</div>`)}

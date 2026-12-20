@@ -33,15 +33,21 @@ const me=S.me||{},name=myName(),d=myData(),mo=myOffers(),mot=mo.filter(myTurn).l
 const since=new Date(S.u.created_at||Date.now()).toLocaleDateString(L==='th'?'th-TH':'en-GB',{month:'long',year:'numeric'});
 return `<div class="prof">${avatar(me.avatar,name||S.u.email,'big')}<div class="lin"><b class="pname">${esc(name||ac('noName'))}</b><span class="sub">${esc(S.u.email)}</span>${me.bio?`<span class="pbio">${esc(me.bio)}</span>`:''}<span class="sub">${me.loc?'📍 '+esc(me.loc)+' · ':''}${ac('since')} ${since}</span></div></div>
 <button class="btn o" style="width:100%" data-a="acgo" data-id="edit">✎ ${ac('edit')}</button>${name?'':unBox()}
-<div class="mystats"><button data-a="mygo" data-id="sale"><b>${d.sale.length}</b>${my('active')}</button><button data-a="mygo" data-id="sold"><b>${d.sold.length}</b>${my('sold')}</button><button data-a="nav" data-id="saved"><b>${S.saved.size}</b>${t('saved')}</button></div>
+${modeSeg()}${S.mode==='sell'?`
+<div class="mystats"><button data-a="mygo" data-id="sale"><b>${d.sale.length}</b>${my('active')}</button><button data-a="mygo" data-id="sold"><b>${d.sold.length}</b>${my('sold')}</button><button class="${salToShip()?'hot':''}" data-a="acgo" data-id="sales"><b>${salToShip()}</b>${md('toShip')}</button></div>
+<div class="acmenu">${mrow('acgo','sales','📦',so('sales'),S.sal.list&&S.sal.list.length?od('ordN').replace('{n}',S.sal.list.length):so('salesSub'),salToShip()?`<span class="badge">${so('salN').replace('{n}',salToShip())}</span>`:'')}
+${mrow('mygo','sale','👕',my('myL'),`${d.sale.length} ${my('active')} · ${d.sold.length} ${my('sold')}`)}
+${mrow('mygo','off','💬',md('offRecv'),d.off.length?my('offN').replace('{n}',d.off.length):my('noOffY'),d.ans?`<span class="badge">${md('offRecvN').replace('{n}',d.ans)}</span>`:'')}
+${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
+${mrow('mode','buy','🛍️',md('backBuy'),md('backBuySub'),ntBadge(unChatsIn('buy')))}</div>`:`
+<div class="mystats"><button data-a="acgo" data-id="orders"><b>${ol.length}</b>${od('orders')}</button><button data-a="nav" data-id="saved"><b>${S.saved.size}</b>${t('saved')}</button><button data-a="nav" data-id="basket"><b>${bk}</b>${bt('basket')}</button></div>
 <div class="acmenu">${mrow('acgo','orders','🧾',od('orders'),ol.length?od('ordN').replace('{n}',ol.length):od('ordNone'),ow?`<span class="badge">${od('onWay').replace('{n}',ow)}</span>`:'')}
-${mrow('acgo','sales','📦',so('sales'),S.sal.list&&S.sal.list.length?od('ordN').replace('{n}',S.sal.list.length):so('salesSub'),salToShip()?`<span class="badge">${so('salN').replace('{n}',salToShip())}</span>`:'')}
-${mrow('mygo','sale','👕',my('myL'),`${d.sale.length} ${my('active')} · ${d.sold.length} ${my('sold')}`,d.ans?`<span class="badge">${d.ans} ${my('toAns')}</span>`:'')}
 ${mrow('acgo','offers','🏷️',ac('myOff'),mo.length?ac('myOffN').replace('{n}',mo.length):ac('myOffNone'),mot?`<span class="badge">${u('yourTurn')}</span>`:'')}
 ${mrow('nav','saved','♥',t('saved'),ac('savedN').replace('{n}',S.saved.size))}
 ${mrow('nav','basket','🛍️',bt('basket'),ac('bkN').replace('{n}',bk))}
 ${mrow('acgo','addr','📍',ad('addrs'),S.ads&&S.ads.length?ad('addrN').replace('{n}',S.ads.length):ad('addrSub'))}
-${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}</div>
+${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
+${mrow('mode','sell','🏷️',md('startSell'),md('startSub'),salToShip()?`<span class="badge">${so('salN').replace('{n}',salToShip())}</span>`:'')}</div>`}
 <button class="btn o" style="width:100%;margin-top:16px" data-a="logout">${u('logout')}</button>`}
 
 /* ---------- Edit profile ---------- */

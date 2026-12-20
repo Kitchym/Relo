@@ -87,7 +87,7 @@ trackBad:'ใส่เลขพัสดุ (4–40 ตัว)',sentOk:'บั�
 newOrd:'คำสั่งซื้อใหม่',newOrdB:'{b} ซื้อ {t} ส่งของได้ที่ บัญชี › คำสั่งซื้อที่ต้องส่ง',st_paid:'ต้องส่ง',st_shipped:'ส่งแล้ว',st_delivered:'ผู้ซื้อได้รับแล้ว',st_cancelled:'ยกเลิก'}};
 const so=k=>SO[L][k];
 S.sal={list:null,err:'',tab:'up',open:null,uid:null,known:null,sig:''}; // known = order ids already seen (for new-order alerts)
-const salToShip=()=>S.sal.list?S.sal.list.filter(o=>o.status==='paid').length:0;
+const salToShip=()=>S.u&&S.sal.list?S.sal.list.filter(o=>o.status==='paid').length:0;
 const salChip=o=>`<span class="stc st-o${o.status}">${so('st_'+o.status)}</span>`;
 const buyerName=o=>S.names[o.buyer]||so('buyer');
 async function salLoad(alert){if(!sb||!S.u)return;const uid=S.u.id;
@@ -104,9 +104,9 @@ if(!same&&S.v==='account'&&(S.as==='sales'||!S.as)&&!(document.activeElement&&/I
 function salAlert(o){const it=o.items||[],title=(it[0]||{}).title||'',more=it.length>1?' '+od('more').replace('{n}',it.length-1):'',
 body=so('newOrdB').replace('{b}',buyerName(o)).replace('{t}',title+more);
 if(document.hidden&&canNotify()&&Notification.permission==='granted'){const n=new Notification('📦 '+so('newOrd'),{body,tag:'relo-ord-'+o.id});
-n.onclick=()=>{window.focus();S.d=null;S.v='account';S.as='sales';S.sal.open=o.id;render();n.close()}}else toast('📦 '+so('newOrd')+': '+body)}
+n.onclick=()=>{window.focus();setMode('sell',true);S.d=null;S.v='account';S.as='sales';S.sal.open=o.id;render();n.close()}}else toast('📦 '+so('newOrd')+': '+body)}
 // the count on the bottom Account tab, without redrawing the page
-function salPaint(){const b=document.querySelector('nav [data-id=account]');if(b)b.innerHTML=(S.u?'● ':'')+u('acct')+ntBadge(salToShip())}
+function salPaint(){navPaint()}
 // log in / out: start fresh; then check for new orders every 15s
 function salUser(){const id=S.u?S.u.id:null;if(id===S.sal.uid)return;S.sal={list:null,err:'',tab:'up',open:null,uid:id,known:null};if(id)salLoad(false);else salPaint()}
 setInterval(()=>{salUser();if(S.sal.uid&&S.sal.known)salLoad(true)},15000);

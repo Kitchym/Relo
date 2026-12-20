@@ -301,3 +301,13 @@ label.chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var
 .trk{font-size:17px;letter-spacing:.5px;flex:1}
 .err{color:#c0392b}
 .shipbox .unrow input{flex:1;min-width:0}
+/* buying / selling */
+.modeseg{display:flex;width:100%;margin:12px 0 4px;align-self:stretch}
+.modeseg button{flex:1;padding:10px;font-weight:600;position:relative}
+.modeseg .nb{position:static;margin-left:6px}
+nav.selling{border-top:3px solid var(--ac)}
+.dstats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.dstats button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px;font:inherit;font-size:13px;color:var(--mu);cursor:pointer;text-align:left}
+.dstats b{font-size:22px;color:var(--ink)}
+.dstats button.hot{border-color:#e0413a}.dstats button.hot b{color:#e0413a}
+.cosec h3{display:flex;justify-content:space-between;align-items:center}
