@@ -69,3 +69,80 @@ else if(a==='ordback'){S.ord.open=null;render()}
 else if(a==='ordcopy'){try{await navigator.clipboard.writeText(id);toast(od('copied'))}catch(_){}}
 else if(a==='ordgot'){if(!confirm(od('gotQ')))return;const r=await sb.rpc('order_received',{oid:+id});if(r.error){toast(ordErr(r));return}
 const o=S.ord.list.find(x=>x.id===+id);if(o){o.status='delivered';o.delivered_at=new Date().toISOString()}S.ord.tab='past';render();toast(od('gotDone'))}});
+
+/* ---------- Seller side: orders people placed with you ----------
+   Tabs: To ship (paid) · Shipped · Done (received / cancelled). Open an order to see the buyer's address
+   and add the tracking number (order_ship). New orders: a toast / browser alert and a count on the Account tab. */
+const SO={en:{sales:'Orders to ship',salesSub:'Orders people placed with you',salN:'{n} to ship',salNone:'No orders yet. When someone buys from you, it shows up here.',
+toShip:'To ship',sent:'Shipped',done:'Done',upNone:'Nothing to ship right now.',sentNone:'Nothing on the way.',doneNone:'No finished orders yet.',
+buyer:'Buyer',shipTo:'Ship to',copyAddr:'Copy address',addrCopied:'Address copied',courier:'Buyer chose',
+how:'Pack the item, send it with any courier, then type the tracking number here.',trackPh:'Tracking number',markSent:'Mark as shipped',update:'Update tracking',
+trackBad:'Enter the tracking number (4–40 characters).',sentOk:'Marked as shipped. The buyer can now track it.',youGet:'Paid by buyer',
+newOrd:'New order',newOrdB:'{b} bought {t}. Ship it in Account › Orders to ship.',st_paid:'To ship',st_shipped:'Shipped',st_delivered:'Received by buyer',st_cancelled:'Cancelled'},
+th:{sales:'คำสั่งซื้อที่ต้องส่ง',salesSub:'คำสั่งซื้อที่ลูกค้าสั่งจากคุณ',salN:'ต้องส่ง {n}',salNone:'ยังไม่มีคำสั่งซื้อ เมื่อมีคนซื้อของคุณจะแสดงที่นี่',
+toShip:'ต้องส่ง',sent:'ส่งแล้ว',done:'เสร็จแล้ว',upNone:'ตอนนี้ไม่มีของที่ต้องส่ง',sentNone:'ไม่มีพัสดุระหว่างทาง',doneNone:'ยังไม่มีคำสั่งซื้อที่เสร็จแล้ว',
+buyer:'ผู้ซื้อ',shipTo:'ส่งถึง',copyAddr:'คัดลอกที่อยู่',addrCopied:'คัดลอกที่อยู่แล้ว',courier:'ผู้ซื้อเลือก',
+how:'แพ็กของ ส่งกับขนส่งเจ้าไหนก็ได้ แล้วใส่เลขพัสดุที่นี่',trackPh:'เลขพัสดุ',markSent:'ยืนยันว่าส่งแล้ว',update:'แก้ไขเลขพัสดุ',
+trackBad:'ใส่เลขพัสดุ (4–40 ตัว)',sentOk:'บันทึกว่าส่งแล้ว ผู้ซื้อติดตามพัสดุได้แล้ว',youGet:'ผู้ซื้อชำระ',
+newOrd:'คำสั่งซื้อใหม่',newOrdB:'{b} ซื้อ {t} ส่งของได้ที่ บัญชี › คำสั่งซื้อที่ต้องส่ง',st_paid:'ต้องส่ง',st_shipped:'ส่งแล้ว',st_delivered:'ผู้ซื้อได้รับแล้ว',st_cancelled:'ยกเลิก'}};
+const so=k=>SO[L][k];
+S.sal={list:null,err:'',tab:'up',open:null,uid:null,known:null,sig:''}; // known = order ids already seen (for new-order alerts)
+const salToShip=()=>S.sal.list?S.sal.list.filter(o=>o.status==='paid').length:0;
+const salChip=o=>`<span class="stc st-o${o.status}">${so('st_'+o.status)}</span>`;
+const buyerName=o=>S.names[o.buyer]||so('buyer');
+async function salLoad(alert){if(!sb||!S.u)return;const uid=S.u.id;
+const r=await sb.from('orders').select('*').eq('seller',uid).order('created_at',{ascending:false});if(!S.u||S.u.id!==uid)return;
+if(r.error){S.sal.err=ordErr(r);S.sal.list=S.sal.list||[];return}
+const list=r.data||[],ids=[...new Set(list.map(o=>o.buyer))].filter(id=>!(id in S.names));
+if(ids.length){const p=await sb.from('profiles').select('id,name').in('id',ids);if(!p.error){ids.forEach(id=>S.names[id]='');(p.data||[]).forEach(x=>S.names[x.id]=x.name&&x.name!=='user'?x.name:'')}}
+const fresh=S.sal.known?list.filter(o=>o.status==='paid'&&!S.sal.known.has(o.id)):[];
+S.sal.known=new Set(list.map(o=>o.id));S.sal.err='';S.sal.list=list;
+if(alert)fresh.forEach(salAlert);
+// keep what you're typing: only redraw the seller pages when no tracking box is in use
+const sig=JSON.stringify(list.map(o=>[o.id,o.status,o.tracking])),same=sig===S.sal.sig;S.sal.sig=sig;
+if(!same&&S.v==='account'&&(S.as==='sales'||!S.as)&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render();else salPaint()}
+function salAlert(o){const it=o.items||[],title=(it[0]||{}).title||'',more=it.length>1?' '+od('more').replace('{n}',it.length-1):'',
+body=so('newOrdB').replace('{b}',buyerName(o)).replace('{t}',title+more);
+if(document.hidden&&canNotify()&&Notification.permission==='granted'){const n=new Notification('📦 '+so('newOrd'),{body,tag:'relo-ord-'+o.id});
+n.onclick=()=>{window.focus();S.d=null;S.v='account';S.as='sales';S.sal.open=o.id;render();n.close()}}else toast('📦 '+so('newOrd')+': '+body)}
+// the count on the bottom Account tab, without redrawing the page
+function salPaint(){const b=document.querySelector('nav [data-id=account]');if(b)b.innerHTML=(S.u?'● ':'')+u('acct')+ntBadge(salToShip())}
+// log in / out: start fresh; then check for new orders every 15s
+function salUser(){const id=S.u?S.u.id:null;if(id===S.sal.uid)return;S.sal={list:null,err:'',tab:'up',open:null,uid:id,known:null};if(id)salLoad(false);else salPaint()}
+setInterval(()=>{salUser();if(S.sal.uid&&S.sal.known)salLoad(true)},15000);
+
+function salesHTML(){if(S.sal.open!=null)return saleHTML();if(S.sal.list===null)salLoad(false);
+const all=S.sal.list||[],k=S.sal.tab,by={up:[],now:[],past:[]};all.forEach(o=>by[ordBucket(o)].push(o));
+const tabs=`<div class="mystats" role="tablist">${[['up','toShip'],['now','sent'],['past','done']].map(([b,l])=>`<button role="tab" aria-selected="${k===b}" class="${k===b?'on':''}${b==='up'&&by.up.length?' hot':''}" data-a="saltab" data-id="${b}"><b>${by[b].length}</b>${so(l)}</button>`).join('')}</div>`;
+const list=by[k],none={up:'upNone',now:'sentNone',past:'doneNone'}[k];
+return `${acBack()}<h2 style="margin-top:12px">${so('sales')}</h2>${S.sal.err?`<div class="sub err">${esc(S.sal.err)}</div>`:''}${tabs}
+${S.sal.list===null?`<div class="empty">…</div>`:list.length?`<div class="mylist">${list.map(salRow).join('')}</div>`:`<div class="empty">${all.length?so(none):so('salNone')}</div>`}`}
+const salRow=o=>{const it=o.items||[],f=it[0]||{},a=o.address||{};
+return `<button class="ordrow" data-a="salopen" data-id="${o.id}"><span class="bkph">${ordPic(f)}</span><span class="lin"><b>${esc(f.title||od('order'))}${it.length>1?` <span class="sub">${od('more').replace('{n}',it.length-1)}</span>`:''}</b>
+<span class="sub">${so('buyer')} ${esc(buyerName(o))} · ${esc(a.province||'')} · ${ordDate(o.created_at)}</span><span class="ordst">${salChip(o)}<b>${baht(o.total)}</b></span></span><span class="mygo" aria-hidden="true">›</span></button>`};
+const addrPlain=a=>`${a.name||''} ${a.phone||''}\n${a.line||''} ${a.subdistrict||''} ${a.district||''} ${a.province||''} ${a.postcode||''}`.replace(/ +/g,' ').trim();
+
+function saleHTML(){const o=(S.sal.list||[]).find(x=>x.id===S.sal.open);
+const back=`<button class="btn o" data-a="salback">${t('back')}</button>`;if(!o)return back;const a=o.address||{},cx=o.status==='cancelled';
+const steps=[['placed',o.created_at,true],['shipped',o.shipped_at,!!o.shipped_at],['delivered',o.delivered_at,o.status==='delivered']];
+const canShip=o.status==='paid'||o.status==='shipped';
+return `${back}<h2 style="margin-top:12px">${od('order')} #${o.id}</h2><div class="sub">${so('buyer')} <b>${esc(buyerName(o))}</b> · ${ordDate(o.created_at)} · ${salChip(o)}</div>
+${cx?'':`<ol class="otl">${steps.map(([k,d,ok],n)=>`<li class="${ok?'ok':''}${!ok&&(n===0||steps[n-1][2])?' next':''}"><b>${od(k)}</b><span class="sub">${ok?ordDate(d):''}</span></li>`).join('')}</ol>`}
+<div class="cobox"><div class="sub">${so('shipTo')}</div><b>${esc(a.name||'')} · ${esc(a.phone||'')}</b><div>${esc(a.line||'')}<br>${esc(`${a.subdistrict||''} ${a.district||''} ${a.province||''} ${a.postcode||''}`)}</div>
+<button class="btn o" data-a="salcopy" data-id="${o.id}">${so('copyAddr')}</button></div>
+${canShip?`<div class="cobox shipbox"><div class="sub">${so('courier')}: <b>${esc(o.courier)}</b></div>${o.status==='paid'?`<div class="sub">${so('how')}</div>`:''}
+<span class="unrow"><input id="trackno" maxlength="40" autocomplete="off" placeholder="${so('trackPh')}" value="${esc(o.tracking||'')}"><button class="btn" data-a="salship" data-id="${o.id}">${o.status==='paid'?'📦 '+so('markSent'):so('update')}</button></span></div>`
+:o.tracking?`<div class="cobox"><div class="sub">${od('track')} · ${esc(o.courier)}</div><b class="trk">${esc(o.tracking)}</b></div>`:''}
+<div class="cobox">${(o.items||[]).map(x=>`<div class="bkrow"><div class="bkph">${ordPic(x)}</div><div class="bkinfo"><span class="nm">${esc(x.title)}</span><span class="sub">${esc(x.brand||'')}${x.size?' · '+esc(x.size):''}</span></div><div class="bkpr"><b>${baht(x.price)}</b></div></div>`).join('')}</div>
+<div class="cobox"><div class="tot"><span>${t('itemP')} (${(o.items||[]).length})</span><span>${baht(o.item_total)}</span></div><div class="tot"><span>${t('shipP')} (${esc(o.courier)})</span><span>${baht(o.ship_fee)}</span></div><div class="tot"><b>${so('youGet')}</b><b class="pr">${baht(o.total)}</b></div></div>`}
+
+document.addEventListener('click',e=>{if(e.target.closest('[data-a=acgo][data-id=sales]')){S.sal.open=null;salLoad(false)}},true);
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!S.u)return;const a=el.dataset.a,id=+el.dataset.id;
+if(a==='saltab'){S.sal.tab=el.dataset.id;render()}
+else if(a==='salopen'){S.sal.open=id;render();scrollTo(0,0)}
+else if(a==='salback'){S.sal.open=null;render()}
+else if(a==='salcopy'){const o=S.sal.list.find(x=>x.id===id);try{await navigator.clipboard.writeText(addrPlain(o.address||{}));toast(so('addrCopied'))}catch(_){}}
+else if(a==='salship'){if(el.disabled)return;const v=($('#trackno').value||'').trim();if(v.length<4||v.length>40){toast(so('trackBad'));return}
+el.disabled=true;const r=await sb.rpc('order_ship',{oid:id,track:v});el.disabled=false;if(r.error){toast(ordErr(r));return}
+const o=S.sal.list.find(x=>x.id===id);if(o){o.status='shipped';o.tracking=v;o.shipped_at=o.shipped_at||new Date().toISOString()}S.sal.tab='now';render();toast(so('sentOk'))}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='trackno'){const b=document.querySelector('[data-a=salship]');if(b)b.click()}});

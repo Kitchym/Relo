@@ -300,3 +300,4 @@ label.chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var
 .otl li.next{border-color:var(--ac);color:var(--ink)}
 .trk{font-size:17px;letter-spacing:.5px;flex:1}
 .err{color:#c0392b}
+.shipbox .unrow input{flex:1;min-width:0}
