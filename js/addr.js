@@ -57,8 +57,8 @@ if(S.adRet){const b=S.adRet;S.adRet=null;S.adSel=r.data.id;S.v=b.v;S.d=b.d;S.bkP
 await adLoad()}
 
 /* ---------- Account > Addresses ---------- */
-function addrListHTML(){if(S.ads===null){adLoad();return `${acBack}<h2 style="margin-top:12px">${ad('addrs')}</h2><div class="empty">…</div>`}
-return `${acBack}<h2 style="margin-top:12px">${ad('addrs')}</h2><div class="sub" style="margin-bottom:8px">${ad('priv')}</div>${S.adErr?`<div class="er">${esc(S.adErr)}</div>`:''}
+function addrListHTML(){if(S.ads===null){adLoad();return `${acBack()}<h2 style="margin-top:12px">${ad('addrs')}</h2><div class="empty">…</div>`}
+return `${acBack()}<h2 style="margin-top:12px">${ad('addrs')}</h2><div class="sub" style="margin-bottom:8px">${ad('priv')}</div>${S.adErr?`<div class="er">${esc(S.adErr)}</div>`:''}
 <div class="mylist">${S.ads.map(a=>`<div class="adcard${a.is_default?' def':''}"><div class="lin"><b>${esc(a.name)} · ${esc(a.phone)}${a.is_default?` <span class="badge">${ad('defTag')}</span>`:''}${a.lat?` <span class="stc">${ad('pinSet')}</span>`:''}</b><span class="sub">${adText(a)}</span></div>
 <div class="myacts"><button class="chip" data-a="adedit" data-id="${a.id}">${ad('edit')}</button>${a.is_default?'':`<button class="chip" data-a="addef" data-id="${a.id}">${ad('setDef')}</button>`}<button class="chip mydel" data-a="addel" data-id="${a.id}">${ad('del')}</button></div></div>`).join('')}</div>
 ${S.adErr?'':`<button class="btn" style="width:100%;margin-top:12px" data-a="adadd">${ad('add')}</button>`}`}

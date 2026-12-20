@@ -3,9 +3,9 @@
    Step 2 Pay: PromptPay QR (demo).  Step 3 Done.
    This is where real orders, real payment and real shipping will plug in later. */
 const CO={en:{co:'Checkout',stRev:'Review',stPay:'Pay',stDone:'Done',items:'Items',from:'From',cont:'Continue to payment',needAddr:'Add a delivery address first.',needLogin:'Log in to check out.',
-payTo:'Scan to pay',shipTo2:'Shipping to',paid:'I\'ve paid',back2:'Back',doneT:'Order placed!',doneS:'The seller will ship your order. (Demo: no real order or payment was made.)',keep:'Keep shopping',parcel:'parcel',parcels:'parcels',seller:'Seller'},
+payTo:'Scan to pay',shipTo2:'Shipping to',paid:'I\'ve paid',back2:'Back',doneT:'Order placed!',doneS:'The seller will ship your order. Follow it in My orders. (Demo: no real payment was made.)',keep:'Keep shopping',parcel:'parcel',parcels:'parcels',seller:'Seller'},
 th:{co:'ชำระเงิน',stRev:'ตรวจสอบ',stPay:'ชำระเงิน',stDone:'เสร็จสิ้น',items:'สินค้า',from:'จาก',cont:'ไปหน้าชำระเงิน',needAddr:'เพิ่มที่อยู่จัดส่งก่อน',needLogin:'เข้าสู่ระบบเพื่อชำระเงิน',
-payTo:'สแกนเพื่อชำระเงิน',shipTo2:'จัดส่งที่',paid:'ชำระเงินแล้ว',back2:'ย้อนกลับ',doneT:'สั่งซื้อเรียบร้อย!',doneS:'ผู้ขายจะจัดส่งสินค้าให้คุณ (เดโม: ยังไม่มีการสั่งซื้อหรือชำระเงินจริง)',keep:'ช้อปต่อ',parcel:'พัสดุ',parcels:'พัสดุ',seller:'ผู้ขาย'}};
+payTo:'สแกนเพื่อชำระเงิน',shipTo2:'จัดส่งที่',paid:'ชำระเงินแล้ว',back2:'ย้อนกลับ',doneT:'สั่งซื้อเรียบร้อย!',doneS:'ผู้ขายจะจัดส่งสินค้าให้คุณ ติดตามได้ที่คำสั่งซื้อของฉัน (เดโม: ยังไม่มีการชำระเงินจริง)',keep:'ช้อปต่อ',parcel:'พัสดุ',parcels:'พัสดุ',seller:'ผู้ขาย'}};
 const co=k=>CO[L][k];
 S.co=null; // {items:[{id,price}], src:'buy'|'basket', bk, step:'review'|'pay'|'done', back:{v,d}}
 
@@ -20,7 +20,7 @@ const coAddr=()=>S.ads&&S.ads.find(a=>a.id===S.adSel);
 
 function checkoutHTML(){const c=S.co;if(!c)return `<div class="empty">${co('co')}</div>`;const gs=coGroups(),x=coTotals(gs);
 if(!gs.length){S.co=null;S.v='browse';return gridHTML()}
-if(c.step==='done')return `${coSteps('done')}<div class="codone"><div class="cobig">✓</div><h2>${co('doneT')}</h2><div class="sub">${co('doneS')}</div><div class="cobox">${coSum(c.final)}</div><button class="btn" data-a="nav" data-id="browse">${co('keep')}</button></div>`;
+if(c.step==='done')return `${coSteps('done')}<div class="codone"><div class="cobig">✓</div><h2>${co('doneT')}</h2><div class="sub">${co('doneS')}</div><div class="cobox">${coSum(c.final)}</div>${S.u?`<button class="btn" data-a="acgo" data-id="orders">🧾 ${od('view')}</button>`:''}<button class="btn o" data-a="nav" data-id="browse">${co('keep')}</button></div>`;
 const back=`<button class="btn o" data-a="coback">${t('back')}</button>`;
 if(c.step==='pay'){const a=coAddr();return `${back}${coSteps('pay')}<h2>${t('pay')}</h2>
 <div class="cobox" style="text-align:center"><div class="sub">${co('payTo')}</div><div style="display:grid;place-items:center">${qr()}</div><b class="pr" style="font-size:26px">${baht(x.tot)}</b></div>
@@ -38,6 +38,6 @@ else if(a==='bkpay'){const b=curBk();coStart(b.items.map(x=>({id:x.id,price:x.pr
 else if(!c)return;
 else if(a==='coback'){if(c.step==='pay'){c.step='review';render();return}S.co=null;S.v=c.back.v;S.d=c.back.d;render()}
 else if(a==='copay'){if(!S.u){toast(co('needLogin'));return}if(!coAddr()){toast(co('needAddr'));return}c.step='pay';render();scrollTo(0,0)}
-else if(a==='copaid'){c.final=coTotals(coGroups());const ids=c.items.map(x=>x.id);
+else if(a==='copaid'){if(el.disabled)return;const gs=coGroups();el.disabled=true;ordPlace(gs,coAddr()).then(err=>{if(err){el.disabled=false;toast(err);return}c.final=coTotals(gs);const ids=c.items.map(x=>x.id);
 S.bks.forEach(b=>b.items=b.items.filter(x=>!ids.includes(x.id)));bkSave(); // bought: out of every basket
-c.step='done';render();scrollTo(0,0)}});
+c.step='done';render();scrollTo(0,0)})}});

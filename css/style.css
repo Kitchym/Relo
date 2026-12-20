@@ -287,3 +287,16 @@ label.chk{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var
 .codone{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding-top:20px}
 .codone .cobox{width:100%;text-align:left}
 .cobig{width:64px;height:64px;border-radius:50%;background:#1e7d4f;color:#fff;font-size:34px;display:grid;place-items:center}
+/* my orders */
+.ordrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;font:inherit;color:var(--ink);cursor:pointer}
+.ordrow .lin{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ordst{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st-opaid{color:#9a6700;border-color:#d4a72c}
+.st-oshipped{color:#0b5cad;border-color:#0b5cad}
+.st-odelivered{color:#1e7d4f;border-color:#1e7d4f}
+.otl{list-style:none;padding:0;margin:14px 0;display:flex;gap:6px}
+.otl li{flex:1;border-top:4px solid var(--ln);padding-top:6px;display:flex;flex-direction:column;font-size:13px;color:var(--mu)}
+.otl li.ok{border-color:#1e7d4f;color:var(--ink)}
+.otl li.next{border-color:var(--ac);color:var(--ink)}
+.trk{font-size:17px;letter-spacing:.5px;flex:1}
+.err{color:#c0392b}

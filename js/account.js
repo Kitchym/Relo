@@ -21,20 +21,21 @@ const r=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(!S.u
 S.me={...(r.data||{}),uid};if(r.data&&r.data.name&&r.data.name!=='user')S.names[uid]=r.data.name;if(S.v==='account')render()}
 const myName=()=>S.names[S.u.id]||'';
 const avatar=(src,name,cls='')=>src?`<img class="avt ${cls}" src="${esc(src)}" alt="">`:`<span class="avt ${cls}" aria-hidden="true">${esc((name||'?')[0].toUpperCase())}</span>`;
-const acBack=`<button class="btn o" data-a="nav" data-id="account">${t('back')}</button>`;
+const acBack=()=>`<button class="btn o" data-a="nav" data-id="account">${t('back')}</button>`;
 const myOffers=()=>S.u?S.ib.offers.filter(o=>o.buyer===S.u.id):[];
 const mrow=(a,id,ic,title,sub,extra='')=>`<button class="mrow" data-a="${a}" data-id="${id}"><span class="mic" aria-hidden="true">${ic}</span><span class="lin"><b>${title}</b><span class="sub">${sub}</span></span>${extra}<span class="mygo" aria-hidden="true">›</span></button>`;
 
 /* ---------- Account home ---------- */
 function accountHTML(){if(!S.me||S.me.uid!==S.u.id)meLoad();
-if(S.as==='edit')return editHTML();if(S.as==='offers')return myOffersHTML();if(S.as==='settings')return settingsHTML();
+if(S.as==='edit')return editHTML();if(S.as==='offers')return myOffersHTML();if(S.as==='orders')return myOrdersHTML();if(S.as==='settings')return settingsHTML();
 if(S.as==='addr')return addrListHTML();if(S.as==='addrEdit')return addrFormHTML(); // addr.js
-const me=S.me||{},name=myName(),d=myData(),mo=myOffers(),mot=mo.filter(myTurn).length,bk=MAIN().items.length;
+const me=S.me||{},name=myName(),d=myData(),mo=myOffers(),mot=mo.filter(myTurn).length,bk=MAIN().items.length;if(S.ord.list===null)ordLoad();const ol=S.ord.list||[],ow=ol.filter(o=>o.status==='shipped').length;
 const since=new Date(S.u.created_at||Date.now()).toLocaleDateString(L==='th'?'th-TH':'en-GB',{month:'long',year:'numeric'});
 return `<div class="prof">${avatar(me.avatar,name||S.u.email,'big')}<div class="lin"><b class="pname">${esc(name||ac('noName'))}</b><span class="sub">${esc(S.u.email)}</span>${me.bio?`<span class="pbio">${esc(me.bio)}</span>`:''}<span class="sub">${me.loc?'📍 '+esc(me.loc)+' · ':''}${ac('since')} ${since}</span></div></div>
 <button class="btn o" style="width:100%" data-a="acgo" data-id="edit">✎ ${ac('edit')}</button>${name?'':unBox()}
 <div class="mystats"><button data-a="mygo" data-id="sale"><b>${d.sale.length}</b>${my('active')}</button><button data-a="mygo" data-id="sold"><b>${d.sold.length}</b>${my('sold')}</button><button data-a="nav" data-id="saved"><b>${S.saved.size}</b>${t('saved')}</button></div>
-<div class="acmenu">${mrow('mygo','sale','📦',my('myL'),`${d.sale.length} ${my('active')} · ${d.sold.length} ${my('sold')}`,d.ans?`<span class="badge">${d.ans} ${my('toAns')}</span>`:'')}
+<div class="acmenu">${mrow('acgo','orders','🧾',od('orders'),ol.length?od('ordN').replace('{n}',ol.length):od('ordNone'),ow?`<span class="badge">${od('onWay').replace('{n}',ow)}</span>`:'')}
+${mrow('mygo','sale','📦',my('myL'),`${d.sale.length} ${my('active')} · ${d.sold.length} ${my('sold')}`,d.ans?`<span class="badge">${d.ans} ${my('toAns')}</span>`:'')}
 ${mrow('acgo','offers','🏷️',ac('myOff'),mo.length?ac('myOffN').replace('{n}',mo.length):ac('myOffNone'),mot?`<span class="badge">${u('yourTurn')}</span>`:'')}
 ${mrow('nav','saved','♥',t('saved'),ac('savedN').replace('{n}',S.saved.size))}
 ${mrow('nav','basket','🛍️',bt('basket'),ac('bkN').replace('{n}',bk))}
@@ -44,7 +45,7 @@ ${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}</div>
 
 /* ---------- Edit profile ---------- */
 function editHTML(){const me=S.me||{},e=S.pe||(S.pe={name:myName(),bio:me.bio||'',loc:me.loc||'',avatar:me.avatar||''});
-return `${acBack}<h2 style="margin-top:12px">${ac('edit')}</h2><div class="form"><div class="avedit">${avatar(e.avatar,e.name||S.u.email,'big')}<label class="btn o" for="avfile" tabindex="0">${ac('chPhoto')}</label><input id="avfile" type="file" accept="image/*" hidden>${e.avatar?`<button class="btn o" data-a="avrm">${ac('rmPhoto')}</button>`:''}</div>
+return `${acBack()}<h2 style="margin-top:12px">${ac('edit')}</h2><div class="form"><div class="avedit">${avatar(e.avatar,e.name||S.u.email,'big')}<label class="btn o" for="avfile" tabindex="0">${ac('chPhoto')}</label><input id="avfile" type="file" accept="image/*" hidden>${e.avatar?`<button class="btn o" data-a="avrm">${ac('rmPhoto')}</button>`:''}</div>
 <label>${nmt('uname')}<input data-pe="name" maxlength="20" autocomplete="username" placeholder="${nmt('unHint')}" value="${esc(e.name)}"></label>
 <label>${ac('bio')}<textarea data-pe="bio" maxlength="160" rows="3" placeholder="${ac('bioPh')}">${esc(e.bio)}</textarea></label>
 <label>${ac('loc')}<input data-pe="loc" maxlength="40" placeholder="${ac('locPh')}" value="${esc(e.loc)}"></label>
@@ -64,12 +65,12 @@ S.me={...S.me,...row,uid:S.u.id};S.names[S.u.id]=n;S.pe=null;S.as=null;localStor
 /* ---------- My offers (as a buyer) ---------- */
 const stChip=o=>`<span class="stc st-${o.status}">${ac('st_'+o.status)}</span>`;
 function myOffersHTML(){const mo=myOffers().sort((a,b)=>myTurn(b)-myTurn(a)||b.id-a.id);
-return `${acBack}<h2 style="margin-top:12px">${ac('myOff')}</h2>${mo.length?`<div class="mylist">${mo.map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="mychat" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><div class="cname"><b>${esc(o.listings?o.listings.title:'')}</b><span>· ${chatName(o)}</span></div><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:stChip(o)}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`
+return `${acBack()}<h2 style="margin-top:12px">${ac('myOff')}</h2>${mo.length?`<div class="mylist">${mo.map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="mychat" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><div class="cname"><b>${esc(o.listings?o.listings.title:'')}</b><span>· ${chatName(o)}</span></div><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:stChip(o)}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`
 :`<div class="empty">${ac('myOffNone')}<br><br><button class="btn" data-a="nav" data-id="browse">${ac('browse')}</button></div>`}`}
 
 /* ---------- Settings ---------- */
 function settingsHTML(){const np=canNotify()?Notification.permission:'none';
-return `${acBack}<h2 style="margin-top:12px">${ac('settings')}</h2>
+return `${acBack()}<h2 style="margin-top:12px">${ac('settings')}</h2>
 <div class="sset"><h3>${ac('lang')}</h3><div class="seg"><button class="${L==='en'?'on':''}" data-a="setlang" data-id="en">English</button><button class="${L==='th'?'on':''}" data-a="setlang" data-id="th">ไทย</button></div></div>
 <div class="sset"><h3>${ac('notif')}</h3><div class="sub">${np==='granted'?ac('nOn'):np==='denied'?nt('ntNo'):np==='none'?ac('nNone'):nt('ntHint')}</div>${np==='default'?`<button class="btn o" data-a="ntperm">🔔 ${nt('ntOn')}</button>`:''}</div>
 <div class="sset"><h3>${ac('email')}</h3><div class="sub">${esc(S.u.email)}</div><span class="unrow"><input id="newmail" type="email" autocomplete="email" placeholder="${ac('newMail')}"><button class="btn o" data-a="setmail">${ac('change')}</button></span></div>
