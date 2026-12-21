@@ -11,7 +11,7 @@ const descFields=f=>`<label>${ed('desc')}<textarea data-f="desc" rows="4" maxlen
 const txtOf=f=>({desc:(f.desc||'').trim(),meas:(f.meas||'').trim(),flaws:(f.flaws||'').trim()});
 S.f0=null; // a half-written new listing, kept while you edit another one
 function editStart(i){if(!S.f.edit)S.f0=S.f;
-S.f={edit:i.id,title:i.en,price:i.price,cat:i.cat,size:i.size,cond:i.cond,g:i.g,clr:i.clr,brand:i.brand==='—'?'':i.brand,ps:psOf(i),loc:i.loc,photos:[...photosOf(i)],desc:i.de||'',meas:i.meas||'',flaws:i.flaws||''};
+S.f={edit:i.id,title:i.en,price:i.price,cat:i.cat,size:i.size,cond:i.cond,g:i.g,clr:i.clr,brand:i.brand==='—'?'':i.brand,other:i.brand!=='—'&&!!BR.length&&!brFind(i.brand),ps:psOf(i),loc:i.loc,photos:[...photosOf(i)],desc:i.de||'',meas:i.meas||'',flaws:i.flaws||''};
 pgClose();S.v='sell';render();scrollTo(0,0)}
 function editEnd(){if(S.f.edit){S.f=S.f0||DF();S.f0=null}}
 async function editSave(){const f=S.f,i=items.find(x=>x.id===f.edit);if(!i||f.busy)return;

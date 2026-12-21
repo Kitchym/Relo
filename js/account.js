@@ -28,7 +28,7 @@ const mrow=(a,id,ic,title,sub,extra='')=>`<button class="mrow" data-a="${a}" dat
 /* ---------- Account home ---------- */
 function accountHTML(){if(!S.me||S.me.uid!==S.u.id)meLoad();
 if(S.as==='edit')return editHTML();if(S.as==='offers')return myOffersHTML();if(S.as==='orders')return myOrdersHTML();if(S.as==='sales')return salesHTML();if(S.as==='settings')return settingsHTML();
-if(S.as==='seller')return svHTML();if(S.as==='addr')return addrListHTML();if(S.as==='addrEdit')return addrFormHTML(); // addr.js
+if(S.as==='team'&&S.tm.is)return teamHTML();if(S.as==='seller')return svHTML();if(S.as==='addr')return addrListHTML();if(S.as==='addrEdit')return addrFormHTML(); // addr.js
 const me=S.me||{},name=myName(),d=myData(),mo=myOffers(),mot=mo.filter(myTurn).length,bk=MAIN().items.length;if(S.ord.list===null)ordLoad();const ol=S.ord.list||[],ow=ol.filter(o=>o.status==='shipped').length;
 const since=new Date(S.u.created_at||Date.now()).toLocaleDateString(L==='th'?'th-TH':'en-GB',{month:'long',year:'numeric'});
 return `${S.mode==='sell'?`<h2>🏷️ ${md('shop')}</h2><div class="sub" style="margin:-6px 0 10px">${md('shopSub')}</div>`:''}<div class="prof">${avatar(me.avatar,name||S.u.email,'big')}<div class="lin"><b class="pname">${esc(name||ac('noName'))}</b><span class="sub">${esc(S.u.email)}</span>${me.bio?`<span class="pbio">${esc(me.bio)}</span>`:''}<span class="sub">${me.loc?'📍 '+esc(me.loc)+' · ':''}${ac('since')} ${since}</span></div></div>
@@ -40,7 +40,7 @@ ${mrow('mygo','sale','👕',my('myL'),`${d.sale.length} ${my('active')} · ${d.s
 ${svRow()}
 ${mrow('shop',S.u.id,'🏪',pg('myShop'),pg('myShopS'))}
 ${mrow('mygo','off','💬',md('offRecv'),d.off.length?my('offN').replace('{n}',d.off.length):my('noOffY'),d.ans?`<span class="badge">${md('offRecvN').replace('{n}',d.ans)}</span>`:'')}
-${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
+${tmRow()}${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
 ${mrow('mode','buy','🛍️',md('backBuy'),md('backBuySub'),ntBadge(unChatsIn('buy')))}</div>`:`
 <div class="mystats"><button data-a="acgo" data-id="orders"><b>${ol.length}</b>${od('orders')}</button><button data-a="nav" data-id="saved"><b>${S.saved.size}</b>${t('saved')}</button><button data-a="nav" data-id="basket"><b>${bk}</b>${bt('basket')}</button></div>
 <div class="acmenu">${mrow('acgo','orders','🧾',od('orders'),ol.length?od('ordN').replace('{n}',ol.length):od('ordNone'),ow?`<span class="badge">${od('onWay').replace('{n}',ow)}</span>`:'')}
@@ -48,7 +48,7 @@ ${mrow('acgo','offers','🏷️',ac('myOff'),mo.length?ac('myOffN').replace('{n}
 ${mrow('nav','saved','♥',t('saved'),ac('savedN').replace('{n}',S.saved.size))}
 ${mrow('nav','basket','🛍️',bt('basket'),ac('bkN').replace('{n}',bk))}
 ${mrow('acgo','addr','📍',ad('addrs'),S.ads&&S.ads.length?ad('addrN').replace('{n}',S.ads.length):ad('addrSub'))}
-${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
+${tmRow()}${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
 ${mrow('mode','sell','🏷️',md('startSell'),md('startSub'),salToShip()?`<span class="badge">${so('salN').replace('{n}',salToShip())}</span>`:'')}</div>`}
 <button class="btn o" style="width:100%;margin-top:16px" data-a="logout">${u('logout')}</button>`}
 

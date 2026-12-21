@@ -3,14 +3,15 @@ function sellForm(){const f=S.f;return `<h2>${f.edit?ed('editT'):t('sellT')}</h2
 <label>${t('title')}<input data-f="title" value="${esc(f.title||'')}"></label>
 <div class="two"><label>${t('price')}<input data-f="price" type="number" min="1" inputmode="numeric" value="${esc(f.price||'')}"></label><label>${t('cat')}<select data-f="cat">${opt(CATS,f.cat,c=>t(c))}</select></label></div>
 <div class="two"><label>${t('size')}${CATSZ[f.cat]?`<select data-f="size">${opt(sizesFor(f.cat),f.size,v=>valLab(f.cat,v))}</select>`:`<input value="${t('onesz')}" disabled>`}</label><label>${t('cond')}<select data-f="cond">${opt(CONDS,f.cond,c=>t('c_'+c))}</select></label></div>
-<label>${t('brand')}<input data-f="brand" list="brands" autocomplete="off" value="${esc(f.brand||'')}"></label>${brandList()}<div class="two"><label>${t('gender')}<select data-f="g">${opt(GEND,f.g,x=>t('g_'+x))}</select></label><label>${t('color')}<select data-f="clr">${opt(CLRS,f.clr,x=>t('k_'+x))}</select></label></div>${descFields(f)}${psPick(f)}<div class="sub">📍 ${sv('shipFrom')} <b>${esc(f.loc||'')}</b></div>${f.err?`<div class="er" role="alert">${t('err')}</div>`:''}<button class="btn" data-a="post"${f.busy?' disabled':''}>${f.edit?ed('save'):t('pub')}</button>${f.edit?`<button class="btn o" data-a="edcancel">${ed('cancel')}</button>`:''}</div>`}
+${brandBox(f)}<div class="two"><label>${t('gender')}<select data-f="g">${opt(GEND,f.g,x=>t('g_'+x))}</select></label><label>${t('color')}<select data-f="clr">${opt(CLRS,f.clr,x=>t('k_'+x))}</select></label></div>${descFields(f)}${psPick(f)}<div class="sub">📍 ${sv('shipFrom')} <b>${esc(f.loc||'')}</b></div>${f.err?`<div class="er" role="alert">${t('err')}</div>`:''}<button class="btn" data-a="post"${f.busy?' disabled':''}>${f.edit?ed('save'):t('pub')}</button>${f.edit?`<button class="btn o" data-a="edcancel">${ed('cancel')}</button>`:''}</div>`}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.dataset.a!=='post')return;
 if(!svOk()){render();return}
 const f=S.f;if(!(f.title||'').trim()||!(+f.price>0)){f.err=1;render();return}
+f.err=0;if(!brReady(f)){render();const i=$('#brot');if(i){i.scrollIntoView({block:'center'});i.focus()}toast(br('ask'));return}
 if(f.edit){f.err=0;editSave();return}
 items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:(f.brand||'').trim()||'—',g:f.g,clr:f.clr,cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',ps:psOf(f),loc:f.loc||'Bangkok',de:txtOf(f).desc,dt:txtOf(f).desc,meas:txtOf(f).meas,flaws:txtOf(f).flaws,photos:f.photos||[]});
 S.f=DF();S.v=MODE()==='sell'?'mine':'browse';S.mt='sale';S.q='';MSK.forEach(k=>S[k]=[]);S.min='';S.max=''; // clear filters so the new item shows
-render();toast(t('done'));dbPost(items[0])});
+render();const nb=items[0].brand;toast(BR.length&&nb!=='—'&&!brFind(nb)?br('sent').replace('{b}',nb):t('done'));dbPost(items[0])});
 document.addEventListener('input',e=>{const g=e.target;if(!g.dataset.f)return;S.f[g.dataset.f]=g.value;
 // a new category may use a different size system: switch to that system's usual size and redraw the form
 if(g.dataset.f==='cat'){const f=S.f;if(!sizesFor(f.cat).includes(f.size))f.size=SZDEF[CATSZ[f.cat]]||'';render()}});

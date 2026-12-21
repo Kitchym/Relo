@@ -374,3 +374,11 @@ label.chk input{flex:none}
 .sheet .chk{display:flex;gap:8px;align-items:center}
 .legal{max-width:720px}.legal h3{margin:22px 0 6px}.legal p,.legal ul{margin:6px 0}.legal ul{padding-left:20px}
 .legalf{text-align:center;font-size:13px;color:var(--mu);margin-top:18px}.legalf .lnk{font-weight:500;color:var(--mu)}
+/* brand box on the sell form, team brand checks */
+.brbox{display:flex;flex-direction:column;gap:6px}
+.brsug{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:6px;max-height:320px;overflow:auto}
+.brsug .bopt{padding:9px 6px}.brsug .broth{border-top:1px solid var(--ln);border-radius:0;font-weight:600}
+.brback{align-self:flex-start;font-size:13px}
+.brmean{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.brlab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}.brlab .pi{width:100%}
+a.chip{color:var(--ink);text-decoration:none}

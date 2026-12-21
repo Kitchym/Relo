@@ -607,3 +607,366 @@ drop trigger if exists stop_blocked_order on orders;
 create trigger stop_blocked_order before insert on orders for each row execute function stop_blocked_order();
 
 notify pgrst, 'reload schema';
+
+-- 14. Brands, brand requests and the team (same as upgrade-brands.sql)
+-- "Levi's", "LEVIS" and "levis" count as the same brand: no case, spaces, punctuation or accents
+create or replace function brand_key(s text) returns text
+language sql immutable set search_path = public as $$
+  select coalesce(
+    nullif(regexp_replace(replace(regexp_replace(normalize(lower(s), NFD), '[\u0300-\u036f]', '', 'g'), 'ø', 'o'), '[^a-z0-9\u0e00-\u0e7f]', '', 'g'), ''),
+    lower(trim(s)))
+$$;
+
+create table if not exists brands (
+  id bigint generated always as identity primary key,
+  name text not null check (char_length(name) between 1 and 40),
+  key text not null unique,
+  aliases text[] not null default '{}',        -- other spellings people type, e.g. {Levis,ลีวายส์}
+  keys text[] not null default '{}',           -- filled in automatically
+  added_at timestamptz not null default now()
+);
+create or replace function brands_keys() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.name := trim(new.name);
+  new.key := brand_key(new.name);
+  new.keys := array(select distinct brand_key(x) from unnest(array_append(new.aliases, new.name)) x);
+  return new;
+end $$;
+drop trigger if exists brands_keys on brands;
+create trigger brands_keys before insert or update on brands for each row execute function brands_keys();
+alter table brands enable row level security;
+drop policy if exists "brands read" on brands;
+create policy "brands read" on brands for select using (true);
+revoke all on brands from anon, authenticated;
+grant select on brands to anon, authenticated;
+
+-- the brand a typed name belongs to (null = not on the list)
+create or replace function brand_find(s text) returns text
+language sql stable set search_path = public as $$
+  select name from brands where key = brand_key(s) or brand_key(s) = any(keys) order by (key = brand_key(s)) desc, id limit 1
+$$;
+
+-- ---------- Your team ----------
+create table if not exists team (id uuid primary key references auth.users on delete cascade);
+alter table team enable row level security;      -- no policies: only you can change it, in the dashboard
+revoke all on team from anon, authenticated;
+create or replace function is_team() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from team where id = auth.uid())
+$$;
+revoke all on function is_team() from public, anon;
+grant execute on function is_team() to authenticated;
+
+-- ---------- Brands sellers typed that aren't on the list ----------
+create table if not exists brand_requests (
+  id bigint generated always as identity primary key,
+  name text not null,
+  key text not null unique,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  times int not null default 1,                -- how many listings used it
+  listing bigint,                              -- the first one
+  seller uuid references auth.users on delete set null,
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by uuid references auth.users on delete set null
+);
+alter table brand_requests enable row level security;   -- no policies: only through the functions below
+revoke all on brand_requests from anon, authenticated;
+
+-- When an item is listed or its brand is changed: use the list's spelling, or send the new name to your team
+create or replace function listing_brand() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare b text; f text;
+begin
+  if tg_op = 'UPDATE' and new.data->>'brand' is not distinct from old.data->>'brand' then return new; end if;
+  b := left(trim(regexp_replace(coalesce(new.data->>'brand', ''), '\s+', ' ', 'g')), 40);
+  if b in ('', '—') then
+    new.data := new.data || jsonb_build_object('brand', '—'); return new; end if;
+  f := brand_find(b);
+  new.data := new.data || jsonb_build_object('brand', coalesce(f, b));
+  if f is null then
+    insert into brand_requests as r (name, key, listing, seller) values (b, brand_key(b), new.id, new.seller)
+      on conflict (key) do update set times = r.times + 1;
+  end if;
+  return new;
+end $$;
+drop trigger if exists listing_brand on listings;
+create trigger listing_brand before insert or update of data on listings for each row execute function listing_brand();
+
+-- What's waiting (empty for anyone who isn't on the team)
+create or replace function brand_queue()
+returns table (id bigint, name text, times int, created_at timestamptz, listing bigint, listing_title text, seller uuid)
+language sql stable security definer set search_path = public as $$
+  select r.id, r.name, r.times, r.created_at, l.id, l.title, r.seller
+  from brand_requests r left join listings l on l.id = r.listing
+  where r.status = 'pending' and is_team() order by r.times desc, r.id
+$$;
+revoke all on function brand_queue() from public, anon;
+grant execute on function brand_queue() to authenticated;
+
+-- Approve (final = the correct spelling; if that's a brand already on the list, the typed name becomes
+-- another spelling of it) or reject (the item stays up, but the name isn't added)
+create or replace function brand_review(rid bigint, ok boolean, final text default null) returns text
+language plpgsql security definer set search_path = public as $$
+declare r brand_requests; f text; n text := trim(coalesce(final, ''));
+begin
+  if not is_team() then raise exception 'Only the Relo team can do this'; end if;
+  select * into r from brand_requests where id = rid and status = 'pending' for update;
+  if r.id is null then raise exception 'Already checked'; end if;
+  if ok then
+    if n = '' then n := r.name; end if;
+    if char_length(n) > 40 then raise exception 'That name is too long'; end if;
+    f := brand_find(n);
+    if f is null then insert into brands (name) values (n) returning name into f; end if;
+    if brand_find(r.name) is null then update brands set aliases = array_append(aliases, r.name) where name = f; end if;
+    update listings set data = data || jsonb_build_object('brand', f) where brand_key(data->>'brand') = r.key;
+  end if;
+  update brand_requests set status = case when ok then 'approved' else 'rejected' end, reviewed_at = now(), reviewed_by = auth.uid() where id = rid;
+  return f;
+end $$;
+revoke all on function brand_review(bigint, boolean, text) from public, anon;
+grant execute on function brand_review(bigint, boolean, text) to authenticated;
+
+-- ---------- The list: 1353 brands ----------
+insert into brands (name, aliases) values
+('Nike',array['ไนกี้']),('Adidas',array['อาดิดาส']),('Adidas Originals','{}'),('Adidas by Stella McCartney','{}'),
+('Yeezy',array['Adidas Yeezy']),('Air Jordan',array['Jordan','จอร์แดน']),('Puma',array['พูม่า']),
+('Reebok',array['รีบอค']),('New Balance',array['นิวบาลานซ์','NB']),('Converse',array['คอนเวิร์ส']),
+('Vans',array['แวนส์']),('ASICS',array['เอสิคส์']),
+('Onitsuka Tiger',array['โอนิซึกะ','โอนิซึกะ ไทเกอร์']),('Fila',array['ฟิล่า']),
+('Under Armour',array['อันเดอร์ อาร์เมอร์','UA']),('Skechers',array['สเก็ตเชอร์ส']),
+('Crocs',array['คร็อคส์']),('Hoka',array['Hoka One One']),('On',array['On Running']),('Salomon','{}'),('Saucony','{}'),('Brooks','{}'),
+('Mizuno',array['มิซูโน่']),('Yonex','{}'),('Umbro','{}'),('Kappa','{}'),('Robe di Kappa','{}'),('Lotto','{}'),('Diadora','{}'),
+('Le Coq Sportif','{}'),('Hummel','{}'),('Joma','{}'),('Kelme','{}'),('Macron','{}'),('Erreà','{}'),('Ellesse','{}'),
+('Champion',array['แชมเปี้ยน']),('Russell Athletic','{}'),('Starter','{}'),('Li-Ning','{}'),('Anta','{}'),('Peak','{}'),
+('361 Degrees','{}'),('Xtep','{}'),('Warrior','{}'),('Feiyue','{}'),('Gymshark','{}'),('Lululemon',array['ลูลูเลมอน']),
+('Alo Yoga',array['Alo']),('Vuori','{}'),('Outdoor Voices','{}'),('Girlfriend Collective','{}'),('Sweaty Betty','{}'),('Fabletics','{}'),('2XU','{}'),
+('Speedo','{}'),('Arena','{}'),('TYR','{}'),('Head','{}'),('Wilson','{}'),('Babolat','{}'),('Prince','{}'),('Slazenger','{}'),('Admiral','{}'),
+('Canterbury','{}'),('Gilbert','{}'),('Everlast','{}'),('Venum','{}'),('Fairtex','{}'),('Twins Special','{}'),('Top King','{}'),('Spalding','{}'),
+('AND1','{}'),('K-Swiss','{}'),('Keds','{}'),('Superga','{}'),('Karhu','{}'),('Autry','{}'),('Veja','{}'),('Etonic','{}'),('Pony','{}'),
+('LA Gear','{}'),('British Knights','{}'),('KangaRoos','{}'),('Avia','{}'),('Ryka','{}'),('Altra','{}'),('Inov-8','{}'),('Topo Athletic','{}'),
+('Merrell','{}'),('Keen','{}'),('Teva','{}'),('Chaco','{}'),('Vibram','{}'),('Vivobarefoot','{}'),('Uniqlo',array['ยูนิโคล่']),
+('GU',array['จียู']),('H&M',array['เอชแอนด์เอ็ม','HM']),('Zara',array['ซาร่า']),
+('Mango',array['แมงโก้']),('Pull&Bear','{}'),('Bershka','{}'),('Stradivarius','{}'),('Massimo Dutti','{}'),('Oysho','{}'),('Lefties','{}'),
+('Muji',array['มูจิ']),('Gap',array['แก๊ป']),('Old Navy','{}'),('Banana Republic','{}'),('Forever 21','{}'),
+('Shein',array['ชีอิน']),('Romwe','{}'),('Cider','{}'),('ASOS','{}'),('Boohoo','{}'),('PrettyLittleThing','{}'),('Missguided','{}'),
+('Nasty Gal','{}'),('Topshop','{}'),('Topman','{}'),('Miss Selfridge','{}'),('New Look','{}'),('River Island','{}'),('Primark','{}'),('Next','{}'),
+('Marks & Spencer',array['M&S']),('Monki','{}'),('Weekday','{}'),('COS','{}'),('Arket','{}'),('& Other Stories','{}'),('Cheap Monday','{}'),
+('Cotton On',array['คอตตอน ออน']),('Factorie','{}'),('Supré','{}'),('Reserved','{}'),('Sinsay','{}'),('Mohito','{}'),('House','{}'),
+('C&A','{}'),('Kiabi','{}'),('Pimkie','{}'),('Promod','{}'),('Tally Weijl','{}'),('Desigual','{}'),('Springfield','{}'),('Women''secret','{}'),
+('Parfois','{}'),('Bimba y Lola','{}'),('Uterqüe','{}'),('Sfera','{}'),('LC Waikiki','{}'),('DeFacto','{}'),('Koton','{}'),('Colin''s','{}'),
+('Mavi','{}'),('s.Oliver','{}'),('Tom Tailor','{}'),('Esprit','{}'),('Jack & Jones','{}'),('Vero Moda','{}'),('Only','{}'),('Only & Sons','{}'),
+('Pieces','{}'),('Name It','{}'),('Lindex','{}'),('KappAhl','{}'),('Gina Tricot','{}'),('Bik Bok','{}'),('NA-KD','{}'),('Giordano','{}'),
+('Bossini','{}'),('Baleno','{}'),('G2000','{}'),('Padini','{}'),('Vincci','{}'),('Urban Revivo','{}'),('Bosideng','{}'),('Penshoppe','{}'),
+('Bench','{}'),('Oxygen','{}'),('Hollister','{}'),('Abercrombie & Fitch',array['A&F']),('American Eagle',array['American Eagle Outfitters']),
+('Aerie','{}'),('Aéropostale','{}'),('American Apparel','{}'),('Los Angeles Apparel','{}'),('Brandy Melville','{}'),('Urban Outfitters','{}'),
+('BDG','{}'),('Free People','{}'),('Anthropologie','{}'),('Madewell','{}'),('J.Crew','{}'),('Everlane','{}'),('Reformation','{}'),('Aritzia','{}'),
+('Wilfred','{}'),('Babaton','{}'),('TNA','{}'),('Garage','{}'),('Dynamite','{}'),('PacSun','{}'),('Zumiez','{}'),('Hot Topic','{}'),('Torrid','{}'),
+('Lane Bryant','{}'),('Express','{}'),('Bebe','{}'),('Guess',array['เกส']),('Charlotte Russe','{}'),('Wet Seal','{}'),('Rue 21','{}'),
+('Fashion Nova','{}'),('Buckle','{}'),('Eddie Bauer','{}'),('Lands'' End','{}'),('L.L.Bean','{}'),('Talbots','{}'),('Ann Taylor','{}'),('Loft','{}'),
+('Chico''s','{}'),('White House Black Market','{}'),('Target','{}'),('George','{}'),('F&F','{}'),('Papaya','{}'),('Atmosphere','{}'),('Peacocks','{}'),
+('Matalan','{}'),('Joules','{}'),('FatFace','{}'),('White Stuff','{}'),('Seasalt','{}'),('Boden','{}'),('Oasis','{}'),('Warehouse','{}'),('Coast','{}'),
+('Wallis','{}'),('Dorothy Perkins','{}'),('Whistles','{}'),('Reiss','{}'),('AllSaints','{}'),('Karen Millen','{}'),('Phase Eight','{}'),('Hobbs','{}'),
+('Jigsaw','{}'),('Monsoon','{}'),('Accessorize','{}'),('Superdry','{}'),('Jack Wills','{}'),
+('Levi’s',array['Levis','ลีวายส์','Levi Strauss']),('Lee',array['ลี']),('Lee Cooper','{}'),
+('Wrangler',array['แรงเลอร์']),('Dickies',array['ดิกกี้']),('Carhartt',array['คาร์ฮาร์ท']),
+('Carhartt WIP','{}'),('Ben Davis','{}'),('Red Kap','{}'),('Key','{}'),('Big Mac','{}'),('Rustler','{}'),('Edwin','{}'),('Evisu','{}'),
+('Nudie Jeans','{}'),('G-Star Raw',array['G-Star']),('Diesel',array['ดีเซล']),('Replay','{}'),('Pepe Jeans','{}'),('True Religion','{}'),
+('7 For All Mankind','{}'),('Citizens of Humanity','{}'),('AG Jeans','{}'),('J Brand','{}'),('Paige','{}'),('Frame','{}'),('Mother','{}'),
+('Agolde','{}'),('Hudson Jeans','{}'),('Lucky Brand','{}'),('Rock & Republic','{}'),('Miss Sixty','{}'),('Miss Me','{}'),('Rock Revival','{}'),
+('Jordache','{}'),('Gloria Vanderbilt','{}'),('Calvin Klein',array['คาลวิน ไคลน์','CK']),('Calvin Klein Jeans','{}'),
+('Tommy Hilfiger',array['ทอมมี่ ฮิลฟิเกอร์']),('Tommy Jeans','{}'),
+('Ralph Lauren',array['ราล์ฟ ลอเรน']),('Polo Ralph Lauren',array['โปโล']),('Lauren Ralph Lauren','{}'),
+('RRL',array['Double RL']),('Polo Sport','{}'),('Denim & Supply','{}'),('Chaps','{}'),('Nautica','{}'),('Gant','{}'),
+('Lacoste',array['ลาคอสท์']),('Fred Perry','{}'),('Ben Sherman','{}'),('Lyle & Scott','{}'),('Original Penguin','{}'),
+('Brooks Brothers','{}'),('Barbour','{}'),('Belstaff','{}'),('Schott NYC',array['Schott']),('Avirex','{}'),('Alpha Industries','{}'),
+('Harley-Davidson',array['ฮาร์ลีย์']),('Pendleton','{}'),('Woolrich','{}'),('Filson','{}'),('Red Wing',array['เรดวิง']),
+('Timberland',array['ทิมเบอร์แลนด์']),('Caterpillar',array['CAT']),('Wolverine','{}'),
+('Dr. Martens',array['ดอกเตอร์มาร์ติน','Doc Martens','ด็อกมาร์ติน']),('Solovair','{}'),
+('Grinders','{}'),('Clarks','{}'),('Birkenstock',array['เบอร์เคนสต็อก']),('Sebago','{}'),('Sperry','{}'),('Rockport','{}'),
+('Cole Haan','{}'),('Florsheim','{}'),('Allen Edmonds','{}'),('Bass',array['G.H. Bass']),('Hush Puppies','{}'),('Ecco','{}'),('Geox','{}'),
+('Camper','{}'),('Mephisto','{}'),('UGG','{}'),('Toms','{}'),('Havaianas','{}'),('Ipanema','{}'),('Melissa','{}'),('Fitflop','{}'),('Scholl','{}'),
+('Steve Madden','{}'),('Aldo','{}'),('Nine West','{}'),('Charles & Keith',array['ชาร์ล แอนด์ คีธ']),('Pedro','{}'),
+('Jeffrey Campbell','{}'),('Sam Edelman','{}'),('Naturalizer','{}'),('Kickers','{}'),('Buffalo','{}'),('Demonia','{}'),('T.U.K.','{}'),
+('Moon Boot','{}'),('Hunter','{}'),('Bata',array['บาจา']),('Church''s','{}'),('Crockett & Jones','{}'),('John Lobb','{}'),('Edward Green','{}'),
+('Tricker''s','{}'),('Loake','{}'),('Grenson','{}'),('J.M. Weston','{}'),('Paraboot','{}'),('Common Projects','{}'),('Axel Arigato','{}'),
+('Gucci',array['กุชชี่']),('Louis Vuitton',array['หลุยส์ วิตตอง','LV','หลุยส์']),
+('Chanel',array['ชาแนล']),('Dior',array['Christian Dior','ดิออร์']),('Hermès',array['แอร์เมส']),
+('Prada',array['ปราด้า']),('Miu Miu',array['มิวมิว']),('Balenciaga',array['บาเลนเซียก้า']),
+('Saint Laurent',array['YSL','Yves Saint Laurent','อีฟ แซงต์ โลรองต์']),('Celine',array['เซลีน']),
+('Loewe',array['โลเอเว่']),('Fendi',array['เฟนดิ']),('Burberry',array['เบอร์เบอรี่']),
+('Burberry Blue Label','{}'),('Burberry Black Label','{}'),('Givenchy',array['จิวองชี่']),
+('Versace',array['เวอร์ซาเช่']),('Versace Jeans Couture','{}'),('Versus Versace','{}'),('Dolce & Gabbana',array['D&G']),
+('Bottega Veneta','{}'),('Valentino','{}'),('Red Valentino','{}'),('Moschino','{}'),('Love Moschino','{}'),('Armani',array['Giorgio Armani']),
+('Emporio Armani','{}'),('Armani Exchange',array['AX']),('Armani Jeans','{}'),('Ferragamo',array['Salvatore Ferragamo']),
+('Zegna',array['Ermenegildo Zegna']),('Tom Ford','{}'),('Alexander McQueen',array['McQueen']),('McQ','{}'),('Stella McCartney','{}'),
+('Vivienne Westwood',array['วิเวียน เวสต์วูด']),('Paul Smith','{}'),('Mulberry','{}'),('Jimmy Choo','{}'),
+('Manolo Blahnik','{}'),('Christian Louboutin',array['Louboutin']),('Roger Vivier','{}'),('Sergio Rossi','{}'),('Gianvito Rossi','{}'),
+('Giuseppe Zanotti','{}'),('Aquazzura','{}'),('René Caovilla','{}'),('Tod''s','{}'),('Hogan','{}'),('Bally','{}'),
+('Longchamp',array['ลองฌอมป์']),('Goyard','{}'),('Delvaux','{}'),('MCM','{}'),('Furla','{}'),('Coach',array['โค้ช']),
+('Kate Spade',array['เคท สเปด']),('Michael Kors',array['ไมเคิล คอร์','MK']),
+('Tory Burch',array['ทอรี่ เบิร์ช']),('Marc Jacobs','{}'),('Marc by Marc Jacobs','{}'),('Rebecca Minkoff','{}'),
+('Dooney & Bourke','{}'),('Fossil','{}'),('Vera Bradley','{}'),('Radley','{}'),('Cath Kidston','{}'),('Kipling','{}'),('LeSportsac','{}'),
+('Herschel',array['Herschel Supply Co.']),('Fjällräven',array['Fjallraven','Kanken']),('Anello','{}'),('Samsonite','{}'),('Tumi','{}'),
+('Rimowa','{}'),('Eastpak','{}'),('JanSport','{}'),('Freitag','{}'),('Longines','{}'),('Marni','{}'),('Missoni','{}'),('Etro','{}'),('Max Mara','{}'),
+('Weekend Max Mara','{}'),('Sportmax','{}'),('Marina Rinaldi','{}'),('Jil Sander','{}'),('Helmut Lang','{}'),
+('Maison Margiela',array['Margiela','MM6']),('MM6 Maison Margiela','{}'),('Ann Demeulemeester','{}'),('Dries Van Noten','{}'),('Raf Simons','{}'),
+('Rick Owens','{}'),('DRKSHDW','{}'),('Haider Ackermann','{}'),('Lemaire','{}'),('The Row','{}'),('Khaite','{}'),('Toteme','{}'),('Acne Studios','{}'),
+('A.P.C.',array['APC']),('Ami Paris',array['AMI']),('Isabel Marant','{}'),('Isabel Marant Étoile','{}'),('Sandro','{}'),('Maje','{}'),
+('Claudie Pierlot','{}'),('The Kooples','{}'),('Zadig & Voltaire','{}'),('Ba&sh','{}'),('Sézane','{}'),('Rouje','{}'),('Agnès b.',array['Agnes b']),
+('Kenzo','{}'),('Issey Miyake','{}'),('Pleats Please Issey Miyake',array['Pleats Please']),('Bao Bao Issey Miyake',array['Bao Bao']),
+('Homme Plissé Issey Miyake','{}'),('Yohji Yamamoto','{}'),('Y''s','{}'),('Y-3','{}'),('Comme des Garçons',array['CDG']),
+('Comme des Garçons Play',array['CDG Play']),('Junya Watanabe','{}'),('Undercover','{}'),('Sacai','{}'),('Lanvin','{}'),('Lanvin en Bleu','{}'),
+('Lanvin Collection','{}'),('Balmain','{}'),('Chloé','{}'),('See by Chloé','{}'),('Nina Ricci','{}'),('Rochas','{}'),('Schiaparelli','{}'),
+('Mugler','{}'),('Jean Paul Gaultier',array['JPG']),('Courrèges','{}'),('Coperni','{}'),('Jacquemus','{}'),('Patou','{}'),('Marine Serre','{}'),
+('Carven','{}'),('Cacharel','{}'),('Sonia Rykiel','{}'),('Lolita Lempicka','{}'),('Ganni','{}'),('Stine Goya','{}'),('Cecilie Bahnsen','{}'),
+('Rotate','{}'),('Proenza Schouler','{}'),('Alexander Wang','{}'),('Rag & Bone','{}'),('Theory','{}'),('Vince','{}'),
+('Diane von Furstenberg',array['DVF']),('Carolina Herrera','{}'),('Oscar de la Renta','{}'),('Rodarte','{}'),('Altuzarra','{}'),('Ulla Johnson','{}'),
+('Zimmermann','{}'),('Alice McCall','{}'),('Self-Portrait','{}'),('Rixo','{}'),('Erdem','{}'),('Simone Rocha','{}'),('Molly Goddard','{}'),
+('JW Anderson','{}'),('Christopher Kane','{}'),('Roksanda','{}'),('Victoria Beckham','{}'),('Temperley London','{}'),('Alice + Olivia','{}'),
+('Hervé Léger','{}'),('BCBG Max Azria',array['BCBG']),('Badgley Mischka','{}'),('Vera Wang','{}'),('Betsey Johnson','{}'),('Anna Sui','{}'),
+('Karl Lagerfeld','{}'),('DKNY','{}'),('Donna Karan','{}'),('Juicy Couture','{}'),('Von Dutch','{}'),('Ed Hardy','{}'),('Baby Phat','{}'),
+('Rocawear','{}'),('Sean John','{}'),('FUBU','{}'),('Ecko Unltd.',array['Marc Ecko']),('Akademiks','{}'),('Enyce','{}'),('Pelle Pelle','{}'),
+('Karl Kani','{}'),('Cross Colours','{}'),('Southpole','{}'),('Coogi','{}'),('Phat Farm','{}'),('G-Unit','{}'),('Apple Bottoms','{}'),
+('Affliction','{}'),('Pinko','{}'),('Liu Jo','{}'),('Twinset','{}'),('Patrizia Pepe','{}'),('Elisabetta Franchi','{}'),('Blumarine','{}'),
+('Roberto Cavalli','{}'),('Just Cavalli','{}'),('Philipp Plein','{}'),('Dsquared2','{}'),('Iceberg','{}'),('Trussardi','{}'),('Fiorucci','{}'),
+('Gianfranco Ferré','{}'),('Krizia','{}'),('Loro Piana','{}'),('Brunello Cucinelli','{}'),('Kiton','{}'),('Canali','{}'),('Corneliani','{}'),
+('Boggi Milano','{}'),('Lardini','{}'),('Isaia','{}'),('Berluti','{}'),('Alfred Dunhill',array['Dunhill']),('Hugo Boss',array['Boss']),('Joop!','{}'),
+('Bogner','{}'),('Strellson','{}'),('Aigner','{}'),('Escada','{}'),('Aquascutum','{}'),('Daks','{}'),('Hackett','{}'),('Turnbull & Asser','{}'),
+('Charles Tyrwhitt','{}'),('Thomas Pink','{}'),('T.M.Lewin','{}'),('Hawes & Curtis','{}'),('Suitsupply','{}'),('Bonobos','{}'),('Ted Baker','{}'),
+('French Connection',array['FCUK']),('Kurt Geiger','{}'),('Supreme',array['ซูพรีม']),('Stüssy',array['Stussy','สตุซซี่']),
+('A Bathing Ape',array['BAPE','เบป']),('Off-White','{}'),('Palace','{}'),('Fear of God','{}'),
+('Essentials',array['Fear of God Essentials','Fog Essentials']),('Kith','{}'),('Aimé Leon Dore',array['ALD']),('Noah','{}'),('Awake NY','{}'),
+('Anti Social Social Club',array['ASSC']),('Vlone','{}'),('Chrome Hearts','{}'),('Gallery Dept.','{}'),('Rhude','{}'),('Amiri','{}'),
+('Palm Angels','{}'),('Heron Preston','{}'),('Vetements','{}'),('A-Cold-Wall*','{}'),('Represent','{}'),('Corteiz','{}'),('Trapstar','{}'),
+('Broken Planet','{}'),('Hellstar','{}'),('Sp5der','{}'),('Denim Tears','{}'),('Eric Emanuel','{}'),('Golf Wang','{}'),('Golf le Fleur','{}'),
+('Brain Dead','{}'),('Online Ceramics','{}'),('Cactus Plant Flea Market','{}'),('Human Made','{}'),('Billionaire Boys Club','{}'),('Ice Cream','{}'),
+('Girls Don''t Cry','{}'),('Wasted Youth','{}'),('Neighborhood','{}'),('WTAPS','{}'),('Mastermind Japan','{}'),('Fragment Design','{}'),('visvim','{}'),
+('Kapital','{}'),('Needles','{}'),('Engineered Garments','{}'),('Nanamica','{}'),('The North Face Purple Label','{}'),('Beams','{}'),
+('Beams Plus','{}'),('United Arrows','{}'),('Journal Standard','{}'),('Urban Research','{}'),('Ships','{}'),('Nepenthes','{}'),
+('Porter',array['Yoshida Porter','Porter Yoshida']),('Head Porter','{}'),('X-Large','{}'),('X-Girl','{}'),('Hysteric Glamour','{}'),
+('Number (N)ine','{}'),('Roar','{}'),('Studio D''Artisan','{}'),('The Flat Head','{}'),('Iron Heart','{}'),('Samurai Jeans','{}'),('Momotaro','{}'),
+('Full Count','{}'),('Warehouse & Co.','{}'),('Buzz Rickson''s','{}'),('The Real McCoy''s','{}'),('Sugar Cane','{}'),('Toyo Enterprise','{}'),
+('Tailor Toyo','{}'),('Orslow','{}'),('Auralee','{}'),('Snow Peak','{}'),('And Wander','{}'),('Goldwin','{}'),('Descente','{}'),
+('Le Coq Sportif Golf','{}'),('Obey','{}'),('Huf','{}'),('Thrasher','{}'),('Santa Cruz','{}'),('Spitfire','{}'),('Element','{}'),
+('DC Shoes',array['DC']),('Etnies','{}'),('Emerica','{}'),('éS','{}'),('Lakai','{}'),('Osiris','{}'),('DVS','{}'),('Globe','{}'),('Circa','{}'),
+('Fallen','{}'),('Volcom','{}'),('Quiksilver','{}'),('Roxy','{}'),('Billabong','{}'),('Rip Curl','{}'),('Hurley','{}'),('O''Neill','{}'),('RVCA','{}'),
+('Reef','{}'),('Body Glove','{}'),('Ocean Pacific',array['OP']),('Town & Country','{}'),('Gotcha','{}'),('Dogtown','{}'),('Powell Peralta','{}'),
+('Baker','{}'),('Zero','{}'),('Toy Machine','{}'),('Alien Workshop','{}'),('Girl','{}'),('Chocolate','{}'),('Diamond Supply Co.','{}'),
+('The Hundreds','{}'),('10.Deep','{}'),('LRG','{}'),('Undefeated','{}'),('Mishka','{}'),('Crooks & Castles','{}'),('Married to the Mob','{}'),
+('MadeMe','{}'),('Ripndip','{}'),('Tokidoki','{}'),('Paul Frank','{}'),('Polar Skate Co.','{}'),('Butter Goods','{}'),('Dime','{}'),('Pleasures','{}'),
+('Market',array['Chinatown Market']),('Carrots','{}'),('Bodega','{}'),('Patta','{}'),('Daily Paper','{}'),('Filling Pieces','{}'),
+('Stone Island',array['สโตนไอแลนด์']),('C.P. Company','{}'),('Ma.Strum','{}'),('Moncler','{}'),('Canada Goose','{}'),
+('Moose Knuckles','{}'),('Mackage','{}'),('Parajumpers','{}'),('Napapijri','{}'),('Ader Error','{}'),('Gentle Monster','{}'),('thisisneverthat','{}'),
+('Covernat','{}'),('Mahagrid','{}'),('Mardi Mercredi','{}'),('Marithé + François Girbaud',array['Marithe Francois Girbaud']),('Kirsh','{}'),
+('Emis','{}'),('Matin Kim','{}'),('Rest & Recreation','{}'),('Stand Oil','{}'),('Osoi','{}'),('Low Classic','{}'),('Andersson Bell','{}'),
+('Wooyoungmi','{}'),('Juun.J','{}'),('System','{}'),('SPAO','{}'),('8seconds','{}'),('Mixxo','{}'),('MLB',array['MLB Korea']),
+('Discovery Expedition','{}'),('Nerdy','{}'),('Stylenanda','{}'),('3CE','{}'),('Chuu','{}'),('Acmé de la Vie',array['ADLV']),
+('5252 by O!Oi',array['O!Oi']),('Lucky Chouette','{}'),('Bean Pole','{}'),('Hazzys','{}'),('New Era','{}'),('''47',array['47 Brand']),
+('Mitchell & Ness','{}'),('Fanatics','{}'),('Kangol','{}'),('Cap Sac','{}'),('Goorin Bros.','{}'),
+('The North Face',array['เดอะ นอร์ธ เฟซ','TNF']),('Patagonia',array['พาทาโกเนีย']),
+('Columbia',array['โคลัมเบีย']),('Arc''teryx',array['อาร์คเทอริกซ์']),('Marmot','{}'),('Mammut','{}'),
+('Mountain Hardwear','{}'),('Black Diamond','{}'),('Helly Hansen','{}'),('Jack Wolfskin','{}'),('Haglöfs','{}'),('Norrøna','{}'),('Bergans','{}'),
+('Klättermusen','{}'),('Peak Performance','{}'),('Rab','{}'),('Berghaus','{}'),('Karrimor','{}'),('Millet','{}'),('Lafuma','{}'),('Aigle','{}'),
+('K-Way','{}'),('Fusalp','{}'),('Rossignol','{}'),('Spyder','{}'),('Burton','{}'),('Outdoor Research','{}'),('Cotopaxi','{}'),('Kathmandu','{}'),
+('Macpac','{}'),('Icebreaker','{}'),('Smartwool','{}'),('prAna','{}'),('Royal Robbins','{}'),('Eagle Creek','{}'),('Osprey','{}'),('Gregory','{}'),
+('Deuter','{}'),('Quechua','{}'),('Decathlon',array['ดีแคทลอน']),('Kalenji','{}'),('Domyos','{}'),('Naturehike','{}'),('Kailas','{}'),
+('Montbell','{}'),('Foxfire','{}'),('Coleman','{}'),('Gramicci','{}'),('Penfield','{}'),('Topo Designs','{}'),
+('Oakley',array['โอ๊คเลย์']),('Ray-Ban',array['เรย์แบน']),('Persol','{}'),('Oliver Peoples','{}'),('Maui Jim','{}'),
+('Fox Racing','{}'),('Alpinestars','{}'),('Dainese','{}'),('Rapha','{}'),('Castelli','{}'),('Pearl Izumi','{}'),('Assos','{}'),('Titleist','{}'),
+('FootJoy','{}'),('TaylorMade','{}'),('Callaway','{}'),('PXG','{}'),('Malbon Golf','{}'),('J.Lindeberg','{}'),('5.11 Tactical','{}'),('Rothco','{}'),
+('Propper','{}'),('Victoria’s Secret',array['Victorias Secret','วิคตอเรีย ซีเคร็ท']),
+('Pink',array['Victoria''s Secret Pink']),('Triumph',array['ไทรอัมพ์']),('Wacoal',array['วาโก้']),
+('Sabina',array['ซาบีน่า']),('Jockey','{}'),('Hanes','{}'),('Fruit of the Loom','{}'),('Gildan','{}'),('Bonds','{}'),('Skims','{}'),
+('Savage X Fenty','{}'),('Fenty','{}'),('Spanx','{}'),('Intimissimi','{}'),('Calzedonia','{}'),('Tezenis','{}'),('La Perla','{}'),
+('Agent Provocateur','{}'),('Ann Summers','{}'),('Hunkemöller','{}'),('Chantelle','{}'),('Maidenform','{}'),('Bali','{}'),('Björn Borg','{}'),
+('Andrew Christian','{}'),('2(X)ist','{}'),('Tommy John','{}'),('Parade','{}'),('Peter Alexander','{}'),('Gelato Pique','{}'),
+('Swarovski',array['สวารอฟสกี้']),('Pandora',array['แพนดอร่า']),('Tiffany & Co.',array['ทิฟฟานี่']),
+('Cartier',array['คาร์เทียร์']),('Bulgari',array['Bvlgari']),('Van Cleef & Arpels','{}'),('Mikimoto','{}'),('Agatha Paris','{}'),
+('Casio','{}'),('G-Shock',array['จีช็อค']),('Baby-G','{}'),('Swatch','{}'),('Seiko','{}'),('Citizen','{}'),('Daniel Wellington','{}'),
+('Skagen','{}'),('Timex','{}'),('Maison Kitsuné','{}'),('Drôle de Monsieur','{}'),('Casablanca','{}'),('Bode','{}'),('Story mfg.','{}'),
+('Our Legacy','{}'),('Sunflower','{}'),('Norse Projects','{}'),('Wood Wood','{}'),('Samsøe Samsøe','{}'),('Filippa K','{}'),('Tiger of Sweden','{}'),
+('Odd Molly','{}'),('Gudrun Sjödén','{}'),('Marimekko','{}'),('Ivana Helsinki','{}'),('Baum und Pferdgarten','{}'),('By Malene Birger','{}'),
+('Day Birger et Mikkelsen','{}'),('Gestuz','{}'),('Envii','{}'),('Weekend Offender','{}'),('Scotch & Soda','{}'),('Denham','{}'),('Mexx','{}'),
+('Vanilia','{}'),('Gerry Weber','{}'),('Marc O''Polo','{}'),('Marc Cain','{}'),('Closed','{}'),('Drykorn','{}'),('Armedangels','{}'),
+('Adidas NEO','{}'),('Hollywood Ranch Market','{}'),('Lowrys Farm','{}'),('Global Work','{}'),('Niko and...','{}'),('Earth Music & Ecology','{}'),
+('Snidel','{}'),('Fray I.D','{}'),('Cecil McBee','{}'),('Liz Lisa','{}'),('MA*RS','{}'),('Ank Rouge','{}'),('Dolly Wink','{}'),
+('Baby, the Stars Shine Bright',array['BTSSB']),('Angelic Pretty','{}'),('Metamorphose','{}'),('Moi-même-Moitié','{}'),('Innocent World','{}'),
+('Putumayo','{}'),('Algonquins','{}'),('h.NAOTO','{}'),('Sex Pot Revenge','{}'),('Listen Flavor','{}'),('WEGO','{}'),('Spinns','{}'),('Right-on','{}'),
+('Shimamura','{}'),('Honeys','{}'),('Axes Femme','{}'),('Samansa Mos2','{}'),('Studio Clip','{}'),('Titicaca','{}'),('Tsumori Chisato','{}'),
+('Zucca','{}'),('Mercibeaucoup','{}'),('Frapbois','{}'),('Ne-net','{}'),('Jurgen Lehl','{}'),('Mina Perhonen','{}'),('Pink House','{}'),
+('Ingeborg','{}'),('Vivienne Tam','{}'),('Shanghai Tang','{}'),('Shiatzy Chen','{}'),('Izzue','{}'),('5cm','{}'),('b+ab','{}'),(':CHOCOOLATE','{}'),
+('Bonia','{}'),('Carlo Rino','{}'),('Sembonia','{}'),('Love, Bonito','{}'),('The Editor''s Market','{}'),('Zalora','{}'),('Pazzo','{}'),('Lativ','{}'),
+('Net','{}'),('Dirty Coins','{}'),('SWE','{}'),('Degrey','{}'),('Teelab','{}'),('Hades','{}'),('Bad Habits','{}'),('Rebel Athletic','{}'),
+('Lonsdale','{}'),('Tapout','{}'),('Bad Boy','{}'),('No Fear','{}'),('Christian Audigier','{}'),('English Laundry','{}'),('Robert Graham','{}'),
+('Tommy Bahama','{}'),('Reyn Spooner','{}'),('Kahala','{}'),('Cooke Street','{}'),('Jams World','{}'),('Hilo Hattie','{}'),('Perry Ellis','{}'),
+('Izod','{}'),('Arrow',array['แอร์โรว์']),('Van Heusen','{}'),('Dockers',array['ด็อกเกอร์ส']),('Haggar','{}'),
+('Savane','{}'),('Pierre Cardin','{}'),('Cerruti 1881','{}'),('Daniel Hechter','{}'),('Façonnable','{}'),
+('Guy Laroche',array['กี ลาโรช']),('Jacques Esterel','{}'),('Paul & Shark','{}'),('Harmont & Blaine','{}'),('La Martina','{}'),
+('U.S. Polo Assn.','{}'),('Beverly Hills Polo Club','{}'),('Santa Barbara Polo','{}'),('Crocodile',array['ตราจระเข้']),
+('Sergio Tacchini','{}'),('Australian','{}'),('Benetton',array['United Colors of Benetton','เบเนตอง']),('Sisley','{}'),('Stefanel','{}'),
+('Naf Naf','{}'),('Morgan','{}'),('Kookaï','{}'),('Etam','{}'),('Camaïeu','{}'),('Jennyfer','{}'),('Comptoir des Cotonniers','{}'),
+('Princesse Tam Tam','{}'),('Petit Bateau','{}'),('Saint James','{}'),('Armor Lux','{}'),('Vilebrequin','{}'),('Eres','{}'),('Custo Barcelona','{}'),
+('Adolfo Dominguez','{}'),('Purificación García','{}'),('Tous','{}'),('Pepa Loves','{}'),('Hoss Intropia','{}'),('Sass & Bide','{}'),
+('Bec + Bridge','{}'),('Dion Lee','{}'),('Camilla','{}'),('Spell','{}'),('Sportsgirl','{}'),('Witchery','{}'),('Country Road','{}'),
+('Seed Heritage','{}'),('Forever New','{}'),('Glassons','{}'),('Dangerfield','{}'),('Rusty','{}'),('Mambo','{}'),('Rhythm','{}'),('Thrills','{}'),
+('Assembly Label','{}'),('Bassike','{}'),('Rodd & Gunn','{}'),('R.M. Williams','{}'),('Blundstone','{}'),('Oroton','{}'),('Mimco','{}'),
+('St. John''s Bay','{}'),('Croft & Barrow','{}'),('Liz Claiborne','{}'),('Jones New York','{}'),('Anne Klein','{}'),('Evan Picone','{}'),('Koret','{}'),
+('Gunne Sax','{}'),('Jessica McClintock','{}'),('Laura Ashley','{}'),('Biba','{}'),('Mary Quant','{}'),('Ossie Clark','{}'),('Lilly Pulitzer','{}'),
+('Vineyard Vines','{}'),('Southern Tide','{}'),('Johnnie-O','{}'),('Peter Millar','{}'),('Faherty','{}'),('Buck Mason','{}'),('Todd Snyder','{}'),
+('Alex Mill','{}'),('Outerknown','{}'),('Pact','{}'),('Tentree','{}'),('Allbirds','{}'),('Rothy''s','{}'),('Tretorn','{}'),('LoveShackFancy','{}'),
+('For Love & Lemons','{}'),('Princess Polly','{}'),('Edikted','{}'),('Motel Rocks',array['Motel']),('Jaded London','{}'),('Minga London','{}'),
+('Unif','{}'),('Dolls Kill','{}'),('Killstar','{}'),('Disturbia','{}'),('Lazy Oaf','{}'),('Lucy & Yak','{}'),('House of CB','{}'),('Meshki','{}'),
+('Oh Polly','{}'),('Bardot','{}'),('Hello Molly','{}'),('Showpo','{}'),('Beginning Boutique','{}'),('Tiger Mist','{}'),('White Fox','{}'),
+('Lioness','{}'),('I.AM.GIA','{}'),('Lisa Says Gah','{}'),('With Jéan','{}'),('Réalisation Par','{}'),('Orseund Iris','{}'),('Miaou','{}'),
+('Heaven by Marc Jacobs','{}'),('Praying','{}'),('Chopova Lowena','{}'),('Collina Strada','{}'),('Puppets and Puppets','{}'),('Telfar','{}'),
+('Brandon Blackwood','{}'),('By Far','{}'),('Staud','{}'),('Mansur Gavriel','{}'),('Danse Lente','{}'),('JW Pei','{}'),('Baggu','{}'),('Cluse','{}'),
+('Disney',array['ดิสนีย์']),('Sanrio','{}'),('Hello Kitty','{}'),('Universal Studios','{}'),('Hard Rock Cafe','{}'),
+('Planet Hollywood','{}'),('Screen Stars','{}'),('Brockum','{}'),('Giant','{}'),('Delta','{}'),('Tultex','{}'),('Anvil','{}'),('Winterland','{}'),
+('Liquid Blue','{}'),('The Mountain','{}'),('Warner Bros.','{}'),('Looney Tunes','{}'),('Carter''s','{}'),('OshKosh B''gosh','{}'),('Gymboree','{}'),
+('The Children''s Place','{}'),('Mothercare','{}'),('Jacadi','{}'),('Bonpoint','{}'),('Tartine et Chocolat','{}'),('Mayoral','{}'),('Absorba','{}'),
+('Mini Rodini','{}'),('Bobo Choses','{}'),('Miki House','{}'),('Mezzo Piano','{}'),('Familiar','{}'),('Baby Gap','{}'),('Zara Kids','{}'),
+('Next Kids','{}'),('Jaspal',array['ยัสปาล']),('CPS',array['CPS Chaps','ซีพีเอส']),('Lyn',array['LYN Around']),
+('Quinn',array['ควินน์']),('AIIZ',array['เอทูแซด','A to Z']),
+('Greyhound',array['Greyhound Original','เกรฮาวด์']),('Smileyhound','{}'),('Flynow',array['Fly Now','Flynow III']),
+('Kloset',array['โคลเซ็ท']),('Issue',array['อิชชู่']),('Sretsis',array['สเรทซิส']),
+('Disaya',array['ดิษยา']),('Boudoir by Disaya','{}'),('Milin',array['มิลิน']),('Asava',array['อาซาว่า']),('ASV','{}'),
+('Vatanika',array['วทานิกา']),('Vickteerut','{}'),('Vinn Patararin','{}'),('Tube Gallery','{}'),('Janesuda','{}'),
+('Rotsaniyom',array['รสนิยม']),('Theatre','{}'),('Zenithorial','{}'),('Kai','{}'),('Senada','{}'),('Painkiller','{}'),('Poem','{}'),
+('Tohns',array['ธรส์']),('T and T',array['TandT','T-and-T']),('Matter Makers','{}'),('Leisure Projects','{}'),
+('Carnival',array['คาร์นิวัล']),('Gentlewoman',array['เจนเทิลวูแมน','GW']),('Merge','{}'),
+('Promthong',array['พร้อมทอง']),('Maison Keeps','{}'),('Atipa','{}'),('Homeboy','{}'),('Twotwice','{}'),('Mitr',array['มิตร']),
+('Kalyana by Mitr','{}'),('Rally Movement','{}'),('Pomelo',array['โพเมโล']),('Yuedpao',array['ยืดเปล่า']),('Sarin','{}'),
+('Theremin','{}'),('Wacay','{}'),('Voranida','{}'),('Kanni Studio','{}'),('Kiddi.s','{}'),
+('Daddy and the Muscle Academy',array['Daddy & the Muscle Academy']),('Blackdog BKK',array['Blackdog']),('NWL Studio','{}'),
+('Mc Jeans',array['แม็คยีนส์','Mc']),('Warrix',array['วอริกซ์']),('Moreloop','{}'),
+('Kwankao',array['ขวัญข้าว']),('Nicha','{}'),('O&B',array['โอแอนด์บี']),('Rainbou','{}'),('Bangkok Tales','{}'),
+('Vara',array['วาระ']),('Charin Bag','{}'),('A Treasure Box',array['Lady Treasure Box']),('Kanita Leather','{}'),
+('Akkara',array['อัคระ']),('Triangle.tohold','{}'),('Awarin',array['อวารินทร์']),('Polarboll','{}'),('Labella','{}'),
+('Sugar Monday','{}'),('Peppershimmer','{}'),('Jacob International',array['จาคอบ']),('Age Free','{}'),('Naraya',array['นารายา']),
+('Troopers','{}'),('Lamo','{}'),('Aristotle','{}'),('Pipatchara','{}'),('Boyy','{}'),('Piccoro','{}'),('Flaws','{}'),('Lom','{}'),('Daily Squad','{}'),
+('Not For Everyone','{}'),('Sanea','{}'),('Onarin','{}'),('Magarines',array['Margarines']),('Pleased','{}'),('Stolen Studios','{}'),
+('Hide',array['H by Hide']),('Plain Jayne','{}'),('Virgin X','{}'),('I Am Water','{}'),('Blulagoon','{}'),('Landmeé','{}'),('Lick and Promise','{}'),
+('Pennyy Pincher','{}'),('The Apple Buns','{}'),('Try by Yorata','{}'),('Notep','{}'),('Issarapap','{}'),('Aimer','{}'),('Gongdid Design','{}'),
+('Oyster Footwear','{}'),('SSAP','{}'),('Q Design and Play','{}'),('Pasu','{}'),('Urban Dude','{}'),('Archibald','{}'),('Mango Mojito','{}'),
+('Nanyang',array['นันยาง']),('Gambol',array['แกมโบล']),('Aerosoft',array['แอโรซอฟ']),
+('Breaker',array['เบรกเกอร์']),('Baoji',array['บาโอจิ']),('Grand Sport',array['แกรนด์สปอร์ต']),
+('FBT','{}'),('Pan',array['แพน']),('Ari','{}'),('Ego Sport','{}'),('Kool Sport','{}'),('Taywin','{}'),
+('Jim Thompson',array['จิม ทอมป์สัน']),('Pasaya','{}'),('Doi Tung',array['ดอยตุง']),
+('Double Goose',array['ห่านคู่']),('GQ',array['GQ Apparel']),('Hara',array['ฮาร่า']),('Big John','{}'),('Camel Active','{}'),
+('ELLE',array['แอล']),('BSC',array['บีเอสซี']),('Cherilon',array['เชอรีล่อน']),('Soda','{}'),('Playhound','{}'),
+('27 Friday','{}'),('Iora','{}'),('Dapper',array['แดปเปอร์']),('Realistic Situation','{}'),('Indigoskin','{}'),
+('Pronto Denim',array['Pronto']),('Piger Works','{}')
+on conflict (key) do nothing;
+
+-- ---------- Items listed before this: same treatment ----------
+update listings set data = data || jsonb_build_object('brand', brand_find(data->>'brand'))
+  where coalesce(data->>'brand', '—') <> '—' and brand_find(data->>'brand') is not null and brand_find(data->>'brand') <> data->>'brand';
+insert into brand_requests (name, key, listing, seller, times)
+  select left(min(data->>'brand'), 40), brand_key(data->>'brand'), min(id), (array_agg(seller order by id))[1], count(*)
+  from listings where coalesce(trim(data->>'brand'), '') not in ('', '—') and brand_find(data->>'brand') is null
+  group by brand_key(data->>'brand')
+on conflict (key) do nothing;
+
+notify pgrst, 'reload schema';

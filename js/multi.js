@@ -2,14 +2,15 @@
    Each filter keeps an array of picked values; an empty array means "any". */
 
 // Text matching ignores case, spaces and punctuation: "levis" finds Levi’s, "drmartens" finds Dr. Martens
-const bnorm=s=>String(s).toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F]/g,'');
+// (the database does the same in brand_key)
+const bnorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/[^a-z0-9\u0E00-\u0E7F]/g,'');
 
 // The filters: where the options come from, how each is labelled, the "any" text, and the filter's name.
 // The key (g, brand, clr, size, cond) is also the item field it filters on, unless the filter has its own val().
 // groups(sc) splits the options under headings (sizes are grouped by size system).
 const MF={
   g:{opts:()=>GEND,lab:x=>t('g_'+x),any:'anyg',name:'gender'},
-  brand:{opts:()=>brands(),lab:x=>x,any:'anyb',name:'brand',search:1},
+  brand:{opts:()=>brOpts(),found:1,lab:x=>x,any:'anyb',name:'brand',search:1},
   clr:{opts:()=>CLRS,lab:x=>t('k_'+x),any:'anycl',name:'color',dot:1},
   // "Category & size": one dropdown for both (see sizes.js); it uses st.cat and st.size together
   size:{lab:szLab,any:'anycs',name:'catsz',drill:1,label:sc=>szLabel(sc),
@@ -28,9 +29,9 @@ const msLabel=(k,sel)=>{const f=MF[k];return !sel.length?t(f.any):sel.length<=2?
 function msOpts(sc,k){const f=MF[k],sel=msState(sc)[k],q=bnorm(S.bq),pool=sc==='s'?items.filter(i=>inSel(i.id)):items;
 if(f.drill)return szPanel(sc,pool);
 const val=f.val||(i=>i[k]);
-const rows=vals=>vals.filter(v=>!q||bnorm(f.lab(v)).includes(q)).map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`<span class="dot" style="background:${CMAP[v]}"></span>`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${pool.filter(i=>val(i)===v).length}</span></button>`}).join('');
+const rows=vals=>vals.filter(v=>!q||f.found||bnorm(f.lab(v)).includes(q)).map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`<span class="dot" style="background:${CMAP[v]}"></span>`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${pool.filter(i=>val(i)===v).length}</span></button>`}).join('');
 const html=f.groups?f.groups(sc).map(g=>{const r=rows(g.opts);return r?`<div class="ghead">${esc(g.h)}</div>${r}`:''}).join(''):rows(f.opts());
-return html||`<div class="sub" style="padding:8px">${t('nores')}</div>`}
+return (html||`<div class="sub" style="padding:8px">${t('nores')}</div>`)+(k==='brand'&&!q&&BR.length?`<div class="sub" style="padding:6px 4px">${br('hint').replace('{n}',BR.length.toLocaleString())}</div>`:'')}
 function msDD(sc,k){const f=MF[k],sel=msState(sc)[k],id=sc+':'+k,open=S.dd===id,on=f.active?f.active(sc):sel.length;
 return `<div class="bdd" data-dd="${id}"><button type="button" class="bbtn${on?' on':''}" data-a="msopen" data-id="${id}" aria-haspopup="true" aria-expanded="${open}" aria-label="${t(f.name)}">${esc(f.label?f.label(sc):msLabel(k,sel))} ▾</button>${open?`<div class="bpanel" role="menu">${f.search?`<input class="pi" id="bq" type="search" placeholder="${t('bsearch')}" value="${esc(S.bq)}" autocomplete="off" aria-label="${t('bsearch')}">`:''}<div id="blist">${msOpts(sc,k)}</div>${on?`<button type="button" class="chip" data-a="msclr">${t('msclr')}</button>`:''}</div>`:''}</div>`}
 
