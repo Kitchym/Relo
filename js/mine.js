@@ -4,7 +4,8 @@ const MY={en:{myL:'My listings',myNone:'You haven\'t listed anything yet.',sellN
 th:{myL:'รายการของฉัน',myNone:'คุณยังไม่ได้ลงขายสินค้า',sellNow:'+ ลงขายสินค้า',active:'กำลังขาย',sold:'ขายแล้ว',toAns:'ข้อเสนอรอตอบ',offN:'{n} ข้อเสนอ',off1:'1 ข้อเสนอ',noOffY:'ยังไม่มีข้อเสนอ',best:'สูงสุด',view:'ดูสินค้า',viewOff:'ดูข้อเสนอ',mkSold:'ทำเครื่องหมายว่าขายแล้ว',relist:'นำกลับมาขาย',del:'ลบ',delQ:'ลบรายการนี้? ข้อเสนอและแชตของรายการนี้จะถูกลบด้วย และกู้คืนไม่ได้',deleted:'ลบรายการแล้ว',nowSold:'ทำเครื่องหมายว่าขายแล้ว',nowLive:'นำกลับมาขายแล้ว',yourL:'นี่คือสินค้าของคุณ',openChat:'เปิดแชตของคุณ',soldTag:'ขายแล้ว',soldNote:'สินค้านี้ขายแล้ว',gone:'รายการนี้ถูกลบแล้ว',noSold:'ยังไม่มีสินค้าที่ขายแล้ว',noSale:'ตอนนี้ไม่มีสินค้าที่กำลังขาย',lfAll:'ดูแชตทั้งหมด',lfOn:'ข้อเสนอของ',offT:'ข้อเสนอ',buyerN:'ผู้ซื้อ {n}'}};
 const my=k=>MY[L][k];
 const itemOf=o=>items.find(i=>i.db&&i.db===o.listing);
-const offersOn=i=>S.ib.offers.filter(o=>i.db&&o.listing===i.db);
+const chatsOn=i=>S.ib.offers.filter(o=>i.db&&o.listing===i.db);
+const offersOn=i=>chatsOn(i).filter(o=>o.status!=='chat'); // chats where a price was offered (message.js: 'chat' = questions only)
 const isMine=i=>!!(S.u&&i.sellerId===S.u.id)||(!i.db&&i.sel==='you');
 
 /* ---------- in the chat ---------- */
@@ -28,14 +29,11 @@ return `<div class="lfbar"><span>${my('lfOn')} <b>${esc(i?nm(i):'')}</b></span><
 function ownActs(i){if(isMine(i)){const n=offersOn(i).length;
 return `<div class="minenote">${my('yourL')}${i.sold?' · '+my('soldTag'):''}</div><div class="acts iacts">${n?`<button class="btn" data-a="myoff" data-id="${i.id}">${my('viewOff')} (${n})</button>`:''}${i.sold?'':`<button class="btn o" data-a="myedit" data-id="${i.id}">✎ ${ed('edit')}</button>`}<button class="btn o" data-a="mysold" data-id="${i.id}">${i.sold?my('relist'):my('mkSold')}</button><button class="btn o mydel" data-a="mydel" data-id="${i.id}">${my('del')}</button></div>`}
 if(i.sold)return `<div class="minenote">${my('soldNote')}</div>`;return ''}
-// if you already have a chat about this item, a button to jump to it
-const chatLink=i=>{if(!S.u||isMine(i))return '';const o=offersOn(i).find(x=>x.buyer===S.u.id);
-return o?`<button class="btn o" style="width:100%;margin-top:8px" data-a="mychat" data-id="${o.id}">💬 ${my('openChat')}</button>`:''};
 
 /* ---------- My listings: an entry on the Account page, and its own page with For sale / Sold / Offers tabs ---------- */
 S.mt='sale'; // which tab is open on the My listings page
 function myData(){const mine=items.filter(isMine);
-return {sale:mine.filter(i=>!i.sold),sold:mine.filter(i=>i.sold),off:S.ib.offers.filter(o=>o.seller===S.u.id&&o.status!=='accepted'&&itemOf(o)).sort((a,b)=>myTurn(b)-myTurn(a)),ans:S.ib.offers.filter(o=>o.seller===S.u.id&&myTurn(o)).length}}
+return {sale:mine.filter(i=>!i.sold),sold:mine.filter(i=>i.sold),off:S.ib.offers.filter(o=>o.seller===S.u.id&&!['accepted','chat'].includes(o.status)&&itemOf(o)).sort((a,b)=>myTurn(b)-myTurn(a)),ans:S.ib.offers.filter(o=>o.seller===S.u.id&&myTurn(o)).length}}
 // the three counts; each one is a button that opens that tab
 const myTabs=(d,cur)=>`<div class="mystats" role="tablist">${[['sale',d.sale.length,my('active')],['sold',d.sold.length,my('sold')],['off',d.off.length,my('offT')]].map(([k,n,l])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}${k==='off'&&d.ans?' hot':''}" data-a="mygo" data-id="${k}"><b>${n}</b>${l}</button>`).join('')}</div>`;
 // Account page: a card you tap to open My listings

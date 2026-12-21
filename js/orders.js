@@ -55,7 +55,7 @@ ${cx?'':`<ol class="otl">${steps.map(([k,d,ok],n)=>`<li class="${ok?'ok':''}${!o
 <div class="cobox"><div class="sub">${od('track')} · ${esc(o.courier)}</div>${o.tracking?`<span class="unrow"><b class="trk">${esc(o.tracking)}</b><button class="btn o" data-a="ordcopy" data-id="${esc(o.tracking)}">${od('copy')}</button></span>`:`<span class="sub">${od('noTrack')}</span>`}
 ${o.status==='shipped'?`<button class="btn" data-a="ordgot" data-id="${o.id}">✓ ${od('got')}</button>`:''}</div>
 ${pbBuyer(o)}${rvBox(o)}
-<div class="cobox"><div class="bksel"><div class="av">${esc((o.seller_name||'?')[0].toUpperCase())}</div>${od('from')} <b>${esc(o.seller_name||'—')}</b></div>
+<div class="cobox"><div class="bksel"><div class="av">${esc((o.seller_name||'?')[0].toUpperCase())}</div>${od('from')} <b>${esc(o.seller_name||'—')}</b></div>${ordMsgBtn(o)}
 ${(o.items||[]).map(x=>`<div class="bkrow"><div class="bkph">${ordPic(x)}</div><div class="bkinfo"><span class="nm">${esc(x.title)}</span><span class="sub">${esc(x.brand||'')}${ordSz(x)?' · '+esc(ordSz(x)):''}</span></div><div class="bkpr"><b>${baht(x.price)}</b></div></div>`).join('')}</div>
 <div class="cobox"><div class="sub">${od('to')}</div><b>${esc(a.name||'')} · ${esc(a.phone||'')}</b><div class="sub">${a.line?adText(a):''}</div></div>
 <div class="cobox"><div class="tot"><span>${t('itemP')} (${(o.items||[]).length})</span><span>${baht(o.item_total)}</span></div><div class="tot"><span>${t('shipP')} (${esc(o.courier)})</span><span>${baht(o.ship_fee)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(o.total)}</b></div></div>`}
@@ -130,7 +130,7 @@ const canShip=o.status==='paid'||o.status==='shipped';
 return `${back}<h2 style="margin-top:12px">${od('order')} #${o.id}</h2><div class="sub">${so('buyer')} <b>${esc(buyerName(o))}</b> · ${ordDate(o.created_at)} · ${salChip(o)}</div>
 ${cx?'':`<ol class="otl">${steps.map(([k,d,ok],n)=>`<li class="${ok?'ok':''}${!ok&&(n===0||steps[n-1][2])?' next':''}"><b>${od(k)}</b><span class="sub">${ok?ordDate(d):''}</span></li>`).join('')}</ol>`}
 <div class="cobox"><div class="sub">${so('shipTo')}</div><b>${esc(a.name||'')} · ${esc(a.phone||'')}</b><div>${esc(a.line||'')}<br>${esc(`${a.subdistrict||''} ${a.district||''} ${a.province||''} ${a.postcode||''}`)}</div>
-<button class="btn o" data-a="salcopy" data-id="${o.id}">${so('copyAddr')}</button></div>
+<button class="btn o" data-a="salcopy" data-id="${o.id}">${so('copyAddr')}</button>${ordMsgBtn(o)}</div>
 ${canShip?`<div class="cobox shipbox"><div class="sub">${so('courier')}: <b>${esc(o.courier)}</b> · 📦 ${psName(psPack(o.items||[]))}</div>${o.status==='paid'?`<div class="sub">${so('how')}</div>`:''}
 <span class="unrow"><input id="trackno" maxlength="40" autocomplete="off" placeholder="${so('trackPh')}" value="${esc(o.tracking||'')}"><button class="btn" data-a="salship" data-id="${o.id}">${o.status==='paid'?'📦 '+so('markSent'):so('update')}</button></span></div>`
 :o.tracking?`<div class="cobox"><div class="sub">${od('track')} · ${esc(o.courier)}</div><b class="trk">${esc(o.tracking)}</b></div>`:''}

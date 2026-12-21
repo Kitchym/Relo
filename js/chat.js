@@ -39,30 +39,31 @@ function loadOffers(){if(!sb||!S.u)return Promise.resolve();return blkLoad().the
 // Whose move is it? pending = seller answers the buyer's offer; countered = buyer answers the seller's counteroffer
 const myTurn=o=>(o.status==='pending'&&o.seller===S.u.id)||(o.status==='countered'&&o.buyer===S.u.id);
 // one-line summary of where an offer stands, from my point of view
-function offState(o){const sl=o.seller===S.u.id;
+function offState(o){const sl=o.seller===S.u.id;if(o.status==='chat')return mg('state');
 if(o.status==='accepted')return u('dealAt')+' '+baht(o.amount);
 if(o.status==='declined')return u('st_declined')+' · '+baht(o.amount);
 if(o.status==='countered')return (sl?u('youCo'):u('theyCo'))+' '+baht(o.counter)+' · '+(sl?u('buyerOff'):u('youOff'))+' '+baht(o.amount);
 return (sl?u('recv'):u('youOff'))+' '+baht(o.amount)}
 // the price range for my next counteroffer / new offer, or null if I can't make one now
 function coRange(o){const p=o.listings?o.listings.price:0,sl=o.seller===S.u.id;let r=null;
+if(o.status==='chat'){const i=itemOf(o);return sl||!i||i.sold||!p?null:[offMin(p),p]}                              // only asked questions so far: the buyer can make an offer
 if(o.status==='declined')r=sl?[o.amount+1,p-1]:[offMin(p),p];              // after a decline: seller offers another price, buyer makes a new offer
 else if(myTurn(o))r=sl?[o.amount+1,(o.counter||p)-1]:[Math.max(o.amount+1,offMin(p)),o.counter-1];
 return r&&r[0]<=r[1]?r:null}
 
 function inboxHTML(){const b=S.ib;if(!S.u)return `<div class="empty">${u('loginFirst')}<br><br><button class="btn" data-a="nav" data-id="account">${u('acct')}</button></div>`;
 if(b.th)return threadHTML();
-if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${MODE()==='sell'?md('noChatS'):u('noOff')}</div>`;
+if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${MODE()==='sell'?md('noChatS'):md('noChatB')}</div>`;
 return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}${unAsk()}${modeOther()}${inboxFilterBar()}${inboxList().length?"":`<div class="empty">${md(MODE()==="sell"?"noChatS":"noChatB")}</div>`}<div style="display:flex;flex-direction:column;gap:8px">${inboxList().map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><div class="cname"><b>${chatName(o)}</b><span>· ${esc(o.listings?o.listings.title:'')}</span></div><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
 function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0;
 return `<div class="thead"><button class="btn o" data-a="tback">${t('back')}</button><div class="lin"><b class="tname">${chatName(o)}</b><span class="sub">${roleOf(o)} · ${esc(o.listings?o.listings.title:'')}</span></div></div>${lstCard(o)}${chatActs(o)}
 <div class="sub">${esc(offState(o))}</div>
 <div id="msgs" class="msgs"></div><div class="acts"><input id="mi" class="pi" style="flex:1;width:auto" placeholder="${u('typeMsg')}" maxlength="1000"><button class="btn" data-a="msg">${u('send')}</button></div>`}
 // The reply card that sits in the chat right under the latest offer: Accept / Counter / Decline (and the price box), or "Waiting for…"
-function offCard(o){const b=S.ib,p=o.listings?o.listings.price:0,sl=o.seller===S.u.id,turn=myTurn(o),rg=coRange(o),dec=o.status==='declined';
+function offCard(o){const b=S.ib,p=o.listings?o.listings.price:0,sl=o.seller===S.u.id,turn=myTurn(o),rg=coRange(o),dec=o.status==='declined'||o.status==='chat';
 if(o.status==='accepted'&&!sl){const it=items.find(i=>i.db===o.listing);return it?`<div class="offcard"><div class="offq">${u('dealAt')} <b>${baht(o.amount)}</b></div><div class="offacts"><button class="btn" data-a="bkadd" data-id="${it.id}" data-p="${o.amount}">${inBk(it.id)?bt('bkIn'):bt('bkDealAdd')+' '+baht(o.amount)}</button></div></div>`:''} // buyer: put the deal in the basket
 if(!turn&&!(dec&&rg))return o.status==='pending'||o.status==='countered'?`<div class="offwait">${o.status==='pending'?u('waitSeller'):u('waitBuyer')}</div>`:'';
-const take=o.status==='countered'?o.counter:o.amount,coLab=dec?(sl?u('another'):u('newOff')):u('counter');
+const take=o.status==='countered'?o.counter:o.amount,coLab=o.status==='chat'?mg('offer'):dec?(sl?u('another'):u('newOff')):u('counter');
 return `<div class="offcard">${turn?`<div class="offq">${o.status==='countered'?u('theyCo'):u('recv')} <b>${baht(take)}</b></div>`:''}<div class="offacts">${turn?`<button class="btn" data-a="accept">${u('accept')}</button>`:''}${rg?`<button class="btn o" data-a="cotog" aria-expanded="${b.co}">${coLab}</button>`:''}${turn?`<button class="btn o" data-a="decline">${u('decline')}</button>`:''}</div>
 ${b.co&&rg?offBox(p,rg[0],rg[1],dec&&!sl?Math.round(p*.9):Math.round((rg[0]+rg[1])/2),'cosend',dec&&!sl?t('sendOff'):u('sendCo')):''}</div>`}
 // an offer event line in the chat, e.g. "Buyer offered ฿1,200" / "You countered ฿1,700"
@@ -83,7 +84,7 @@ loadMsgs(id);
 b.ch=sb.channel('o'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'offer=eq.'+id},p=>{if(!b.msgs.some(m=>m.id===p.new.id)){b.msgs.push(p.new);paintMsgs()}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'offers',filter:'id=eq.'+id},p=>{const o=b.offers.find(x=>x.id===id);if(o){const {listings,...rest}=p.new;Object.assign(o,rest);b.co=false;render();paintMsgs()}}).subscribe()}
 // accept / decline / counter (or the buyer's new offer after a decline): the database checks whose turn it is and the amount
 async function respond(act,amt){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return;
-const buyerNew=act==='counter'&&o.status==='declined'&&o.buyer===S.u.id;
+const buyerNew=act==='counter'&&(o.status==='declined'||o.status==='chat')&&o.buyer===S.u.id;
 const r=buyerNew?await sb.rpc('make_offer',{lid:o.listing,amt}):await sb.rpc('respond_offer',{oid:b.th,act,amt:amt||null});
 if(r.error){toast(needSql(r));return}
 if(r.data)Object.assign(o,r.data);b.co=false;render();loadMsgs(b.th);if(amt)toast((buyerNew?t('sent'):u('coSent'))+' '+baht(amt))}

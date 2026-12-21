@@ -22,7 +22,7 @@ S.me={...(r.data||{}),uid};if(r.data&&r.data.name&&r.data.name!=='user')S.names[
 const myName=()=>S.names[S.u.id]||'';
 const avatar=(src,name,cls='')=>src?`<img class="avt ${cls}" src="${esc(src)}" alt="">`:`<span class="avt ${cls}" aria-hidden="true">${esc((name||'?')[0].toUpperCase())}</span>`;
 const acBack=()=>`<button class="btn o" data-a="nav" data-id="account">${t('back')}</button>`;
-const myOffers=()=>S.u?S.ib.offers.filter(o=>o.buyer===S.u.id):[];
+const myOffers=()=>S.u?S.ib.offers.filter(o=>o.buyer===S.u.id&&o.status!=='chat'):[];
 const mrow=(a,id,ic,title,sub,extra='')=>`<button class="mrow" data-a="${a}" data-id="${id}"><span class="mic" aria-hidden="true">${ic}</span><span class="lin"><b>${title}</b><span class="sub">${sub}</span></span>${extra}<span class="mygo" aria-hidden="true">›</span></button>`;
 
 /* ---------- Account home ---------- */

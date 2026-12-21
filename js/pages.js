@@ -43,7 +43,7 @@ const id=shopIdOf(i);pfLoad([id]);const more=items.filter(x=>x!==i&&!x.sold&&sho
 return `<div class="phead">${pgBack()}</div><article class="ipage"><div class="ileft">${gallery(i)}</div><div class="iright">
 <b class="pr iprice">${baht(i.price)}</b><h2 class="iname">${esc(nm(i))}</h2><div class="tags"><i>${esc(i.brand)}</i><i>${t('g_'+i.g)} ${isz(i)}</i><i>${t('c_'+i.cond)}</i><i>${t('k_'+i.clr)}</i><i>📍 ${esc(i.loc)}</i></div>
 ${psTag(i)}
-${ownActs(i)||`<div class="acts iacts"><button class="btn" data-a="buy" data-id="${i.id}">${t('buy')}</button>${bkItemBtn(i)}<button class="btn o" data-a="offer">${t('offer')}</button><button class="btn o heartb${S.saved.has(i.id)?' heart on':''}" data-a="save" data-id="${i.id}" aria-label="${t('save')}">${heart(S.saved.has(i.id))}</button></div>${bkMore(i)}`}${chatLink(i)}
+${ownActs(i)||`<div class="acts iacts"><button class="btn" data-a="buy" data-id="${i.id}">${t('buy')}</button>${bkItemBtn(i)}<button class="btn o" data-a="offer">${t('offer')}</button><button class="btn o heartb${S.saved.has(i.id)?' heart on':''}" data-a="save" data-id="${i.id}" aria-label="${t('save')}">${heart(S.saved.has(i.id))}</button></div>${bkMore(i)}`}${msgBtn(i)}
 ${desc?dsec('desc',desc):`<div class="dsec"><h3>${pg('desc')}</h3><p class="sub">${pg('noDesc')}</p></div>`}${dsec('meas',i.meas)}${dsec('flaws',i.flaws)}
 ${sellerBox(i)}${i.db&&!isMine(i)?`<button class="lnk rplnk" data-a="report" data-k="item" data-id="${i.id}">⚑ ${tr('repItem')}</button>`:''}</div></article>
 ${more.length?`<section class="imore"><h3>${pg('more')} <button class="chip" data-a="shop" data-id="${esc(id)}">${pg('viewShop')} ›</button></h3><div class="grid">${more.map(card).join('')}</div></section>`:''}`}
@@ -76,7 +76,7 @@ else if(m=/^#shop-(.+)$/.exec(h)){try{S.sp={id:decodeURIComponent(m[1]),tab:'sal
 else if(h==='#privacy'||h==='#terms')S.lg=h.slice(1)}
 const ours=h=>/^#(item-\d+|shop-.+|privacy|terms)$/.test(h);
 window.addEventListener('popstate',e=>{const s=e.state,h=location.hash;if(!s&&!ours(h))return; // e.g. Supabase tidying the address after a log-in link
-S.pk=null;S.rp=null;hParse(h);
+S.pk=null;S.rp=null;S.ms=null;hParse(h);
 if(s){hN=s.n||0;if(S.sp&&s.tab)S.sp.tab=s.tab;let v=s.v||'browse';if(v==='checkout'&&!S.co)v='browse';
 S.v=v;S.as=s.as==='addrEdit'&&!S.af?'addr':s.as||null;
 if(S.u&&SELL_V.includes(v)&&S.mode!=='sell')setMode('sell',true);else if(BUY_V.includes(v)&&S.mode!=='buy')setMode('buy',true)}
