@@ -45,10 +45,12 @@ if(S.adSel&&!S.ads.some(a=>a.id===S.adSel))S.adSel=null;render()}
 const adText=a=>`${esc(a.line)}, ${esc(L==='en'&&a.area_en?a.area_en:`${a.subdistrict} ${a.district} ${a.province}`)} ${esc(a.postcode)}`;
 function adNew(a){const x=a||{};S.af={id:x.id||null,name:x.name||'',phone:x.phone||'',postcode:x.postcode||'',line:x.line||'',lat:x.lat||null,lng:x.lng||null,is_default:a?x.is_default:!(S.ads&&S.ads.length),
  opts:x.id?[{s:{th:x.subdistrict,en:''},d:{th:x.district,en:''},p:{th:x.province,en:''},en:x.area_en}]:null,pick:x.id?0:null,mapOn:!!x.lat}}
-async function adSave(){const f=S.af,o=f.opts&&f.pick!=null?f.opts[f.pick]:null,phone=(f.phone||'').replace(/[\s-]/g,'');
-if(!f.name.trim()||!/^\+?\d{9,14}$/.test(phone)||!/^\d{5}$/.test(f.postcode)||!o||!f.line.trim()){toast(ad('bad'));return}
-const row={name:f.name.trim(),phone,postcode:f.postcode,line:f.line.trim(),subdistrict:o.s.th,district:o.d.th,province:o.p.th,
- area_en:o.en||(o.s.en?`${o.s.en}, ${o.d.en}, ${o.p.en}`:null),lat:f.lat,lng:f.lng,is_default:!!f.is_default};
+// check the form in S.af; returns the address to save, or null if something is missing
+function adRow(){const f=S.af,o=f.opts&&f.pick!=null?f.opts[f.pick]:null,phone=(f.phone||'').replace(/[\s-]/g,'');
+if(!f.name.trim()||!/^\+?\d{9,14}$/.test(phone)||!/^\d{5}$/.test(f.postcode)||!o||!f.line.trim())return null;
+return {name:f.name.trim(),phone,postcode:f.postcode,line:f.line.trim(),subdistrict:o.s.th,district:o.d.th,province:o.p.th,
+ area_en:o.en||(o.s.en?`${o.s.en}, ${o.d.en}, ${o.p.en}`:null),lat:f.lat,lng:f.lng,is_default:!!f.is_default}}
+async function adSave(){const f=S.af,row=adRow();if(!row){toast(ad('bad'));return}
 const r=f.id?await sb.from('addresses').update(row).eq('id',f.id).select().single():await sb.from('addresses').insert(row).select().single();
 if(r.error){toast(/relation|does not exist|schema cache|PGRST205/i.test(r.error.message+' '+(r.error.code||''))?ad('needSql'):r.error.message);return}
 if(row.is_default)await sb.from('addresses').update({is_default:false}).neq('id',r.data.id); // only one default
@@ -64,17 +66,21 @@ return `${acBack()}<h2 style="margin-top:12px">${ad('addrs')}</h2><div class="su
 ${S.adErr?'':`<button class="btn" style="width:100%;margin-top:12px" data-a="adadd">${ad('add')}</button>`}`}
 
 /* ---------- the address form ---------- */
-function addrFormHTML(){if(!S.af)adNew();const f=S.af,o=f.opts,one=o&&f.pick!=null?o[f.pick]:null,back=S.adRet?`<button class="btn o" data-a="adcancel">${t('back')}</button>`:`<button class="btn o" data-a="acgo" data-id="addr">${t('back')}</button>`;
-setTimeout(adMapInit); // draw the map after the page is drawn
-return `${back}<h2 style="margin-top:12px">${f.id?ad('editA'):ad('newA')}</h2><div class="form">
-<label>${ad('fname')}<input data-ad="name" autocomplete="name" maxlength="80" value="${esc(f.name)}"></label>
-<label>${ad('phone')}<input data-ad="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="08x xxx xxxx" value="${esc(f.phone)}"></label>
-<label>${ad('pc')}<input data-ad="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="${ad('pcPh')}" value="${esc(f.postcode)}"></label>
+// the fields, also used by the seller setup (verify.js)
+const adName=lab=>`<label>${lab}<input data-ad="name" autocomplete="name" maxlength="80" value="${esc(S.af.name)}"></label>`;
+const adPhone=()=>`<label>${ad('phone')}<input data-ad="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="08x xxx xxxx" value="${esc(S.af.phone)}"></label>`;
+function adArea(){const f=S.af,o=f.opts,one=o&&f.pick!=null?o[f.pick]:null;return `<label>${ad('pc')}<input data-ad="postcode" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="${ad('pcPh')}" value="${esc(f.postcode)}"></label>
 ${f.pcMsg?`<div class="sub">${esc(f.pcMsg)}</div>`:''}
 ${o&&o.length>1?`<label>${ad('sub')}<select data-ad="pick"><option value="">${ad('pickSub')}</option>${o.map((x,k)=>`<option value="${k}"${k===f.pick?' selected':''}>${esc(nmL(x.s))}</option>`).join('')}</select></label>`:''}
 ${one?`<div class="adarea">${o.length===1?`<div><span class="sub">${ad('sub')}</span><b>${esc(nmL(one.s))}</b></div>`:''}<div><span class="sub">${ad('dist')}</span><b>${esc(nmL(one.d))}</b></div><div><span class="sub">${ad('prov')}</span><b>${esc(nmL(one.p))}</b></div></div>`:''}
 <label>${ad('line')}<textarea data-ad="line" rows="2" maxlength="200" autocomplete="street-address" placeholder="${ad('linePh')}">${esc(f.line)}</textarea></label>
-<div class="adpin">${f.mapOn?`<div class="sub">${ad('pinHelp')}</div><div id="admap" class="admap"></div><div class="myacts"><button class="chip" data-a="adloc">📍 ${ad('myLoc')}</button><button class="chip" data-a="adpin">${ad('pinHide')}</button></div>`:`<button class="btn o" data-a="adpin">${ad('pin')}${f.lat?' ✓':''}</button>`}</div>
+<div class="adpin">${f.mapOn?`<div class="sub">${ad('pinHelp')}</div><div id="admap" class="admap"></div><div class="myacts"><button class="chip" data-a="adloc">📍 ${ad('myLoc')}</button><button class="chip" data-a="adpin">${ad('pinHide')}</button></div>`:`<button class="btn o" data-a="adpin">${ad('pin')}${f.lat?' ✓':''}</button>`}</div>`}
+function addrFormHTML(){if(!S.af)adNew();const f=S.af,back=S.adRet?`<button class="btn o" data-a="adcancel">${t('back')}</button>`:`<button class="btn o" data-a="acgo" data-id="addr">${t('back')}</button>`;
+setTimeout(adMapInit); // draw the map after the page is drawn
+return `${back}<h2 style="margin-top:12px">${f.id?ad('editA'):ad('newA')}</h2><div class="form">
+${adName(ad('fname'))}
+${adPhone()}
+${adArea()}
 <label class="chk"><input type="checkbox" data-ad="is_default"${f.is_default?' checked':''}> ${ad('def')}</label>
 <div class="sub">${ad('priv')}</div>
 <button class="btn" data-a="adsave">${ad('save')}</button></div>`}

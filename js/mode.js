@@ -48,7 +48,7 @@ const d=myData(),ol=S.sal.list||[],now=new Date(),mo=ol.filter(o=>o.status!=='ca
 const ship=ol.filter(o=>o.status==='paid'),ans=S.ib.offers.filter(o=>o.seller===S.u.id&&myTurn(o)),name=S.names[S.u.id];
 const stat=(a,id,n,l,hot)=>`<button class="${hot?'hot':''}" data-a="${a}" data-id="${id}"><b>${n}</b>${l}</button>`;
 const top=[...d.sale].sort((a,b)=>offersOn(b).length-offersOn(a).length).slice(0,3);
-return `<h2>${name?md('hi').replace('{n}',esc(name)):md('hiNo')}</h2>
+return `<h2>${name?md('hi').replace('{n}',esc(name)):md('hiNo')}</h2>${svCard()}
 <div class="dstats">${stat('dashgo','sales',ship.length,md('toShip'),ship.length)}${stat('mygo','off',ans.length,md('toAns'),ans.length)}${stat('mygo','sale',d.sale.length,md('forSale'))}${stat('mygo','sold',`${mo.length} · ${baht(mo.reduce((s,o)=>s+o.item_total,0))}`,md('soldMo'))}</div>
 <div class="cosec"><h3>${md('needs')}</h3>${ship.length||ans.length?`<div class="mylist">${ship.slice(0,5).map(o=>salRow(o).replace('data-a="salopen"','data-a="dashord"')).join('')}
 ${ans.slice(0,5).map(o=>`<button class="ordrow" data-a="mychat" data-id="${o.id}">${inboxThumb(o)}<span class="lin"><b>${esc(md('offWait').replace('{b}',chatNameText(o)).replace('{p}',baht(o.amount)).replace('{t}',o.listings?o.listings.title:''))}</b><span class="sub">${esc(offState(o))}</span></span><span class="badge">${u('yourTurn')}</span>${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`:`<div class="sub">${md('caught')}</div>`}</div>

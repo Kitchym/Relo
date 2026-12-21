@@ -14,7 +14,7 @@ try{photos=await Promise.all(it.photos.map(async(d,k)=>{const blob=await (await 
 const r=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(r.error)throw r.error;return sb.storage.from('photos').getPublicUrl(path).data.publicUrl}))}
 catch(e){toast(/bucket|not found|row-level|policy|unauthorized/i.test(e.message||'')?u('needPh'):e.message||String(e));return}}
 const r=await sb.from('listings').insert({title:it.en,price:it.price,data:{brand:it.brand,cat:it.cat,size:it.size,cond:it.cond,g:it.g,clr:it.clr,loc:it.loc,photos}});
-if(r.error)toast(r.error.message);else{items=items.filter(x=>x!==it);loadDb()}}
+if(r.error)toast(/row-level/i.test(r.error.message)?sv('needSetup'):r.error.message);else{items=items.filter(x=>x!==it);loadDb()}}
 function acctHTML(){if(!sb)return `<div class="empty">${u('noSb')}</div>`;if(S.u)return accountHTML(); // account.js
 // logged out: a Log in tab (email or username + password) and a Sign up tab (username, email, password, confirm)
 const x=S.au,su=x.mode==='signup',f=(k,lab,type,ac,extra='')=>`<label>${lab}<input data-au="${k}" type="${type}" autocomplete="${ac}" value="${esc(x[k]||'')}"${extra}></label>`;

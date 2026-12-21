@@ -28,7 +28,7 @@ const mrow=(a,id,ic,title,sub,extra='')=>`<button class="mrow" data-a="${a}" dat
 /* ---------- Account home ---------- */
 function accountHTML(){if(!S.me||S.me.uid!==S.u.id)meLoad();
 if(S.as==='edit')return editHTML();if(S.as==='offers')return myOffersHTML();if(S.as==='orders')return myOrdersHTML();if(S.as==='sales')return salesHTML();if(S.as==='settings')return settingsHTML();
-if(S.as==='addr')return addrListHTML();if(S.as==='addrEdit')return addrFormHTML(); // addr.js
+if(S.as==='seller')return svHTML();if(S.as==='addr')return addrListHTML();if(S.as==='addrEdit')return addrFormHTML(); // addr.js
 const me=S.me||{},name=myName(),d=myData(),mo=myOffers(),mot=mo.filter(myTurn).length,bk=MAIN().items.length;if(S.ord.list===null)ordLoad();const ol=S.ord.list||[],ow=ol.filter(o=>o.status==='shipped').length;
 const since=new Date(S.u.created_at||Date.now()).toLocaleDateString(L==='th'?'th-TH':'en-GB',{month:'long',year:'numeric'});
 return `${S.mode==='sell'?`<h2>🏷️ ${md('shop')}</h2><div class="sub" style="margin:-6px 0 10px">${md('shopSub')}</div>`:''}<div class="prof">${avatar(me.avatar,name||S.u.email,'big')}<div class="lin"><b class="pname">${esc(name||ac('noName'))}</b><span class="sub">${esc(S.u.email)}</span>${me.bio?`<span class="pbio">${esc(me.bio)}</span>`:''}<span class="sub">${me.loc?'📍 '+esc(me.loc)+' · ':''}${ac('since')} ${since}</span></div></div>
@@ -37,6 +37,7 @@ ${S.mode==='sell'?`
 <div class="mystats"><button data-a="mygo" data-id="sale"><b>${d.sale.length}</b>${my('active')}</button><button data-a="mygo" data-id="sold"><b>${d.sold.length}</b>${my('sold')}</button><button class="${salToShip()?'hot':''}" data-a="acgo" data-id="sales"><b>${salToShip()}</b>${md('toShip')}</button></div>
 <div class="acmenu">${mrow('acgo','sales','📦',so('sales'),S.sal.list&&S.sal.list.length?od('ordN').replace('{n}',S.sal.list.length):so('salesSub'),salToShip()?`<span class="badge">${so('salN').replace('{n}',salToShip())}</span>`:'')}
 ${mrow('mygo','sale','👕',my('myL'),`${d.sale.length} ${my('active')} · ${d.sold.length} ${my('sold')}`)}
+${svRow()}
 ${mrow('mygo','off','💬',md('offRecv'),d.off.length?my('offN').replace('{n}',d.off.length):my('noOffY'),d.ans?`<span class="badge">${md('offRecvN').replace('{n}',d.ans)}</span>`:'')}
 ${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
 ${mrow('mode','buy','🛍️',md('backBuy'),md('backBuySub'),ntBadge(unChatsIn('buy')))}</div>`:`
@@ -86,6 +87,7 @@ return `${acBack()}<h2 style="margin-top:12px">${ac('settings')}</h2>
 async function delAccount(){if(!confirm(ac('delQ')))return;const uid=S.u.id;
 // remove your photos first (the database can't reach the photo storage)
 const ls=await sb.storage.from('photos').list(uid,{limit:1000});if(ls.data&&ls.data.length)await sb.storage.from('photos').remove(ls.data.map(f=>uid+'/'+f.name));
+const ids=await sb.storage.from('ids').list(uid,{limit:1000});if(ids.data&&ids.data.length)await sb.storage.from('ids').remove(ids.data.map(f=>uid+'/'+f.name)); // proof of ID
 const r=await sb.rpc('delete_account');if(r.error){toast(/find the function|does not exist|schema cache|PGRST202/i.test(r.error.message+' '+(r.error.code||''))?ac('delSql'):r.error.message);return}
 await sb.auth.signOut();S.u=null;S.as=null;S.me=null;S.ib.offers=[];S.ib.th=null;S.v='browse';loadDb();render();toast(ac('delDone'))}
 

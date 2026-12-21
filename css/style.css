@@ -334,3 +334,10 @@ nav.selling{border-top:3px solid var(--ac)}
 .swfx.out{opacity:0;transition:opacity .35s}
 @keyframes swin{from{opacity:0}to{opacity:1}}@keyframes swup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.swfx,.swfx>div{animation:none}}
+/* Seller setup (verify.js) */
+.svstep{display:flex;gap:6px;margin:12px 0 6px}.svstep span{flex:1;height:5px;border-radius:3px;background:var(--ln)}.svstep .on{background:var(--ac)}
+.form .svshot{position:relative;min-height:150px}.svshot img{max-height:240px;object-fit:contain}.svshot .chip{position:absolute;right:8px;bottom:8px;background:var(--sf);color:var(--ink)}
+label.chk input{flex:none}
+.svcard,.svnote{background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
+.svcard{display:flex;flex-direction:column;gap:8px}.svcard b{font-size:16px}.svcard .btn{align-self:flex-start}
+.svnote.rejected{border-left-color:var(--er)}.stc.sv-approved{color:#1e7d4f;background:#e8f6ee;border-color:#b6e2c8}.stc.sv-rejected{color:var(--er);border-color:var(--er)}
