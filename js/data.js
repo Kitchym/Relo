@@ -4,7 +4,6 @@ th:{tag:'แฟชั่นมือสอง',q:'ค้นหา ยีนส�
 const CATS=['tops','outerwear','dresses','pants','shorts','skirts','bags','shoes'],CONDS=['new','newn','exc','good','fair'],GEND=['w','m','u'],CLRS=['black','white','grey','blue','green','brown','beige','pink','red','purple','multi'],CMAP={black:'#2E3342',white:'#A3ABBD',grey:'#6B7A90',blue:'#4F6FD6',green:'#4F8A5B',brown:'#8B5E3C',beige:'#B59A72',pink:'#C25B8E',red:'#D1524A',purple:'#8E6BBF',multi:'#D9893B'};
 const COL=['#5E7CE2','#E26D5C','#3FA796','#8E6BBF','#D9893B','#4F8A5B','#C25B8E','#6B7A90'];
 const G={tops:'M8 3 3 6l2 4 3-1v12h8V9l3 1 2-4-5-3c-1 2-7 2-8 0z',outerwear:'M8 3 3 7v13h5V9l4 2 4-2v11h5V7l-5-4c-1 2-7 2-8 0z',dresses:'M9 3l-1 7-3 11h14l-3-11-1-7h-2l-1 2-1-2z',bottoms:'M7 3h10l1 18h-5l-1-11-1 11H6z',pants:'M7 3h10l1 18h-5l-1-11-1 11H6z',shorts:'M6 5h12l1.5 10h-6L12 10l-1.5 5h-6z',skirts:'M8 4h8l4 16H4z',bags:'M5 8h14l1 13H4zM9.5 8V6.5a2.5 2.5 0 0 1 5 0V8H16V6.5a4 4 0 0 0-8 0V8z',shoes:'M3 15v3h18v-2c0-2-4-2-6-4l-3-2-3 3c-2 0-4 0-6 2z'};
-const SH=[['Flash',40],['Kerry',50],['ไปรษณีย์ไทย / Thailand Post',35]];
 const mk=(id,en,th,brand,cat,size,cond,price,col,sel,rt,sl,loc,de,dt)=>({id,en,th,brand,cat,size,cond,price,col,sel,rt,sl,loc,de,dt});
 let items=[
 mk(1,'Vintage Levi’s 501 jeans','ยีนส์ Levi’s 501 วินเทจ','Levi’s','pants','32','good',890,0,'bkk_vintage_vol',4.9,212,'Chatuchak, Bangkok','Faded straight leg, made in USA. Waist about 32 in.','ทรงตรงสีซีด Made in USA เอวประมาณ 32 นิ้ว'),

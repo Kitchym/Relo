@@ -13,7 +13,7 @@ function coStart(list,src,bk){S.co={items:list,src,bk,step:'review',back:{v:S.v,
 // the items with their details, grouped by seller
 function coGroups(){const g=new Map();(S.co.items||[]).forEach(x=>{const i=items.find(y=>y.id===x.id);if(!i)return;const k=i.sellerId||i.sel;
 if(!g.has(k))g.set(k,{name:(i.sellerId&&S.names[i.sellerId])||i.sel,rows:[]});g.get(k).rows.push({i,price:x.price||i.price})});return [...g.values()]}
-function coTotals(gs){const n=gs.reduce((s,g)=>s+g.rows.length,0),sub=gs.reduce((s,g)=>s+g.rows.reduce((a,r)=>a+r.price,0),0),ship=SH[S.ship][1]*gs.length;return {n,sub,ship,tot:sub+ship,par:gs.length}}
+function coTotals(gs){const n=gs.reduce((s,g)=>s+g.rows.length,0),sub=gs.reduce((s,g)=>s+g.rows.reduce((a,r)=>a+r.price,0),0),ship=gs.reduce((s,g)=>s+shFee(g.rows.map(r=>r.i)),0);return {n,sub,ship,tot:sub+ship,par:gs.length}}
 const coSum=x=>`<div class="tot"><span>${t('itemP')} (${x.n})</span><span>${baht(x.sub)}</span></div><div class="tot"><span>${t('shipP')} (${SH[S.ship][0]} · ${x.par} ${x.par>1?co('parcels'):co('parcel')})</span><span>${baht(x.ship)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(x.tot)}</b></div>`;
 const coSteps=st=>`<ol class="costeps">${[['review',co('stRev')],['pay',co('stPay')],['done',co('stDone')]].map(([k,l],n)=>`<li class="${k===st?'on':''}${['review','pay','done'].indexOf(st)>n?' ok':''}">${l}</li>`).join('')}</ol>`;
 const coAddr=()=>S.ads&&S.ads.find(a=>a.id===S.adSel);
@@ -27,9 +27,9 @@ if(c.step==='pay'){const a=coAddr();return `${back}${coSteps('pay')}<h2>${t('pay
 ${a?`<div class="cobox"><div class="sub">${co('shipTo2')} · ${SH[S.ship][0]}</div><b>${esc(a.name)} · ${esc(a.phone)}</b><div class="sub">${adText(a)}</div></div>`:''}
 <div class="cobox">${coSum(x)}</div><div class="sub">${t('demo')}</div><button class="btn" style="width:100%" data-a="copaid">${co('paid')}</button>`}
 return `${back}${coSteps('review')}<h2>${co('co')}</h2>
-<div class="cosec"><h3>${co('items')}</h3>${gs.map(g=>`<div class="cobox"><div class="bksel"><div class="av">${esc((g.name||'?')[0].toUpperCase())}</div>${co('seller')} <b>${esc(g.name)}</b></div>${g.rows.map(r=>`<div class="bkrow"><div class="bkph">${pic(r.i)}</div><div class="bkinfo"><span class="nm">${esc(nm(r.i))}</span><span class="sub">${esc(r.i.brand)} · ${t('g_'+r.i.g)} ${isz(r.i)}</span></div><div class="bkpr">${r.price<r.i.price?`<s>${baht(r.i.price)}</s>`:''}<b>${baht(r.price)}</b></div></div>`).join('')}</div>`).join('')}</div>
+<div class="cosec"><h3>${co('items')}</h3>${gs.map(g=>`<div class="cobox"><div class="bksel"><div class="av">${esc((g.name||'?')[0].toUpperCase())}</div>${co('seller')} <b>${esc(g.name)}</b><span class="stc psz">📦 ${psName(psPack(g.rows.map(r=>r.i)))} · ${baht(shFee(g.rows.map(r=>r.i)))}</span></div>${g.rows.map(r=>`<div class="bkrow"><div class="bkph">${pic(r.i)}</div><div class="bkinfo"><span class="nm">${esc(nm(r.i))}</span><span class="sub">${esc(r.i.brand)} · ${t('g_'+r.i.g)} ${isz(r.i)}</span></div><div class="bkpr">${r.price<r.i.price?`<s>${baht(r.i.price)}</s>`:''}<b>${baht(r.price)}</b></div></div>`).join('')}</div>`).join('')}</div>
 <div class="cosec">${shipTo()}</div>
-<div class="cosec">${shipPick()}</div>
+<div class="cosec">${shipPick(gs.map(g=>g.rows.map(r=>r.i)))}</div>
 <div class="cobox">${coSum(x)}</div><button class="btn" style="width:100%" data-a="copay">${co('cont')} · ${baht(x.tot)}</button>`}
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,c=S.co;

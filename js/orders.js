@@ -26,9 +26,9 @@ const ordChip=o=>`<span class="stc st-o${o.status}">${od('st_'+o.status)}</span>
 
 // save the checkout as orders (one per seller); returns an error message or ''
 async function ordPlace(gs,a){if(!sb||!S.u)return '';
-const rows=gs.map(g=>{const sub=g.rows.reduce((s,r)=>s+r.price,0),fee=SH[S.ship][1],sid=g.rows[0].i.sellerId;
+const rows=gs.map(g=>{const sub=g.rows.reduce((s,r)=>s+r.price,0),fee=shFee(g.rows.map(r=>r.i)),sid=g.rows[0].i.sellerId;
 return {buyer:S.u.id,seller:sid||null,seller_name:g.name||null,courier:SH[S.ship][0],item_total:sub,ship_fee:fee,total:sub+fee,
-items:g.rows.map(({i,price})=>{const p=photosOf(i)[0];return {db:i.db,id:i.id,title:nm(i),brand:i.brand,size:isz(i),price,photo:p&&/^https?:/.test(p)?p:null,clr:i.clr,cat:i.cat,col:i.col}}),
+items:g.rows.map(({i,price})=>{const p=photosOf(i)[0];return {db:i.db,id:i.id,title:nm(i),brand:i.brand,size:isz(i),price,photo:p&&/^https?:/.test(p)?p:null,clr:i.clr,cat:i.cat,col:i.col,ps:psOf(i)}}),
 address:{name:a.name,phone:a.phone,line:a.line,subdistrict:a.subdistrict,district:a.district,province:a.province,area_en:a.area_en,postcode:a.postcode}}});
 const r=await sb.from('orders').insert(rows);if(r.error)return ordErr(r);
 S.ord.list=null;return ''}
@@ -130,7 +130,7 @@ return `${back}<h2 style="margin-top:12px">${od('order')} #${o.id}</h2><div clas
 ${cx?'':`<ol class="otl">${steps.map(([k,d,ok],n)=>`<li class="${ok?'ok':''}${!ok&&(n===0||steps[n-1][2])?' next':''}"><b>${od(k)}</b><span class="sub">${ok?ordDate(d):''}</span></li>`).join('')}</ol>`}
 <div class="cobox"><div class="sub">${so('shipTo')}</div><b>${esc(a.name||'')} · ${esc(a.phone||'')}</b><div>${esc(a.line||'')}<br>${esc(`${a.subdistrict||''} ${a.district||''} ${a.province||''} ${a.postcode||''}`)}</div>
 <button class="btn o" data-a="salcopy" data-id="${o.id}">${so('copyAddr')}</button></div>
-${canShip?`<div class="cobox shipbox"><div class="sub">${so('courier')}: <b>${esc(o.courier)}</b></div>${o.status==='paid'?`<div class="sub">${so('how')}</div>`:''}
+${canShip?`<div class="cobox shipbox"><div class="sub">${so('courier')}: <b>${esc(o.courier)}</b> · 📦 ${psName(psPack(o.items||[]))}</div>${o.status==='paid'?`<div class="sub">${so('how')}</div>`:''}
 <span class="unrow"><input id="trackno" maxlength="40" autocomplete="off" placeholder="${so('trackPh')}" value="${esc(o.tracking||'')}"><button class="btn" data-a="salship" data-id="${o.id}">${o.status==='paid'?'📦 '+so('markSent'):so('update')}</button></span></div>`
 :o.tracking?`<div class="cobox"><div class="sub">${od('track')} · ${esc(o.courier)}</div><b class="trk">${esc(o.tracking)}</b></div>`:''}
 <div class="cobox">${(o.items||[]).map(x=>`<div class="bkrow"><div class="bkph">${ordPic(x)}</div><div class="bkinfo"><span class="nm">${esc(x.title)}</span><span class="sub">${esc(x.brand||'')}${x.size?' · '+esc(x.size):''}</span></div><div class="bkpr"><b>${baht(x.price)}</b></div></div>`).join('')}</div>
