@@ -4,6 +4,7 @@
 -- HOW TO CHECK A SELLER (you, the Relo owner):
 --   1. Table Editor > sellers: open the row that says "pending".
 --   2. Storage > ids > the folder named like that row's id: look at the ID photo and the selfie.
+--      Check that the name, id_type and id_number in the row match the photo, and that the ID hasn't expired.
 --   3. Back in the row, set status to "approved" (they get a Verified badge)
 --      or "rejected" (they can't list items; write the reason in "note", they will see it).
 
@@ -28,6 +29,10 @@ create table if not exists sellers (
   note text,                                                                   -- why it was rejected
   submitted_at timestamptz not null default now()
 );
+
+-- Which ID it is, and its number (any official government ID)
+alter table sellers add column if not exists id_type text check (id_type in ('thai_id','passport','driver','other'));
+alter table sellers add column if not exists id_number text check (id_number ~ '^[A-Z0-9]{4,20}$');
 
 -- Sellers can read their own row only. Nobody can write to it directly: seller_submit() below does that,
 -- so people can't approve themselves.
@@ -65,16 +70,19 @@ begin
       raise exception 'ID photos are missing'; end if;
   end loop;
   if p->>'id_photo' = p->>'selfie' then raise exception 'ID photos are missing'; end if;
+  if p->>'id_type' is null or p->>'id_number' is null then raise exception 'ID type and number are needed'; end if;
+  if p->>'id_type' = 'thai_id' and p->>'id_number' !~ '^[0-9]{13}$' then raise exception 'A Thai ID number has 13 digits'; end if;
   select * into cur from sellers where id = me for update;
   again := cur.id is null or cur.legal_name <> trim(p->>'legal_name')
-    or cur.id_photo <> p->>'id_photo' or cur.selfie <> p->>'selfie';
-  insert into sellers as s (id, legal_name, phone, line, subdistrict, district, province, area_en, postcode, lat, lng, id_photo, selfie)
+    or cur.id_photo <> p->>'id_photo' or cur.selfie <> p->>'selfie'
+    or cur.id_type is distinct from p->>'id_type' or cur.id_number is distinct from p->>'id_number';
+  insert into sellers as s (id, legal_name, phone, line, subdistrict, district, province, area_en, postcode, lat, lng, id_photo, selfie, id_type, id_number)
     values (me, trim(p->>'legal_name'), p->>'phone', trim(p->>'line'), p->>'subdistrict', p->>'district', p->>'province',
-      p->>'area_en', p->>'postcode', (p->>'lat')::double precision, (p->>'lng')::double precision, p->>'id_photo', p->>'selfie')
+      p->>'area_en', p->>'postcode', (p->>'lat')::double precision, (p->>'lng')::double precision, p->>'id_photo', p->>'selfie', p->>'id_type', p->>'id_number')
   on conflict (id) do update set
     legal_name = excluded.legal_name, phone = excluded.phone, line = excluded.line, subdistrict = excluded.subdistrict,
     district = excluded.district, province = excluded.province, area_en = excluded.area_en, postcode = excluded.postcode,
-    lat = excluded.lat, lng = excluded.lng, id_photo = excluded.id_photo, selfie = excluded.selfie,
+    lat = excluded.lat, lng = excluded.lng, id_photo = excluded.id_photo, selfie = excluded.selfie, id_type = excluded.id_type, id_number = excluded.id_number,
     status = case when again then 'pending' else s.status end,
     note = case when again then null else s.note end,
     submitted_at = case when again then now() else s.submitted_at end,
