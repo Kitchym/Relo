@@ -1,9 +1,9 @@
 /* Brands: the list from the database, the brand box on the sell form (pick one, "Other" or no brand),
    and the team's page for checking brands that sellers typed. Needs upgrade-brands.sql. */
-const BRT={en:{now:'For sale now',noneYet:'No {b} items for sale right now. Check back soon.',ph:'Search brands, e.g. Nike',other:'Other: type the brand',otherQ:'Other: use “{q}”',none:'No brand or not sure',otherPh:'Type the brand name',note:'This brand isn\'t on our list yet. The Relo team will check it. Your item goes up straight away.',noteOk:'That\'s on our list: {b}',back:'Pick from the list',mean:'Did you mean',
+const BRT={en:{noneYet:'No {b} items for sale right now. Check back soon.',ph:'Search brands, e.g. Nike',other:'Other: type the brand',otherQ:'Other: use “{q}”',none:'No brand or not sure',otherPh:'Type the brand name',note:'This brand isn\'t on our list yet. The Relo team will check it. Your item goes up straight away.',noteOk:'That\'s on our list: {b}',back:'Pick from the list',mean:'Did you mean',
 ask:'That brand isn\'t on our list. Check the spelling, then post again.',sent:'Posted. We\'ll check the brand “{b}”.',hint:'Type to search all {n} brands',
 q:'Brands to check',qs:'New brands sellers typed',qn:'{n} to check',qNone:'Nothing to check. New brands show up here.',by:'Typed by {s} · {d}',l1:'1 listing',lN:'{n} listings',view:'View listing',look:'Search Google',name:'Correct name',ok:'Add brand',no:'Not a brand',noQ:'Reject “{b}”? The item stays up, but the brand isn\'t added to the list.',okd:'Added: {b}',nod:'Rejected',sim:'Already on the list?',how:'If the brand is already on the list but misspelled here, tap the right one, then Add brand. The spelling is fixed on the listing too.'},
-th:{now:'มีขายตอนนี้',noneYet:'ตอนนี้ยังไม่มีสินค้า {b} ลองกลับมาดูใหม่เร็ว ๆ นี้',ph:'ค้นหาแบรนด์ เช่น Nike',other:'อื่น ๆ: พิมพ์ชื่อแบรนด์',otherQ:'อื่น ๆ: ใช้ “{q}”',none:'ไม่มีแบรนด์หรือไม่แน่ใจ',otherPh:'พิมพ์ชื่อแบรนด์',note:'แบรนด์นี้ยังไม่อยู่ในรายการ ทีม Relo จะตรวจสอบให้ สินค้าของคุณขึ้นขายได้ทันที',noteOk:'มีในรายการแล้ว: {b}',back:'เลือกจากรายการ',mean:'หมายถึงแบรนด์นี้ไหม',
+th:{noneYet:'ตอนนี้ยังไม่มีสินค้า {b} ลองกลับมาดูใหม่เร็ว ๆ นี้',ph:'ค้นหาแบรนด์ เช่น Nike',other:'อื่น ๆ: พิมพ์ชื่อแบรนด์',otherQ:'อื่น ๆ: ใช้ “{q}”',none:'ไม่มีแบรนด์หรือไม่แน่ใจ',otherPh:'พิมพ์ชื่อแบรนด์',note:'แบรนด์นี้ยังไม่อยู่ในรายการ ทีม Relo จะตรวจสอบให้ สินค้าของคุณขึ้นขายได้ทันที',noteOk:'มีในรายการแล้ว: {b}',back:'เลือกจากรายการ',mean:'หมายถึงแบรนด์นี้ไหม',
 ask:'แบรนด์นี้ไม่อยู่ในรายการ ตรวจตัวสะกดแล้วกดลงขายอีกครั้ง',sent:'ลงขายแล้ว เราจะตรวจสอบแบรนด์ “{b}”',hint:'พิมพ์เพื่อค้นหาจากทั้งหมด {n} แบรนด์',
 q:'แบรนด์รอตรวจ',qs:'แบรนด์ใหม่ที่ผู้ขายพิมพ์มา',qn:'รอตรวจ {n}',qNone:'ไม่มีแบรนด์รอตรวจ แบรนด์ใหม่จะแสดงที่นี่',by:'พิมพ์โดย {s} · {d}',l1:'1 รายการ',lN:'{n} รายการ',view:'ดูสินค้า',look:'ค้นหาใน Google',name:'ชื่อที่ถูกต้อง',ok:'เพิ่มแบรนด์',no:'ไม่ใช่แบรนด์',noQ:'ไม่รับ “{b}”? สินค้ายังขายได้ แต่แบรนด์จะไม่ถูกเพิ่มในรายการ',okd:'เพิ่มแล้ว: {b}',nod:'ไม่รับแล้ว',sim:'มีในรายการแล้วหรือไม่',how:'หากแบรนด์มีอยู่แล้วแต่สะกดผิด ให้แตะแบรนด์ที่ถูกต้อง แล้วกดเพิ่มแบรนด์ ชื่อในสินค้าจะถูกแก้ให้ด้วย'}};
 const br=k=>BRT[L][k];
@@ -27,12 +27,12 @@ const brTop=max=>{const n=brCount(),ok=new Set(brAll().map(b=>b.name));return [.
 const brHit=q=>{const k=bnorm(q);if(k.length<2)return new Set();return new Set(BR.filter(b=>b.keys.some(x=>x.includes(k))).map(b=>b.name))};
 
 /* ---------- Browse filter ---------- */
-// Browse, nothing typed: picked brands and brands with items first, then every brand A-Z (even with no items).
+// Browse, nothing typed: every brand A-Z (even with no items).
 // Saved tab: only brands that have items. Typing always searches the whole list.
 function brGroups(sc){if(sc!=='b'||!BR.length||bnorm(S.bq))return null;const m=new Map();
 BR.forEach(b=>{const c=b.key[0].toUpperCase(),h=/[A-Z]/.test(c)?c:/[0-9]/.test(c)?'0-9':'ก-ฮ';if(!m.has(h))m.set(h,[]);m.get(h).push(b)});
 const rank=h=>h==='0-9'?1:h==='ก-ฮ'?2:0;
-return [{h:br('now'),opts:[...new Set([...S.brand,...brTop(200)])]},...[...m].sort((a,b)=>rank(a[0])-rank(b[0])||(a[0]<b[0]?-1:1)).map(([h,l])=>({h,opts:l.sort((a,b)=>a.key<b.key?-1:1).map(b=>b.name)}))]}
+return [...m].sort((a,b)=>rank(a[0])-rank(b[0])||(a[0]<b[0]?-1:1)).map(([h,l])=>({h,opts:l.sort((a,b)=>a.key<b.key?-1:1).map(b=>b.name)}))}
 // no results because the picked or searched brand has nothing for sale
 function brEmpty(){const f=S.brand.length?S.brand:[brFind(S.q)].filter(Boolean),n=brCount();return f.length&&f.every(b=>!n.get(b))?br('noneYet').replace('{b}',()=>f.length>3?f.slice(0,3).join(', ')+'…':f.join(', ')):''}
 const brOpts=()=>bnorm(S.bq)?brSearch(S.bq,Infinity):[...new Set([...(S.dd&&S.dd[0]==='s'?S.sf.brand||[]:S.brand),...brTop(200)])];
