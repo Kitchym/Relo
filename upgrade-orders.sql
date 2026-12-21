@@ -23,13 +23,11 @@ alter table orders enable row level security;
 drop policy if exists "orders: buyer or seller reads" on orders;
 create policy "orders: buyer or seller reads" on orders for select
   using (auth.uid() = buyer or auth.uid() = seller);
--- you can only place orders for yourself, and they always start as 'paid' with no tracking
+-- orders are placed only through place_orders() in upgrade-safe-orders.sql (run it after this file)
 drop policy if exists "orders: buyer places" on orders;
-create policy "orders: buyer places" on orders for insert
-  with check (auth.uid() = buyer and status = 'paid' and tracking is null and shipped_at is null and delivered_at is null);
 -- no update/delete policies: status changes only through the functions below
 revoke all on orders from anon, authenticated;
-grant select, insert on orders to authenticated;
+grant select on orders to authenticated;
 
 -- seller: mark as shipped with a tracking number
 create or replace function order_ship(oid bigint, track text) returns void

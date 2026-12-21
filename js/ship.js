@@ -1,6 +1,7 @@
 /* Shipping prices by parcel size. The seller picks a size when listing; the buyer pays the courier's price for that size.
    One parcel per seller: several items from the same seller are packed together, so the parcel can move up a size.
-   CHANGE PRICES HERE: baht for a parcel up to 1 kg (s), 3 kg (m), 5 kg (l), 10 kg (xl).
+   CHANGE PRICES in Supabase: Table Editor > ship_prices (loaded by shLoad() in problems.js; the database uses the same table).
+   The prices below are only used until that has loaded. Baht for a parcel up to 1 kg (s), 3 kg (m), 5 kg (l), 10 kg (xl).
    Flat, approximate prices: the real price + at least 5 baht, rounded up to the next 5, so small changes don't leave sellers short.
    Real prices on 21 Dec 2026 (Bangkok to another province, with fuel surcharge where shown):
    - Flash 38/48/63/118: flashexpress.co.th/fle/check-price (boxes up to 40 / 60 / 80 / 105 cm, width+length+height)

@@ -57,7 +57,7 @@ return `<div class="myrow${i.sold?' sold':''}"><button class="lth" data-a="open"
 // photos/<user>/<file> paths from their public links, to delete them with the listing
 const phPaths=i=>photosOf(i).map(p=>(p.split('/object/public/photos/')[1]||'')).filter(Boolean);
 async function mySold(i){const v=!i.sold;
-if(i.db&&sb){const r=await sb.from('listings').update({data:{...(i.raw||{}),sold:v}}).eq('id',i.db);if(r.error){toast(r.error.message);return}if(i.raw)i.raw.sold=v}
+if(i.db&&sb){const r=await sb.from('listings').update({data:{...(i.raw||{}),sold:v}}).eq('id',i.db);if(r.error){toast(pbErr(r));return}if(i.raw)i.raw.sold=v}
 i.sold=v;render();toast(v?my('nowSold'):my('nowLive'))}
 async function myDel(i){if(!confirm(my('delQ')))return;
 if(i.db&&sb){const r=await sb.from('listings').delete().eq('id',i.db);if(r.error){toast(r.error.message);return}

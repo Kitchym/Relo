@@ -6,9 +6,9 @@
 --   Table Editor > reports. "listing" is the item's id, "reported" is the member's id (find them in "profiles").
 --   To take an item down, delete its row in "listings". When you're done, set the report's status to "closed".
 
--- People can see and place their own orders (the rules in upgrade-orders.sql decide which ones)
+-- People can see their own orders (placing them: upgrade-safe-orders.sql)
 revoke all on orders from anon, authenticated;
-grant select, insert on orders to authenticated;
+grant select on orders to authenticated;
 
 -- ---------- Reviews: one per order, only by the buyer, only after the parcel was received ----------
 create table if not exists reviews (

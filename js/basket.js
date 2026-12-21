@@ -17,7 +17,7 @@ const curBk=()=>S.bks.find(b=>b.id===S.cb)||S.bks[0];
 const MAIN=()=>S.bks[0],isMain=b=>b===S.bks[0];
 const bkName=b=>isMain(b)?bt('basket'):b.name||bt('basket')+' '+(S.bks.indexOf(b)+1);
 // a basket's entries whose item still exists, with the item attached
-const bkRows=(b=curBk())=>b.items.map(x=>({...x,i:items.find(i=>i.id===x.id)})).filter(x=>x.i);
+const bkRows=(b=curBk())=>b.items.map(x=>{const i=items.find(i=>i.id===x.id);return {...x,i,price:i&&i.db?buyPrice(i):x.price}}).filter(x=>x.i);
 const inBk=(id,b=curBk())=>b.items.some(x=>x.id===id);
 const bksWith=id=>S.bks.filter(b=>inBk(id,b));
 function bkAdd(id,price,b=MAIN()){const i=items.find(x=>x.id===id);if(!i)return false;

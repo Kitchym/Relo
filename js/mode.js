@@ -44,7 +44,7 @@ return n?`<div class="lfbar"><span>${md('otherUn').replace('{n}',n).replace('{m}
 
 /* ---------- seller Dashboard ---------- */
 function dashHTML(){if(!S.u)return acctHTML();if(S.sal.list===null)salLoad(false);
-const d=myData(),ol=S.sal.list||[],now=new Date(),mo=ol.filter(o=>o.status!=='cancelled'&&new Date(o.created_at).getMonth()===now.getMonth()&&new Date(o.created_at).getFullYear()===now.getFullYear());
+const d=myData(),ol=S.sal.list||[],now=new Date(),mo=ol.filter(o=>!['cancelled','refunded'].includes(o.status)&&new Date(o.created_at).getMonth()===now.getMonth()&&new Date(o.created_at).getFullYear()===now.getFullYear());
 const ship=ol.filter(o=>o.status==='paid'),ans=S.ib.offers.filter(o=>o.seller===S.u.id&&myTurn(o)),name=S.names[S.u.id];
 const stat=(a,id,n,l,hot)=>`<button class="${hot?'hot':''}" data-a="${a}" data-id="${id}"><b>${n}</b>${l}</button>`;
 const top=[...d.sale].sort((a,b)=>offersOn(b).length-offersOn(a).length).slice(0,3);

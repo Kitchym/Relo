@@ -66,9 +66,9 @@ else if(S.brOpen&&!e.target.closest('.brbox'))brPanel(false)});
 /* ---------- the team's page: Account > Brands to check ---------- */
 S.tm={is:false,list:[]};
 async function tmLoad(){if(!sb||!S.u){S.tm={is:false,list:[]};return}const uid=S.u.id,r=await sb.rpc('is_team');if(!S.u||S.u.id!==uid)return;
-if(r.error||!r.data){S.tm={is:false,list:[]};return}const l=await sb.rpc('brand_queue');if(!S.u||S.u.id!==uid)return;S.tm={is:true,list:l.error?[]:l.data||[]};
-await pfLoad(S.tm.list.map(x=>x.seller));if(S.v==='account'&&(!S.as||S.as==='team')&&!pageHTML()&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName))render()}
-const tmRow=()=>S.tm.is?mrow('acgo','team','✅',br('q'),br('qs'),S.tm.list.length?`<span class="badge">${br('qn').replace('{n}',S.tm.list.length)}</span>`:''):'';
+if(r.error||!r.data){S.tm={is:false,list:[]};return}const [l,p]=await Promise.all([sb.rpc('brand_queue'),sb.rpc('problem_queue')]);if(!S.u||S.u.id!==uid)return;S.tm={is:true,list:l.error?[]:l.data||[],probs:p.error?[]:p.data||[]}; // probs: problems.js
+await pfLoad([...S.tm.list.map(x=>x.seller),...S.tm.probs.flatMap(x=>[x.buyer,x.seller])].filter(Boolean));if(S.v==='account'&&(!S.as||S.as==='team'||S.as==='probs')&&!pageHTML()&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName))render()}
+const tmRow=()=>S.tm.is?mrow('acgo','team','✅',br('q'),br('qs'),S.tm.list.length?`<span class="badge">${br('qn').replace('{n}',S.tm.list.length)}</span>`:'')+pmRow():'';
 function teamHTML(){const l=S.tm.list;return `${acBack()}<h2 style="margin-top:12px">${br('q')}${l.length?` (${l.length})`:''}</h2>${l.length?`<div class="sub" style="margin-bottom:10px">${br('how')}</div>${l.map(x=>{const i=items.find(y=>y.db===x.listing),sim=brSearch(x.name,4);
 return `<div class="cobox brq" data-r="${x.id}"><div class="rvh">${i?`<span class="lth">${pic(i)}</span>`:''}<span class="lin"><b>${esc(x.name)}</b><span class="sub">${esc(br('by').replace('{s}',S.names[x.seller]||pg('member')).replace('{d}',ordDate(x.created_at)))} · ${x.times===1?br('l1'):br('lN').replace('{n}',x.times)}</span></span></div>
 <div class="shopacts">${i?`<button class="chip" data-a="open" data-id="${i.id}">${br('view')}</button>`:''}<a class="chip" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(x.name+' clothing brand')}">${br('look')} ↗</a></div>

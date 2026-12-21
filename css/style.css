@@ -382,3 +382,8 @@ label.chk input{flex:none}
 .brmean{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .brlab{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}.brlab .pi{width:100%}
 a.chip{color:var(--ink);text-decoration:none}
+/* final sale box, order problems */
+.finalbox{border-left:4px solid var(--ac)}.finalbox ul{margin:4px 0;padding-left:20px}
+.pbsay{display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere;white-space:pre-line}
+.st-oprob,.st-orefunded{color:var(--er);border-color:var(--er)}
+.ordst{flex-wrap:wrap}
