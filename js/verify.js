@@ -54,7 +54,7 @@ if(!s2)return `${head}<div class="form" style="margin-top:12px">${adName(sv('lna
 <div class="sub">${sv('priv')}</div><button class="btn" data-a="svnext">${sv('next')}</button>${r?`<button class="btn o" data-a="svsave">${sv('save')}</button>`:''}</div>`;
 const shot=(k,ti,su)=>`<div><b>${sv(ti)}</b><div class="sub" style="margin-bottom:6px">${sv(su)}</div><label class="drop svshot" for="sv-${k}" tabindex="0">${f[k]?`<img src="${f[k]}" alt="${sv(ti)}"><span class="chip">${sv('redo')}</span>`:sv('tap')}</label><input id="sv-${k}" data-sv="${k}" type="file" accept="image/*" hidden></div>`;
 return `${head}<div class="form" style="margin-top:12px"><div class="sub">${sv('anyId')}</div><label>${sv('idT')}<select data-svt><option value="">${sv('pickT')}</option>${opt(SV_IDS,f.type,x=>sv('t_'+x))}</select></label>
-${f.type?`<label>${sv('idN')}<input data-svn autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"${f.type==='thai_id'?' inputmode="numeric"':''} placeholder="${sv('n_'+f.type)}" value="${esc(f.num)}"></label>`:''}
+<label>${sv("idN")}<input data-svn autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"${f.type==='thai_id'?' inputmode="numeric"':''} placeholder="${sv("n_"+(f.type||"other"))}" value="${esc(f.num)}"></label>
 ${shot('id','idP','idPs')}${shot('self','self','selfs')}
 <label class="chk"><input type="checkbox" data-svok${f.ok?' checked':''}> <span>${sv('ok')}</span></label><div class="sub">${sv('priv')}</div>
 <button class="btn" data-a="svsend"${f.busy?' disabled':''}>${f.busy?sv('sending'):SV_WAIT?sv('sendW'):sv('send')}</button></div>`}
@@ -110,7 +110,7 @@ else if(a==='svnext'){if(!adRow()){toast(sv('bad1'));return}f.step=2;render();sc
 else if(a==='svsave'){if(!adRow()){toast(sv('bad1'));return}if(svNeedId()){f.step=2;render();scrollTo(0,0)}else svSend(false)}
 else if(a==='svsend')svSend(true)});
 document.addEventListener('change',async e=>{const k=e.target.dataset.sv,f=S.sv.f;if(!k||!f||!e.target.files[0])return;const d=await svShrink(e.target.files[0]);if(!d){toast(t('phBad'));return}f[k]=d;if(S.sv.f===f)render()});
-document.addEventListener('input',e=>{const f=S.sv.f;if(f&&'svt' in e.target.dataset){f.type=e.target.value;f.num='';render();const i=$('[data-svn]');if(i)i.focus();return}if(f&&'svn' in e.target.dataset){f.num=e.target.value;return}
+document.addEventListener('input',e=>{const f=S.sv.f;if(f&&'svt' in e.target.dataset){if(f.type)f.num="";f.type=e.target.value;render();const i=$('[data-svn]');if(i)i.focus();return}if(f&&'svn' in e.target.dataset){f.num=e.target.value;return}
 if('svok' in e.target.dataset&&S.sv.f)S.sv.f.ok=e.target.checked});
 // leaving the edit screens drops them; logging out forgets everything (capture: before the page is redrawn)
 document.addEventListener('click',e=>{const n=e.target.closest('[data-a]');if(!n)return;const a=n.dataset.a;
