@@ -1,12 +1,13 @@
 /* Shipping prices by parcel size. The seller picks a size when listing; the buyer pays the courier's price for that size.
    One parcel per seller: several items from the same seller are packed together, so the parcel can move up a size.
    CHANGE PRICES HERE: baht for a parcel up to 1 kg (s), 3 kg (m), 5 kg (l), 10 kg (xl).
-   Checked 21 Dec 2026, walk-in prices from Bangkok to another province, fuel surcharge included where shown:
-   - Flash: flashexpress.co.th/fle/check-price (boxes up to 40 / 60 / 80 / 105 cm, width+length+height)
-   - KEX (used to be Kerry): th.kex-express.com/th/services/price-estimation (by weight only)
-   - Thailand Post EMS: NOT from the official site. Third-party 2025 table (67/137/217/487) + 3 baht fuel surcharge.
+   Flat, approximate prices: the real price + at least 5 baht, rounded up to the next 5, so small changes don't leave sellers short.
+   Real prices on 21 Dec 2026 (Bangkok to another province, with fuel surcharge where shown):
+   - Flash 38/48/63/118: flashexpress.co.th/fle/check-price (boxes up to 40 / 60 / 80 / 105 cm, width+length+height)
+   - KEX (used to be Kerry) 46/56/76/141: th.kex-express.com/th/services/price-estimation (by weight only)
+   - Thailand Post EMS 70/140/220/490: NOT from the official site. Third-party 2025 table (67/137/217/487) + 3 baht fuel surcharge.
    Within Bangkok is cheaper (KEX: 35/45/65/130). Remote areas and islands cost extra; that isn't added here. */
-const SH=[['Flash',{s:38,m:48,l:63,xl:118}],['KEX (Kerry)',{s:46,m:56,l:76,xl:141}],['ไปรษณีย์ไทย EMS / Thailand Post EMS',{s:70,m:140,l:220,xl:490}]];
+const SH=[['Flash',{s:45,m:55,l:70,xl:125}],['KEX (Kerry)',{s:55,m:65,l:85,xl:150}],['ไปรษณีย์ไทย EMS / Thailand Post EMS',{s:75,m:145,l:225,xl:495}]];
 const PS=['s','m','l'],PSW={s:1,m:3,l:6}; // how much room each size takes: 3 small = 1 medium, 2 medium = 1 large
 const PC={en:{ps:'Parcel size',psHint:'The size once it\'s packed. The buyer pays the shipping.',s:'Small',m:'Medium',l:'Large',xl:'Extra large',sS:'Up to 1 kg',mS:'Up to 3 kg',lS:'Up to 5 kg',sE:'T-shirt, dress, shorts',mE:'Jeans, shoes, jacket',lE:'Heavy coat, boots, a set',from:'Shipping from {p}',parcel:'{s} parcel'},
 th:{ps:'ขนาดพัสดุ',psHint:'ขนาดหลังแพ็กแล้ว ผู้ซื้อเป็นคนจ่ายค่าส่ง',s:'เล็ก',m:'กลาง',l:'ใหญ่',xl:'ใหญ่พิเศษ',sS:'ไม่เกิน 1 กก.',mS:'ไม่เกิน 3 กก.',lS:'ไม่เกิน 5 กก.',sE:'เสื้อยืด เดรส ขาสั้น',mE:'ยีนส์ รองเท้า แจ็คเก็ต',lE:'โค้ทหนา บูต หลายชิ้น',from:'ค่าส่งเริ่มต้น {p}',parcel:'พัสดุขนาด{s}'}};
