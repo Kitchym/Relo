@@ -10,7 +10,7 @@ const bnorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]
 // groups(sc) splits the options under headings (sizes are grouped by size system).
 const MF={
   g:{opts:()=>GEND,lab:x=>t('g_'+x),any:'anyg',name:'gender'},
-  brand:{opts:()=>brOpts(),found:1,lab:x=>x,any:'anyb',name:'brand',search:1},
+  brand:{opts:()=>brOpts(),groups:sc=>brGroups(sc),found:1,lab:x=>x,any:'anyb',name:'brand',search:1},
   clr:{opts:()=>CLRS,lab:x=>t('k_'+x),any:'anycl',name:'color',dot:1},
   // "Category & size": one dropdown for both (see sizes.js); it uses st.cat and st.size together
   size:{lab:szLab,any:'anycs',name:'catsz',drill:1,label:sc=>szLabel(sc),
@@ -26,12 +26,12 @@ const msState=sc=>sc==='s'?S.sf:S;
 S.dd=null;S.bq=''; // open dropdown ('b:brand', 's:size', …) and the text typed in its search box
 
 const msLabel=(k,sel)=>{const f=MF[k];return !sel.length?t(f.any):sel.length<=2?sel.map(f.lab).join(', '):t(f.name)+': '+sel.length};
-function msOpts(sc,k){const f=MF[k],sel=msState(sc)[k],q=bnorm(S.bq),pool=sc==='s'?items.filter(i=>inSel(i.id)):items;
+function msOpts(sc,k){const f=MF[k],sel=msState(sc)[k],q=bnorm(S.bq),pool=sc==='s'?items.filter(i=>inSel(i.id)):items.filter(i=>!i.sold&&!S.blk.has(i.sellerId));
 if(f.drill)return szPanel(sc,pool);
-const val=f.val||(i=>i[k]);
-const rows=vals=>vals.filter(v=>!q||f.found||bnorm(f.lab(v)).includes(q)).map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`<span class="dot" style="background:${CMAP[v]}"></span>`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${pool.filter(i=>val(i)===v).length}</span></button>`}).join('');
-const html=f.groups?f.groups(sc).map(g=>{const r=rows(g.opts);return r?`<div class="ghead">${esc(g.h)}</div>${r}`:''}).join(''):rows(f.opts());
-return (html||`<div class="sub" style="padding:8px">${t('nores')}</div>`)+(k==='brand'&&!q&&BR.length?`<div class="sub" style="padding:6px 4px">${br('hint').replace('{n}',BR.length.toLocaleString())}</div>`:'')}
+const val=f.val||(i=>i[k]),cnt=new Map();pool.forEach(i=>cnt.set(val(i),(cnt.get(val(i))||0)+1));
+const rows=vals=>vals.filter(v=>!q||f.found||bnorm(f.lab(v)).includes(q)).map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`<span class="dot" style="background:${CMAP[v]}"></span>`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${cnt.get(v)||0}</span></button>`}).join('');
+const gs=f.groups&&f.groups(sc),html=gs?gs.map(g=>{const r=rows(g.opts);return r?`<div class="ghead">${esc(g.h)}</div>${r}`:''}).join(''):rows(f.opts());
+return (html||`<div class="sub" style="padding:8px">${t('nores')}</div>`)+(k==='brand'&&!q&&!gs&&BR.length?`<div class="sub" style="padding:6px 4px">${br('hint').replace('{n}',BR.length.toLocaleString())}</div>`:'')}
 function msDD(sc,k){const f=MF[k],sel=msState(sc)[k],id=sc+':'+k,open=S.dd===id,on=f.active?f.active(sc):sel.length;
 return `<div class="bdd" data-dd="${id}"><button type="button" class="bbtn${on?' on':''}" data-a="msopen" data-id="${id}" aria-haspopup="true" aria-expanded="${open}" aria-label="${t(f.name)}">${esc(f.label?f.label(sc):msLabel(k,sel))} ▾</button>${open?`<div class="bpanel" role="menu">${f.search?`<input class="pi" id="bq" type="search" placeholder="${t('bsearch')}" value="${esc(S.bq)}" autocomplete="off" aria-label="${t('bsearch')}">`:''}<div id="blist">${msOpts(sc,k)}</div>${on?`<button type="button" class="chip" data-a="msclr">${t('msclr')}</button>`:''}</div>`:''}</div>`}
 
@@ -44,7 +44,8 @@ document.addEventListener('click',e=>{if(S.dd&&!e.target.closest('.bdd'))msClose
 const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
 if(a==='msopen'){const was=S.dd===id;S.dd=was?null:id;S.bq='';S.szt=null;render();if(!was){msFix();const q=$('#bq');if(q)q.focus()}}
 else if(a==='szt'&&S.dd){S.szt=id||null;const [sc,k]=S.dd.split(':');$('#blist').innerHTML=msOpts(sc,k)} // size: open a clothing type, or go back
-else if(a==='mstog'&&S.dd){const [sc,k]=S.dd.split(':');if(k==='size')szTog(msState(sc),id);else{const arr=msState(sc)[k],i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1)}render();msFix()}
+else if(a==='mstog'&&S.dd){const [sc,k]=S.dd.split(':');if(k==='size')szTog(msState(sc),id);else{const arr=msState(sc)[k],i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1)}
+const b=$('#blist'),y=b?b.scrollTop:0,h=b?b.scrollHeight:0;render();msFix();const n=$('#blist');if(n&&y)n.scrollTop=y+n.scrollHeight-h} // stay at the same place in a long list
 else if((a==='szcat'||a==='szall')&&S.dd){const sc=S.dd.split(':')[0];(a==='szcat'?szCat:szAll)(msState(sc),id);render();msFix()} // Category & size: whole category / all sizes
 else if(a==='msclr'&&S.dd){const [sc,k]=S.dd.split(':'),f=MF[k];if(f.clear)f.clear(sc);else msState(sc)[k]=[];render();msFix()}});
 document.addEventListener('input',e=>{if(e.target.id==='bq'&&S.dd){S.bq=e.target.value;const [sc,k]=S.dd.split(':');$('#blist').innerHTML=msOpts(sc,k)}});

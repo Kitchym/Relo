@@ -10,7 +10,7 @@ const pic=i=>photosOf(i).length?`<img src="${esc(photosOf(i)[0])}" alt="" loadin
 const sz=s=>s==='Free'?t('free'):s;
 function card(i){const s=S.saved.has(i.id);return `<article class="card"><a class="ph" href="#item-${i.id}" data-a="open" data-id="${i.id}" aria-label="${esc(nm(i))}">${pic(i)}${i.sold?`<span class="soldtag">${my('soldTag')}</span>`:''}${photosOf(i).length>1?`<span class="phn">📷 ${photosOf(i).length}</span>`:''}</a><button class="heart${s?' on':''}" data-a="save" data-id="${i.id}" aria-label="${t('save')}" aria-pressed="${s}">${heart(s)}</button><div class="meta" data-a="open" data-id="${i.id}"><b class="pr">฿${i.price.toLocaleString()}</b><span class="nm">${esc(nm(i))}</span><span class="sub">${esc(i.brand)}</span><span class="tags"><i>${t('g_'+i.g)} ${isz(i)}</i><i>${t('c_'+i.cond)}</i></span></div></article>`}
 function gridHTML(){const sv=S.v==='saved',s=sv?savedItems():null,r=sv?s.r:list();
-if(!r.length)return sv&&!s.base.length?`<div class="empty">${S.sl==='all'?t('sEmpty'):lt('lEmpty')}</div>`:`<div class="empty">${t('empty')}<br><br><button class="btn o" data-a="${sv?'sclear':'clear'}">${t('clear')}</button></div>`;
+if(!r.length)return sv&&!s.base.length?`<div class="empty">${S.sl==='all'?t('sEmpty'):lt('lEmpty')}</div>`:`<div class="empty">${esc(!sv&&brEmpty()||t('empty'))}<br><br><button class="btn o" data-a="${sv?'sclear':'clear'}">${t('clear')}</button></div>`;
 return `<div class="grid">${r.map(card).join('')}</div>`}
 const opt=(arr,cur,lab)=>arr.map(v=>`<option value="${v}"${v===cur?' selected':''}>${lab(v)}</option>`).join('');
 function render(){const v=S.v,page=pageHTML(); // page = a listing, shop or legal page open on top of the tab (pages.js)
