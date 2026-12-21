@@ -30,7 +30,7 @@ const rows=gs.map(g=>{const sub=g.rows.reduce((s,r)=>s+r.price,0),fee=shFee(g.ro
 return {buyer:S.u.id,seller:sid||null,seller_name:g.name||null,courier:SH[S.ship][0],item_total:sub,ship_fee:fee,total:sub+fee,
 items:g.rows.map(({i,price})=>{const p=photosOf(i)[0];return {db:i.db,id:i.id,title:nm(i),brand:i.brand,size:isz(i),price,photo:p&&/^https?:/.test(p)?p:null,clr:i.clr,cat:i.cat,col:i.col,ps:psOf(i)}}),
 address:{name:a.name,phone:a.phone,line:a.line,subdistrict:a.subdistrict,district:a.district,province:a.province,area_en:a.area_en,postcode:a.postcode}}});
-const r=await sb.from('orders').insert(rows);if(r.error)return ordErr(r);
+const r=await sb.from('orders').insert(rows);if(r.error)return /contact this member/.test(r.error.message)?tr('noContact'):ordErr(r);
 S.ord.list=null;return ''}
 
 /* ---------- list ---------- */
@@ -54,6 +54,7 @@ return `${back}<h2 style="margin-top:12px">${od('order')} #${o.id}</h2><div clas
 ${cx?'':`<ol class="otl">${steps.map(([k,d,ok],n)=>`<li class="${ok?'ok':''}${!ok&&(n===0||steps[n-1][2])?' next':''}"><b>${od(k)}</b><span class="sub">${ok?ordDate(d):''}</span></li>`).join('')}</ol>`}
 <div class="cobox"><div class="sub">${od('track')} · ${esc(o.courier)}</div>${o.tracking?`<span class="unrow"><b class="trk">${esc(o.tracking)}</b><button class="btn o" data-a="ordcopy" data-id="${esc(o.tracking)}">${od('copy')}</button></span>`:`<span class="sub">${od('noTrack')}</span>`}
 ${o.status==='shipped'?`<button class="btn" data-a="ordgot" data-id="${o.id}">✓ ${od('got')}</button>`:''}</div>
+${rvBox(o)}
 <div class="cobox"><div class="bksel"><div class="av">${esc((o.seller_name||'?')[0].toUpperCase())}</div>${od('from')} <b>${esc(o.seller_name||'—')}</b></div>
 ${(o.items||[]).map(x=>`<div class="bkrow"><div class="bkph">${ordPic(x)}</div><div class="bkinfo"><span class="nm">${esc(x.title)}</span><span class="sub">${esc(x.brand||'')}${x.size?' · '+esc(x.size):''}</span></div><div class="bkpr"><b>${baht(x.price)}</b></div></div>`).join('')}</div>
 <div class="cobox"><div class="sub">${od('to')}</div><b>${esc(a.name||'')} · ${esc(a.phone||'')}</b><div class="sub">${a.line?adText(a):''}</div></div>
@@ -104,7 +105,7 @@ if(!same&&S.v==='account'&&(S.as==='sales'||!S.as)&&!(document.activeElement&&/I
 function salAlert(o){const it=o.items||[],title=(it[0]||{}).title||'',more=it.length>1?' '+od('more').replace('{n}',it.length-1):'',
 body=so('newOrdB').replace('{b}',buyerName(o)).replace('{t}',title+more);
 if(document.hidden&&canNotify()&&Notification.permission==='granted'){const n=new Notification('📦 '+so('newOrd'),{body,tag:'relo-ord-'+o.id});
-n.onclick=()=>{window.focus();setMode('sell',true);S.d=null;S.v='account';S.as='sales';S.sal.open=o.id;render();n.close()}}else toast('📦 '+so('newOrd')+': '+body)}
+n.onclick=()=>{window.focus();setMode('sell',true);pgClose();S.v='account';S.as='sales';S.sal.open=o.id;render();n.close()}}else toast('📦 '+so('newOrd')+': '+body)}
 // the count on the bottom Account tab, without redrawing the page
 function salPaint(){navPaint()}
 // log in / out: start fresh; then check for new orders every 15s

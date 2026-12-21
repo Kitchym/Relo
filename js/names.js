@@ -21,7 +21,7 @@ ids.forEach(id=>S.names[id]='');(r.data||[]).forEach(p=>{S.names[p.id]=p.name&&p
 // a username typed at sign-up, waiting for the first log-in (when email confirmation was needed)
 const pend=localStorage.getItem('relo_pn');if(pend&&!S.names[S.u.id])unSet(pend,true);
 document.querySelectorAll('[data-uid]').forEach(e=>{e.textContent=S.names[e.dataset.uid]||e.dataset.fb});
-if(S.v==='account'||(S.v==='inbox'&&!S.ib.th))render()}
+if(!pageHTML()&&(S.v==='account'||(S.v==='inbox'&&!S.ib.th)))render()}
 
 // save your username
 async function unSet(v,quiet){v=(v||'').trim();if(!UN_OK.test(v)){if(!quiet)toast(nmt('unBad'));return false}

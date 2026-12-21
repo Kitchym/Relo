@@ -26,15 +26,15 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a=offpick
    One chat per buyer per item: making another offer on the same item goes into the same chat.
    Offers and answers go through two database functions (make_offer, respond_offer) that check the rules
    and add a line to the chat ("§offer 1200", "§counter 1700", "§accept 1400", "§decline"). */
-const needSql=r=>/make_offer|respond_offer|function/.test(r.error.message)?u('needSql'):r.error.message;
-async function offerSend(amount){const i=items.find(x=>x.id===S.d.id);S.d=null;
+const needSql=r=>/contact this member/.test(r.error.message)?tr('noContact'):/make_offer|respond_offer|function/.test(r.error.message)?u('needSql'):r.error.message;
+async function offerSend(amount){const i=items.find(x=>x.id===S.d.id);S.d.m='view';
 if(!i||!i.db){render();toast(u('sample'));return}
-if(!S.u){S.v='account';render();toast(u('loginFirst'));return}
+if(!S.u){S.d=null;S.v='account';render();toast(u('loginFirst'));return}
 if(i.sellerId===S.u.id){render();toast(u('own'));return}
 const r=await sb.rpc('make_offer',{lid:i.db,amt:amount});
 if(r.error){render();toast(needSql(r));return}
-S.v='inbox';await loadOffers();openThread(r.data.id);toast(t('sent')+' '+baht(amount))}
-function loadOffers(){if(!sb||!S.u)return Promise.resolve();return sb.from('offers').select('*,listings(title,price)').order('id',{ascending:false}).then(r=>{if(r.error)toast(r.error.message);S.ib.offers=r.data||[];if(S.v==='inbox'&&!S.ib.th)render();loadNames()})}
+S.d=null;S.v='inbox';await loadOffers();openThread(r.data.id);toast(t('sent')+' '+baht(amount))}
+function loadOffers(){if(!sb||!S.u)return Promise.resolve();return blkLoad().then(()=>sb.from('offers').select('*,listings(title,price)').order('id',{ascending:false})).then(r=>{if(r.error)toast(r.error.message);S.ib.offers=(r.data||[]).filter(o=>!S.blk.has(blkOther(o)));if(S.v==='inbox'&&!S.ib.th)render();loadNames()})}
 
 // Whose move is it? pending = seller answers the buyer's offer; countered = buyer answers the seller's counteroffer
 const myTurn=o=>(o.status==='pending'&&o.seller===S.u.id)||(o.status==='countered'&&o.buyer===S.u.id);
@@ -55,7 +55,7 @@ if(b.th)return threadHTML();
 if(!b.offers.length)return `<h2>${u('inbox')}</h2><div class="empty">${MODE()==='sell'?md('noChatS'):u('noOff')}</div>`;
 return `<h2>${u('inbox')}${ntHead()}</h2>${ntAsk()}${unAsk()}${modeOther()}${inboxFilterBar()}${inboxList().length?"":`<div class="empty">${md(MODE()==="sell"?"noChatS":"noChatB")}</div>`}<div style="display:flex;flex-direction:column;gap:8px">${inboxList().map(o=>`<button class="seller${S.nt.un[o.id]?' unread':''}" style="text-align:left;width:100%" data-a="thread" data-id="${o.id}">${inboxThumb(o)}<div style="flex:1;min-width:0"><div class="cname"><b>${chatName(o)}</b><span>· ${esc(o.listings?o.listings.title:'')}</span></div><div class="sub">${esc(offState(o))}</div></div>${myTurn(o)?`<span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(S.nt.un[o.id])}</button>`).join('')}</div>`}
 function threadHTML(){const b=S.ib,o=b.offers.find(x=>x.id===b.th);if(!o)return '';const p=o.listings?o.listings.price:0;
-return `<div class="thead"><button class="btn o" data-a="tback">${t('back')}</button><div class="lin"><b class="tname">${chatName(o)}</b><span class="sub">${roleOf(o)} · ${esc(o.listings?o.listings.title:'')}</span></div></div>${lstCard(o)}
+return `<div class="thead"><button class="btn o" data-a="tback">${t('back')}</button><div class="lin"><b class="tname">${chatName(o)}</b><span class="sub">${roleOf(o)} · ${esc(o.listings?o.listings.title:'')}</span></div></div>${lstCard(o)}${chatActs(o)}
 <div class="sub">${esc(offState(o))}</div>
 <div id="msgs" class="msgs"></div><div class="acts"><input id="mi" class="pi" style="flex:1;width:auto" placeholder="${u('typeMsg')}" maxlength="1000"><button class="btn" data-a="msg">${u('send')}</button></div>`}
 // The reply card that sits in the chat right under the latest offer: Accept / Counter / Decline (and the price box), or "Waiting for…"
@@ -91,7 +91,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
 if(a==='nav'&&id==='inbox'){b.th=null;loadOffers()}
 else if(a==='thread')openThread(+id);
 else if(a==='tback'){b.th=null;render();loadOffers()}
-else if(a==='msg'){const i=$('#mi'),v=i.value.trim();if(!v)return;i.value='';const r=await sb.from('messages').insert({offer:b.th,body:v}).select().single();if(r.error)toast(r.error.message);else if(!b.msgs.some(m=>m.id===r.data.id)){b.msgs.push(r.data);paintMsgs()}}
+else if(a==='msg'){const i=$('#mi'),v=i.value.trim();if(!v)return;i.value='';const r=await sb.from('messages').insert({offer:b.th,body:v}).select().single();if(r.error)toast(needSql(r));else if(!b.msgs.some(m=>m.id===r.data.id)){b.msgs.push(r.data);paintMsgs()}}
 else if(a==='cotog'){b.co=!b.co;render();paintMsgs();const i=$('#offv');if(i)i.focus()}
 else if(a==='accept'||a==='decline')respond(a);
 else if(a==='cosend'){const v=offVal();if(v)respond('counter',v)}

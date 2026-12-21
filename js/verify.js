@@ -56,7 +56,7 @@ const shot=(k,ti,su)=>`<div><b>${sv(ti)}</b><div class="sub" style="margin-botto
 return `${head}<div class="form" style="margin-top:12px"><div class="sub">${sv('anyId')}</div><label>${sv('idT')}<select data-svt><option value="">${sv('pickT')}</option>${opt(SV_IDS,f.type,x=>sv('t_'+x))}</select></label>
 <label>${sv("idN")}<input data-svn autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"${f.type==='thai_id'?' inputmode="numeric"':''} placeholder="${sv("n_"+(f.type||"other"))}" value="${esc(f.num)}"></label>
 ${shot('id','idP','idPs')}${shot('self','self','selfs')}
-<label class="chk"><input type="checkbox" data-svok${f.ok?' checked':''}> <span>${sv('ok')}</span></label><div class="sub">${sv('priv')}</div>
+<label class="chk"><input type="checkbox" data-svok${f.ok?' checked':''}> <span>${sv('ok')} ${lgLink('privacy')}</span></label><div class="sub">${sv('priv')}</div>
 <button class="btn" data-a="svsend"${f.busy?' disabled':''}>${f.busy?sv('sending'):SV_WAIT?sv('sendW'):sv('send')}</button></div>`}
 
 /* ---------- Shop > Seller details ---------- */
@@ -76,9 +76,9 @@ const sellForm0=sellForm;
 sellForm=function(){if(!S.u)return acctHTML();svNeed();if(S.sv.row===undefined)return svWait();if(!S.sv.row)return svFormHTML();if(!svOk())return svHTML();
 S.f.loc=svProv();return sellForm0()};
 
-/* ---------- Verified badge on items (demo items keep theirs) ---------- */
+/* ---------- Verified badge on items ---------- */
 S.vs={}; // seller id -> true / false, null = asking
-function verTag(i){if(!i.db)return t('ver');const id=i.sellerId;
+function verTag(i){if(!i.db)return '';const id=i.sellerId;
 if(!(id in S.vs)&&sb){S.vs[id]=null;sb.rpc('seller_verified',{uid:id}).then(r=>{S.vs[id]=!r.error&&!!r.data;document.querySelectorAll('[data-vs]').forEach(e=>{if(e.dataset.vs===id)e.textContent=S.vs[id]?'✓ '+t('ver'):sv('member')})})}
 return `<span data-vs="${esc(id)}">${S.vs[id]?'✓ '+t('ver'):S.vs[id]===false?sv('member'):''}</span>`}
 

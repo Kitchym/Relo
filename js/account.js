@@ -38,6 +38,7 @@ ${S.mode==='sell'?`
 <div class="acmenu">${mrow('acgo','sales','📦',so('sales'),S.sal.list&&S.sal.list.length?od('ordN').replace('{n}',S.sal.list.length):so('salesSub'),salToShip()?`<span class="badge">${so('salN').replace('{n}',salToShip())}</span>`:'')}
 ${mrow('mygo','sale','👕',my('myL'),`${d.sale.length} ${my('active')} · ${d.sold.length} ${my('sold')}`)}
 ${svRow()}
+${mrow('shop',S.u.id,'🏪',pg('myShop'),pg('myShopS'))}
 ${mrow('mygo','off','💬',md('offRecv'),d.off.length?my('offN').replace('{n}',d.off.length):my('noOffY'),d.ans?`<span class="badge">${md('offRecvN').replace('{n}',d.ans)}</span>`:'')}
 ${mrow('acgo','settings','⚙️',ac('settings'),ac('setSub'))}
 ${mrow('mode','buy','🛍️',md('backBuy'),md('backBuySub'),ntBadge(unChatsIn('buy')))}</div>`:`
@@ -68,7 +69,7 @@ const up=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jp
 const row={id:S.u.id,name:n,bio:(e.bio||'').trim()||null,loc:(e.loc||'').trim()||null,avatar:av||null};
 const r=await sb.from('profiles').upsert(row);
 if(r.error){const m=r.error.message+' '+(r.error.code||'');toast(/duplicate|unique|23505/i.test(m)?nmt('unTaken'):/column|schema cache|PGRST204/i.test(m)?ac('needSql'):r.error.message);return}
-S.me={...S.me,...row,uid:S.u.id};S.names[S.u.id]=n;S.pe=null;S.as=null;localStorage.removeItem('relo_pn');render();toast(ac('saved'))}
+S.me={...S.me,...row,uid:S.u.id};S.names[S.u.id]=n;S.pf[S.u.id]={...(S.pf[S.u.id]||{}),...row};S.pe=null;S.as=null;localStorage.removeItem('relo_pn');render();toast(ac('saved'))}
 
 /* ---------- My offers (as a buyer) ---------- */
 const stChip=o=>`<span class="stc st-${o.status}">${ac('st_'+o.status)}</span>`;
@@ -83,7 +84,8 @@ return `${acBack()}<h2 style="margin-top:12px">${ac('settings')}</h2>
 <div class="sset"><h3>${ac('notif')}</h3><div class="sub">${np==='granted'?ac('nOn'):np==='denied'?nt('ntNo'):np==='none'?ac('nNone'):nt('ntHint')}</div>${np==='default'?`<button class="btn o" data-a="ntperm">🔔 ${nt('ntOn')}</button>`:''}</div>
 <div class="sset"><h3>${ac('email')}</h3><div class="sub">${esc(S.u.email)}</div><span class="unrow"><input id="newmail" type="email" autocomplete="email" placeholder="${ac('newMail')}"><button class="btn o" data-a="setmail">${ac('change')}</button></span></div>
 <div class="sset"><h3>${ac('pw')}</h3><span class="unrow"><input id="newpw" type="password" autocomplete="new-password" placeholder="${ac('newPw')}"><button class="btn o" data-a="setpw">${ac('change')}</button></span></div>
-<div class="sset danger"><h3>${ac('delAcc')}</h3><div class="sub">${ac('delAccSub')}</div><button class="btn o mydel" data-a="delacc">${ac('delAcc')}</button></div>`}
+${blkBox()}
+<div class="sset danger"><h3>${ac('delAcc')}</h3><div class="sub">${ac('delAccSub')}</div><button class="btn o mydel" data-a="delacc">${ac('delAcc')}</button></div>${lgFoot()}`}
 async function delAccount(){if(!confirm(ac('delQ')))return;const uid=S.u.id;
 // remove your photos first (the database can't reach the photo storage)
 const ls=await sb.storage.from('photos').list(uid,{limit:1000});if(ls.data&&ls.data.length)await sb.storage.from('photos').remove(ls.data.map(f=>uid+'/'+f.name));

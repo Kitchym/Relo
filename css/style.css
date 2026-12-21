@@ -348,3 +348,29 @@ label.chk input{flex:none}
 .pspick span{font-size:13px}.pspick small{font-size:12px;color:var(--mu)}
 .pspick .on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
 .psz{margin-left:auto;white-space:normal;text-align:right}
+/* listing page and seller shop */
+.phead{margin-bottom:10px}
+.card a.ph{display:block;color:inherit;text-decoration:none}
+.ipage{display:grid;gap:16px}
+.ipage .ph{aspect-ratio:auto;width:100%;height:min(110vw,560px);cursor:default;border-radius:12px;overflow:hidden;border:1px solid var(--ln)}
+.ipage .gal{overflow-x:auto}
+.ipage .ph img{object-fit:contain;background:var(--sf)}
+.iright{display:flex;flex-direction:column;gap:12px;min-width:0}
+.iprice{font-size:28px}.iname{margin:0;overflow-wrap:anywhere}
+.iacts>.btn.heartb{position:static;width:auto;height:auto;border-radius:10px;border:1px solid var(--ln);flex:0 0 auto}
+.dsec h3{margin:0 0 4px;font-size:15px}.dsec p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sbox{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.sbox:hover{border-color:var(--ink)}
+.rplnk{align-self:flex-start;font-weight:500;font-size:13px;color:var(--mu)}
+.imore{margin-top:28px}.imore h3{display:flex;justify-content:space-between;align-items:center;gap:8px}.imore .chip{font-size:13px}
+@media(min-width:800px){.ipage{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}.ileft{position:sticky;top:80px}}
+.shopacts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.shopprof{margin-top:12px}
+.stars{white-space:nowrap}.stars i{font-style:normal;color:var(--ln)}.stars i.on{color:#F2A900}
+.rvs{display:flex;flex-direction:column;gap:10px}
+.rv{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px}.rv p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rvh{display:flex;gap:10px;align-items:center}.rvh .lin{flex:1}
+.starpick{display:flex;gap:4px}.starpick button{background:none;border:0;padding:2px 4px;font-size:34px;line-height:1;color:var(--ln);cursor:pointer}.starpick button.on{color:#F2A900}
+.blkrow{display:flex;align-items:center;gap:10px}
+.sheet .chk{display:flex;gap:8px;align-items:center}
+.legal{max-width:720px}.legal h3{margin:22px 0 6px}.legal p,.legal ul{margin:6px 0}.legal ul{padding-left:20px}
+.legalf{text-align:center;font-size:13px;color:var(--mu);margin-top:18px}.legalf .lnk{font-weight:500;color:var(--mu)}

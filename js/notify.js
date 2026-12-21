@@ -17,7 +17,7 @@ const ntBadge=n=>n?`<span class="nb">${n>99?'99+':n}</span>`:'';
 // update the counts on screen without redrawing the whole page (so nothing you're typing is lost)
 function ntPaint(){const n=unChats();navPaint();
 document.title=(n?`(${n}) `:'')+NT_TITLE;
-if(S.v==='inbox'&&!S.ib.th&&!S.d){const g=$('#grid');if(g)g.innerHTML=inboxHTML()}}
+if(S.v==='inbox'&&!S.ib.th&&!pageHTML()){const g=$('#grid');if(g)g.innerHTML=inboxHTML()}}
 
 // the open chat counts as read
 function markRead(oid){const ms=S.ib.msgs,last=ms.length?ms[ms.length-1].id:0;
@@ -29,7 +29,7 @@ const first=localStorage.getItem('relo_rd')===null,un={},wait=new Set(S.ib.offer
 (r.data||[]).forEach(m=>{S.nt.seen.add(m.id);S.nt.max=Math.max(S.nt.max,m.id);
 // first time on this device: start with everything read, except offers still waiting for your answer
 if(first&&!wait.has(m.offer)){RD[m.offer]=Math.max(RD[m.offer]||0,m.id);return}
-if(m.id>(RD[m.offer]||0)&&!(S.v==='inbox'&&S.ib.th===m.offer))un[m.offer]=(un[m.offer]||0)+1});
+if(m.id>(RD[m.offer]||0)&&S.ib.offers.some(o=>o.id===m.offer)&&!(S.v==='inbox'&&S.ib.th===m.offer))un[m.offer]=(un[m.offer]||0)+1});
 if(first)rdSave();S.nt.un=un;ntPaint()}
 
 // backup for the live channel (phones often drop it): every 15s, fetch messages newer than the last one we know of

@@ -24,7 +24,7 @@ const MODE=()=>S.u?S.mode:'buy'; // logged out: always buying
 const SELL_V=['dash','mine','sell'],BUY_V=['browse','saved','basket','checkout'];
 // switch sides; unless stay, go to that side's home page
 function setMode(m,stay){S.mode=m;try{localStorage.setItem('relo_mode',m)}catch(e){}
-if(!stay){swFx(m);S.d=null;S.as=null;S.ib.th=null;S.ib.lf=null;S.v=m==='sell'?'dash':'browse';scrollTo(0,0)}}
+if(!stay){swFx(m);pgClose();S.as=null;S.ib.th=null;S.ib.lf=null;S.v=m==='sell'?'dash':'browse';scrollTo(0,0)}}
 const modeOf=o=>S.u&&o.seller===S.u.id?'sell':'buy';
 const unChatsIn=m=>!S.u?0:Object.keys(S.nt.un).filter(k=>S.nt.un[k]>0&&S.ib.offers.some(o=>o.id===+k&&modeOf(o)===m)).length;
 
@@ -58,7 +58,7 @@ ${ans.slice(0,5).map(o=>`<button class="ordrow" data-a="mychat" data-id="${o.id}
 /* ---------- events ---------- */
 // opening a chat (from anywhere, e.g. a notification) shows the side it belongs to
 const openThread0=openThread;
-openThread=function(id){const o=S.ib.offers.find(x=>x.id===id);if(o&&S.u&&modeOf(o)!==S.mode)setMode(modeOf(o),true);return openThread0(id)};
+openThread=function(id){const o=S.ib.offers.find(x=>x.id===id);if(o&&S.u&&modeOf(o)!==S.mode)setMode(modeOf(o),true);pgClose();return openThread0(id)};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
 // seller pages switch you to Selling (capture: before the page is redrawn)
 if(S.u&&(a==='mygo'||a==='myoff'||(a==='acgo'&&el.dataset.id==='sales'))&&S.mode!=='sell')setMode('sell',true);

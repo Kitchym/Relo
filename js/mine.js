@@ -26,7 +26,7 @@ return `<div class="lfbar"><span>${my('lfOn')} <b>${esc(i?nm(i):'')}</b></span><
 /* ---------- on the item page ---------- */
 // your own item: manage it instead of buying it; someone else's sold item: no buying
 function ownActs(i){if(isMine(i)){const n=offersOn(i).length;
-return `<div class="minenote">${my('yourL')}${i.sold?' · '+my('soldTag'):''}</div><div class="acts iacts">${n?`<button class="btn" data-a="myoff" data-id="${i.id}">${my('viewOff')} (${n})</button>`:''}<button class="btn o" data-a="mysold" data-id="${i.id}">${i.sold?my('relist'):my('mkSold')}</button><button class="btn o mydel" data-a="mydel" data-id="${i.id}">${my('del')}</button></div>`}
+return `<div class="minenote">${my('yourL')}${i.sold?' · '+my('soldTag'):''}</div><div class="acts iacts">${n?`<button class="btn" data-a="myoff" data-id="${i.id}">${my('viewOff')} (${n})</button>`:''}${i.sold?'':`<button class="btn o" data-a="myedit" data-id="${i.id}">✎ ${ed('edit')}</button>`}<button class="btn o" data-a="mysold" data-id="${i.id}">${i.sold?my('relist'):my('mkSold')}</button><button class="btn o mydel" data-a="mydel" data-id="${i.id}">${my('del')}</button></div>`}
 if(i.sold)return `<div class="minenote">${my('soldNote')}</div>`;return ''}
 // if you already have a chat about this item, a button to jump to it
 const chatLink=i=>{if(!S.u||isMine(i))return '';const o=offersOn(i).find(x=>x.buyer===S.u.id);
@@ -52,7 +52,7 @@ function myRow(i){const os=offersOn(i),best=os.filter(o=>o.status!=='declined').
 const offs=os.length?(os.length===1?my('off1'):my('offN').replace('{n}',os.length))+(best?` · ${my('best')} ${baht(best)}`:''):my('noOffY');
 return `<div class="myrow${i.sold?' sold':''}"><button class="lth" data-a="open" data-id="${i.id}" aria-label="${esc(nm(i))}">${pic(i)}${i.sold?`<span class="soldtag">${my('soldTag')}</span>`:''}</button>
 <div class="lin"><b>${esc(nm(i))}</b><span class="pr">${baht(i.price)}</span><span class="sub">${offs}</span>
-<div class="myacts">${os.length?`<button class="chip" data-a="myoff" data-id="${i.id}">${my('viewOff')}${turn?` <span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(un)}</button>`:''}<button class="chip" data-a="mysold" data-id="${i.id}">${i.sold?my('relist'):my('mkSold')}</button><button class="chip mydel" data-a="mydel" data-id="${i.id}">${my('del')}</button></div></div></div>`}
+<div class="myacts">${os.length?`<button class="chip" data-a="myoff" data-id="${i.id}">${my('viewOff')}${turn?` <span class="badge">${u('yourTurn')}</span>`:''}${ntBadge(un)}</button>`:''}${i.sold?'':`<button class="chip" data-a="myedit" data-id="${i.id}">✎ ${ed('edit')}</button>`}<button class="chip" data-a="mysold" data-id="${i.id}">${i.sold?my('relist'):my('mkSold')}</button><button class="chip mydel" data-a="mydel" data-id="${i.id}">${my('del')}</button></div></div></div>`}
 
 // photos/<user>/<file> paths from their public links, to delete them with the listing
 const phPaths=i=>photosOf(i).map(p=>(p.split('/object/public/photos/')[1]||'')).filter(Boolean);
