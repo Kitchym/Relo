@@ -414,3 +414,4 @@ a.chip{color:var(--ink);text-decoration:none}
 .fold .ocar{transition:transform .15s;display:inline-block}.fold[aria-expanded=true] .ocar{transform:rotate(90deg)}
 .fold b{flex:none}.mzauto{flex:none;white-space:nowrap}
 @media(max-width:480px){.mzauto span{display:none}.mzauto{padding:4px 9px;font-size:.8em}}
+.lblrow{display:flex;margin-top:6px}.lblrow .mzauto{font-size:.75em;padding:2px 8px}.lblrow .mzauto span{display:none}
