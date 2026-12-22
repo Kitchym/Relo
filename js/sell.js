@@ -7,9 +7,10 @@ ${brandBox(f)}<div class="two"><label>${t('gender')}<select data-f="g">${opt(GEN
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.dataset.a!=='post')return;
 if(!svOk()){render();return}
 const f=S.f;if(!(f.title||'').trim()||!(+f.price>0)){f.err=1;render();return}
+if(matTot(f.mat)>100){toast(mt('over'));const t=document.getElementById('mattot');if(t)t.scrollIntoView({block:'center'});return}
 f.err=0;if(!brReady(f)){render();const i=$('#brot');if(i){i.scrollIntoView({block:'center'});i.focus()}toast(br('ask'));return}
 if(f.edit){f.err=0;editSave();return}
-items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:(f.brand||'').trim()||'—',g:f.g,clr:f.clr,cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',ps:psOf(f),loc:f.loc||'Bangkok',de:txtOf(f).desc,dt:txtOf(f).desc,meas:txtOf(f).meas,mz:txtOf(f).mz,flaws:txtOf(f).flaws,photos:f.photos||[]});
+items.unshift({id:++nid,en:f.title.trim(),th:f.title.trim(),brand:(f.brand||'').trim()||'—',g:f.g,clr:f.clr,cat:f.cat,size:f.size,cond:f.cond,price:Math.round(+f.price),col:nid,sel:'you',ps:psOf(f),loc:f.loc||'Bangkok',de:txtOf(f).desc,dt:txtOf(f).desc,meas:txtOf(f).meas,mz:txtOf(f).mz,mat:txtOf(f).mat,flaws:txtOf(f).flaws,photos:f.photos||[]});
 S.f=DF();S.v=MODE()==='sell'?'mine':'browse';S.mt='sale';S.q='';MSK.forEach(k=>S[k]=[]);S.min='';S.max=''; // clear filters so the new item shows
 render();const nb=items[0].brand;toast(BR.length&&nb!=='—'&&!brFind(nb)?br('sent').replace('{b}',nb):t('done'));dbPost(items[0])});
 document.addEventListener('input',e=>{const g=e.target;if(!g.dataset.f)return;S.f[g.dataset.f]=g.value;
