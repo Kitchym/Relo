@@ -415,3 +415,6 @@ a.chip{color:var(--ink);text-decoration:none}
 .fold b{flex:none}.mzauto{flex:none;white-space:nowrap}
 @media(max-width:480px){.mzauto span{display:none}.mzauto{padding:4px 9px;font-size:.8em}}
 .lblrow{display:flex;margin-top:6px}.lblrow .mzauto{font-size:.75em;padding:2px 8px}.lblrow .mzauto span{display:none}
+/* ship-from on the sell form: locked, comes from Seller details */
+.lockf{display:flex;flex-direction:column;gap:6px}.lockf .lbl{font-size:.9em;color:var(--mu)}
+.lockbox{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px dashed var(--ln);border-radius:12px;background:var(--bg);color:var(--mu);cursor:not-allowed}
