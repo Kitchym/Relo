@@ -13,8 +13,8 @@ function coStart(list,src,bk){S.co={items:list,src,bk,step:'review',back:{v:S.v,
 // the items with their details, grouped by seller
 function coGroups(){const g=new Map();(S.co.items||[]).forEach(x=>{const i=items.find(y=>y.id===x.id);if(!i)return;const k=i.sellerId||i.sel;
 if(!g.has(k))g.set(k,{name:(i.sellerId&&S.names[i.sellerId])||i.sel,rows:[]});g.get(k).rows.push({i,price:i.db?buyPrice(i):x.price||i.price})});return [...g.values()]}
-function coTotals(gs){const n=gs.reduce((s,g)=>s+g.rows.length,0),sub=gs.reduce((s,g)=>s+g.rows.reduce((a,r)=>a+r.price,0),0),ship=gs.reduce((s,g)=>s+shFee(g.rows.map(r=>r.i)),0);return {n,sub,ship,tot:sub+ship,par:gs.length}}
-const coSum=x=>`<div class="tot"><span>${t('itemP')} (${x.n})</span><span>${baht(x.sub)}</span></div><div class="tot"><span>${t('shipP')} (${SH[S.ship][0]} · ${x.par} ${x.par>1?co('parcels'):co('parcel')})</span><span>${baht(x.ship)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(x.tot)}</b></div>`;
+function coTotals(gs){const n=gs.reduce((s,g)=>s+g.rows.length,0),sub=gs.reduce((s,g)=>s+g.rows.reduce((a,r)=>a+r.price,0),0),ship=gs.reduce((s,g)=>s+shFee(g.rows.map(r=>r.i)),0);const f=feesFor(gs);return {n,sub,ship,prot:f.prot,fixed:f.fixed,tot:sub+ship+f.all,par:gs.length}}
+const coSum=x=>`<div class="tot"><span>${t('itemP')} (${x.n})</span><span>${baht(x.sub)}</span></div><div class="tot"><span>${t('shipP')} (${SH[S.ship][0]} · ${x.par} ${x.par>1?co('parcels'):co('parcel')})</span><span>${baht(x.ship)}</span></div>${feeLines(x)}<div class="tot"><b>${t('tot')}</b><b class="pr">${baht(x.tot)}</b></div>`;
 const coSteps=st=>`<ol class="costeps">${[['review',co('stRev')],['pay',co('stPay')],['done',co('stDone')]].map(([k,l],n)=>`<li class="${k===st?'on':''}${['review','pay','done'].indexOf(st)>n?' ok':''}">${l}</li>`).join('')}</ol>`;
 const coAddr=()=>S.ads&&S.ads.find(a=>a.id===S.adSel);
 

@@ -30,7 +30,7 @@ const ordSz=x=>x.raw?isz(x):x.size; // newer orders keep the plain size, older o
 // place_orders() in upgrade-safe-orders.sql. Returns an error message or ''
 async function ordPlace(gs,a){if(!sb||!S.u)return '';
 const lids=gs.flatMap(g=>g.rows.map(r=>r.i.db));
-const r=await sb.rpc('place_orders',{lids,cour:SH[S.ship][0],aid:a.id,shown:coTotals(gs).tot});if(r.error)return coRefused(r);
+await feeP;const r=await sb.rpc('place_orders',{lids,cour:SH[S.ship][0],aid:a.id,shown:coTotals(gs).tot});if(r.error)return coRefused(r);
 S.ord.list=null;loadDb();return ''}
 
 /* ---------- list ---------- */
@@ -58,7 +58,7 @@ ${pbBuyer(o)}${rvBox(o)}
 <div class="cobox"><div class="bksel"><div class="av">${esc((o.seller_name||'?')[0].toUpperCase())}</div>${od('from')} <b>${esc(o.seller_name||'—')}</b></div>${ordMsgBtn(o)}
 ${(o.items||[]).map(x=>`<div class="bkrow"><div class="bkph">${ordPic(x)}</div><div class="bkinfo"><span class="nm">${esc(x.title)}</span><span class="sub">${esc(x.brand||'')}${ordSz(x)?' · '+esc(ordSz(x)):''}</span></div><div class="bkpr"><b>${baht(x.price)}</b></div></div>`).join('')}</div>
 <div class="cobox"><div class="sub">${od('to')}</div><b>${esc(a.name||'')} · ${esc(a.phone||'')}</b><div class="sub">${a.line?adText(a):''}</div></div>
-<div class="cobox"><div class="tot"><span>${t('itemP')} (${(o.items||[]).length})</span><span>${baht(o.item_total)}</span></div><div class="tot"><span>${t('shipP')} (${esc(o.courier)})</span><span>${baht(o.ship_fee)}</span></div><div class="tot"><b>${t('tot')}</b><b class="pr">${baht(o.total)}</b></div></div>`}
+<div class="cobox"><div class="tot"><span>${t('itemP')} (${(o.items||[]).length})</span><span>${baht(o.item_total)}</span></div><div class="tot"><span>${t('shipP')} (${esc(o.courier)})</span><span>${baht(o.ship_fee)}</span></div>${o.buyer_fee?`<div class="tot"><span>${fe('fees')}</span><span>${baht(o.buyer_fee)}</span></div>`:''}<div class="tot"><b>${t('tot')}</b><b class="pr">${baht(o.total)}</b></div></div>`}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const n=e.target.closest('[data-a=acgo][data-id=orders]');if(n){S.ord.open=null;S.ord.list=null}
@@ -78,13 +78,13 @@ const SO={en:{sales:'Orders to ship',salesSub:'Orders people placed with you',sa
 toShip:'To ship',sent:'Shipped',done:'Done',upNone:'Nothing to ship right now.',sentNone:'Nothing on the way.',doneNone:'No finished orders yet.',
 buyer:'Buyer',shipTo:'Ship to',copyAddr:'Copy address',addrCopied:'Address copied',courier:'Buyer chose',
 how:'Pack the item, send it with any courier, then type the tracking number here.',trackPh:'Tracking number',markSent:'Mark as shipped',update:'Update tracking',
-trackBad:'Enter the tracking number (4–40 characters).',sentOk:'Marked as shipped. The buyer can now track it.',youGet:'Paid by buyer',
+trackBad:'Enter the tracking number (4–40 characters).',sentOk:'Marked as shipped. The buyer can now track it.',youGet:'You get',
 newOrd:'New order',newOrdB:'{b} bought {t}. Ship it in Account › Orders to ship.',st_paid:'To ship',st_shipped:'Shipped',st_delivered:'Received by buyer',st_cancelled:'Cancelled',st_refunded:'Refund approved'},
 th:{sales:'คำสั่งซื้อที่ต้องส่ง',salesSub:'คำสั่งซื้อที่ลูกค้าสั่งจากคุณ',salN:'ต้องส่ง {n}',salNone:'ยังไม่มีคำสั่งซื้อ เมื่อมีคนซื้อของคุณจะแสดงที่นี่',
 toShip:'ต้องส่ง',sent:'ส่งแล้ว',done:'เสร็จแล้ว',upNone:'ตอนนี้ไม่มีของที่ต้องส่ง',sentNone:'ไม่มีพัสดุระหว่างทาง',doneNone:'ยังไม่มีคำสั่งซื้อที่เสร็จแล้ว',
 buyer:'ผู้ซื้อ',shipTo:'ส่งถึง',copyAddr:'คัดลอกที่อยู่',addrCopied:'คัดลอกที่อยู่แล้ว',courier:'ผู้ซื้อเลือก',
 how:'แพ็กของ ส่งกับขนส่งเจ้าไหนก็ได้ แล้วใส่เลขพัสดุที่นี่',trackPh:'เลขพัสดุ',markSent:'ยืนยันว่าส่งแล้ว',update:'แก้ไขเลขพัสดุ',
-trackBad:'ใส่เลขพัสดุ (4–40 ตัว)',sentOk:'บันทึกว่าส่งแล้ว ผู้ซื้อติดตามพัสดุได้แล้ว',youGet:'ผู้ซื้อชำระ',
+trackBad:'ใส่เลขพัสดุ (4–40 ตัว)',sentOk:'บันทึกว่าส่งแล้ว ผู้ซื้อติดตามพัสดุได้แล้ว',youGet:'คุณได้รับ',
 newOrd:'คำสั่งซื้อใหม่',newOrdB:'{b} ซื้อ {t} ส่งของได้ที่ บัญชี › คำสั่งซื้อที่ต้องส่ง',st_paid:'ต้องส่ง',st_shipped:'ส่งแล้ว',st_delivered:'ผู้ซื้อได้รับแล้ว',st_cancelled:'ยกเลิก',st_refunded:'อนุมัติคืนเงินแล้ว'}};
 const so=k=>SO[L][k];
 S.sal={list:null,err:'',tab:'up',open:null,uid:null,known:null,sig:''}; // known = order ids already seen (for new-order alerts)
@@ -120,7 +120,7 @@ return `${acBack()}<h2 style="margin-top:12px">${so('sales')}</h2>${S.sal.err?`<
 ${S.sal.list===null?`<div class="empty">…</div>`:list.length?`<div class="mylist">${list.map(salRow).join('')}</div>`:`<div class="empty">${all.length?so(none):so('salNone')}</div>`}`}
 const salRow=o=>{const it=o.items||[],f=it[0]||{},a=o.address||{};
 return `<button class="ordrow" data-a="salopen" data-id="${o.id}"><span class="bkph">${ordPic(f)}</span><span class="lin"><b>${esc(f.title||od('order'))}${it.length>1?` <span class="sub">${od('more').replace('{n}',it.length-1)}</span>`:''}</b>
-<span class="sub">${so('buyer')} ${esc(buyerName(o))} · ${esc(a.province||'')} · ${ordDate(o.created_at)}</span><span class="ordst">${salChip(o)}${pbChip(o)}<b>${baht(o.total)}</b></span></span><span class="mygo" aria-hidden="true">›</span></button>`};
+<span class="sub">${so('buyer')} ${esc(buyerName(o))} · ${esc(a.province||'')} · ${ordDate(o.created_at)}</span><span class="ordst">${salChip(o)}${pbChip(o)}<b>${baht(sellerGets(o))}</b></span></span><span class="mygo" aria-hidden="true">›</span></button>`};
 const addrPlain=a=>`${a.name||''} ${a.phone||''}\n${a.line||''} ${a.subdistrict||''} ${a.district||''} ${a.province||''} ${a.postcode||''}`.replace(/ +/g,' ').trim();
 
 function saleHTML(){const o=(S.sal.list||[]).find(x=>x.id===S.sal.open);
@@ -135,7 +135,7 @@ ${canShip?`<div class="cobox shipbox"><div class="sub">${so('courier')}: <b>${es
 <span class="unrow"><input id="trackno" maxlength="40" autocomplete="off" placeholder="${so('trackPh')}" value="${esc(o.tracking||'')}"><button class="btn" data-a="salship" data-id="${o.id}">${o.status==='paid'?'📦 '+so('markSent'):so('update')}</button></span></div>`
 :o.tracking?`<div class="cobox"><div class="sub">${od('track')} · ${esc(o.courier)}</div><b class="trk">${esc(o.tracking)}</b></div>`:''}
 ${pbSeller(o)}<div class="cobox">${(o.items||[]).map(x=>`<div class="bkrow"><div class="bkph">${ordPic(x)}</div><div class="bkinfo"><span class="nm">${esc(x.title)}</span><span class="sub">${esc(x.brand||'')}${ordSz(x)?' · '+esc(ordSz(x)):''}</span></div><div class="bkpr"><b>${baht(x.price)}</b></div></div>`).join('')}</div>
-<div class="cobox"><div class="tot"><span>${t('itemP')} (${(o.items||[]).length})</span><span>${baht(o.item_total)}</span></div><div class="tot"><span>${t('shipP')} (${esc(o.courier)})</span><span>${baht(o.ship_fee)}</span></div><div class="tot"><b>${so('youGet')}</b><b class="pr">${baht(o.total)}</b></div></div>`}
+<div class="cobox"><div class="tot"><span>${t('itemP')} (${(o.items||[]).length})</span><span>${baht(o.item_total)}</span></div><div class="tot"><span>${t('shipP')} (${esc(o.courier)})</span><span>${baht(o.ship_fee)}</span></div>${o.seller_fee?`<div class="tot"><span>${fe('comm').replace('{p}',Math.round(o.seller_fee/o.item_total*100))}</span><span>−${baht(o.seller_fee)}</span></div>`:''}<div class="tot"><b>${so('youGet')}</b><b class="pr">${baht(sellerGets(o))}</b></div></div>`}
 
 document.addEventListener('click',e=>{if(e.target.closest('[data-a=acgo][data-id=sales]')){S.sal.open=null;salLoad(false)}},true);
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||!S.u)return;const a=el.dataset.a,id=+el.dataset.id;

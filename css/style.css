@@ -429,3 +429,7 @@ a.chip{color:var(--ink);text-decoration:none}
 /* logged-out pitch for selling */
 .pitch{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 16px;margin:4px 0 14px;border-radius:16px;background:var(--sf);border:1px solid var(--ln)}
 .pitch .swic{font-size:34px}.pitch b{font-size:1.25em}.pitch ul{list-style:none;padding:0;margin:6px 0;text-align:left;display:flex;flex-direction:column;gap:4px}
+/* boosted listings */
+.bsttag{position:absolute;left:8px;bottom:8px;background:var(--ac);color:#1E2A5E;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.ipage .bsttag{position:static;display:inline-block;margin-left:10px;vertical-align:middle}
+.chip.bston{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--sf))}

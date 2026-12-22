@@ -1,6 +1,7 @@
 -- Relo upgrade: safe orders ("all sales are final", with exceptions) and order problems.
 -- Run ONCE: Supabase dashboard > SQL Editor > New query > paste all of this > Run. Safe to run again.
 -- Needs these first: upgrade-orders.sql, upgrade-trust.sql, upgrade-brands.sql (it has the team table).
+-- If you run this file again later, run upgrade-fees.sql again after it (that one adds the fees to place_orders).
 --
 -- THE RULES (to change the 3 days: edit both functions below, and DAYS in js/problems.js)
 --   - The database works out every price. The app only says which items the buyer wants.

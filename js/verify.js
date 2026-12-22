@@ -26,7 +26,7 @@ const svMiss=e=>/relation|does not exist|schema cache|find the function|bucket n
 // The seller check can be switched off while testing: Supabase > Table Editor > app_settings > seller_check (false = off).
 // Until that table exists the check stays on.
 let SV_CHECK=true;
-if(sb)sb.from('app_settings').select('value').eq('key','seller_check').maybeSingle().then(r=>{if(r.data&&r.data.value===false){SV_CHECK=false;if(typeof render==='function'&&S.u)render()}},()=>{});
+if(sb)sb.from('app_settings').select('value').eq('key','seller_check').maybeSingle().then(r=>{if(r.data&&r.data.value===false){SV_CHECK=false;const go=()=>{if(S.u)render()};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()}},()=>{});
 const svOk=()=>!!(S.u&&!SV_CHECK)||!!(S.u&&S.sv.uid===S.u.id&&S.sv.row&&(S.sv.row.status==='approved'||(!SV_WAIT&&S.sv.row.status==='pending')));
 async function svLoad(quiet){if(!sb||!S.u)return;const uid=S.u.id;if(!quiet)S.sv={uid,row:undefined,err:"",f:null};
 let r;try{r=await sb.from('sellers').select('*').eq('id',uid).maybeSingle()}catch(e){r={error:e}}
