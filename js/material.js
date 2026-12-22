@@ -13,11 +13,11 @@ const mt=k=>MTT[L][k];
 const matOf=a=>{const seen=new Set();return (a||[]).map(x=>({m:x.m,p:Math.round(+x.p)})).filter(x=>MATS.includes(x.m)&&x.p>=1&&x.p<=100&&!seen.has(x.m)&&seen.add(x.m))};
 const matTot=a=>(a||[]).reduce((s,x)=>s+(Math.round(+x.p)||0),0);
 const matTotHTML=a=>{const n=matTot(a);return `<span class="${n>100?'err':''}">${n>100?mt('over'):mt('tot').replace('{n}',n)}</span>`};
-const matFields=f=>{const a=f.mat||[];return `<fieldset class="mzset matset"><div class="mzhead"><legend>${mt('t')} <span class="sub">(${mt('opt')})</span></legend><button type="button" class="mzauto" data-a="matscan" aria-disabled="true" title="${mt('scanT')}">🔒 ${mt('scan')}<span>${mt('soon')}</span></button></div><div class="sub">${mt('hint')}</div>
+const matFields=f=>{const a=f.mat||[],open=f.mato!=null?f.mato:!!matOf(a).length,ok=matOf(a);return `<fieldset class="mzset matset${open?' open':''}"><div class="mzhead"><legend class="vh">${mt('t')}</legend>${foldBtn('mato',open,mt('t'),ok.length?ok.map(x=>x.p+'% '+esc(mt(x.m))).join(' · '):mt('opt'))}<button type="button" class="mzauto" data-a="matscan" aria-disabled="true" title="${mt('scanT')}">🔒 ${mt('scan')}<span>${mt('soon')}</span></button></div>${open?`<div class="sub">${mt('hint')}</div>
 ${a.map((x,k)=>`<div class="matrow"><select data-mat="${k}" aria-label="${mt('pick')}"><option value="">${mt('pick')}</option>${MATS.map(m=>`<option value="${m}"${m===x.m?' selected':''}${m!==x.m&&a.some(y=>y.m===m)?' disabled':''}>${mt(m)}</option>`).join('')}</select>
 <div class="matp"><input type="range" min="1" max="100" step="1" data-matp="${k}" value="${x.p||50}" aria-label="%"><span class="mzin"><input type="number" inputmode="numeric" min="1" max="100" data-matn="${k}" value="${x.p||''}" aria-label="%"><i>%</i></span>
 <button type="button" class="chip" data-a="matrm" data-id="${k}" aria-label="${mt('rm')}">×</button></div></div>`).join('')}
-<div class="matfoot"><button type="button" class="chip" data-a="matadd">${mt('add')}</button>${a.length?`<span id="mattot" class="sub">${matTotHTML(a)}</span>`:''}</div></fieldset>`};
+<div class="matfoot"><button type="button" class="chip" data-a="matadd">${mt('add')}</button>${a.length?`<span id="mattot" class="sub">${matTotHTML(a)}</span>`:''}</div>`:''}</fieldset>`};
 // on the listing page: "60% Cotton · 40% Polyester"
 const matShow=i=>{const a=matOf(i.mat);return a.length?`<div class="dsec"><h3>${mt('t')}</h3><p>${a.map(x=>`${x.p}% ${esc(mt(x.m))}`).join(' · ')}</p></div>`:''};
 
