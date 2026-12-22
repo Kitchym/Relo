@@ -41,7 +41,7 @@ const dsec=(k,v)=>v?`<div class="dsec"><h3>${pg(k)}</h3><p>${esc(v)}</p></div>`:
 function itemHTML(){const i=items.find(x=>x.id===S.d.id);if(!i)return pgGone('gone');
 const id=shopIdOf(i);pfLoad([id]);const more=items.filter(x=>x!==i&&!x.sold&&shopIdOf(x)===id).slice(0,4),desc=L==='th'?i.dt:i.de;
 return `<div class="phead">${pgBack()}</div><article class="ipage"><div class="ileft">${gallery(i)}</div><div class="iright">
-<b class="pr iprice">${baht(i.price)}</b><h2 class="iname">${esc(nm(i))}</h2><div class="tags"><i>${esc(i.brand)}</i><i>${t('g_'+i.g)} ${isz(i)}</i><i>${t('c_'+i.cond)}</i><i>${t('k_'+i.clr)}</i><i>📍 ${esc(i.loc)}</i></div>
+<b class="pr iprice">${baht(i.price)}</b><h2 class="iname">${esc(nm(i))}</h2><div class="tags"><i>${esc(i.brand)}</i><i>${t('g_'+i.g)} ${isz(i)}</i><i>${t('c_'+i.cond)}</i><i>${swatch(i.clr)}${t('k_'+i.clr)}</i><i>📍 ${esc(i.loc)}</i></div>
 ${psTag(i)}
 ${ownActs(i)||`<div class="acts iacts"><button class="btn" data-a="buy" data-id="${i.id}">${t('buy')}</button>${bkItemBtn(i)}<button class="btn o" data-a="offer">${t('offer')}</button><button class="btn o heartb${S.saved.has(i.id)?' heart on':''}" data-a="save" data-id="${i.id}" aria-label="${t('save')}">${heart(S.saved.has(i.id))}</button></div>${bkMore(i)}`}${msgBtn(i)}
 ${desc?dsec('desc',desc):`<div class="dsec"><h3>${pg('desc')}</h3><p class="sub">${pg('noDesc')}</p></div>`}${mzShow(i)}${matShow(i)}${dsec('flaws',i.flaws)}

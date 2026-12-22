@@ -29,14 +29,15 @@ const msLabel=(k,sel)=>{const f=MF[k];return !sel.length?t(f.any):sel.length<=2?
 function msOpts(sc,k){const f=MF[k],sel=msState(sc)[k],q=bnorm(S.bq),pool=sc==='s'?items.filter(i=>inSel(i.id)):items.filter(i=>!i.sold&&!S.blk.has(i.sellerId));
 if(f.drill)return szPanel(sc,pool);
 const val=f.val||(i=>i[k]),cnt=new Map();pool.forEach(i=>cnt.set(val(i),(cnt.get(val(i))||0)+1));
-const rows=vals=>vals.filter(v=>!q||f.found||bnorm(f.lab(v)).includes(q)).map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`<span class="dot" style="background:${CMAP[v]}"></span>`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${cnt.get(v)||0}</span></button>`}).join('');
+const rows=vals=>vals.filter(v=>!q||f.found||bnorm(f.lab(v)).includes(q)).map(v=>{const on=sel.includes(v);return `<button type="button" class="bopt" data-a="mstog" data-id="${esc(v)}" role="menuitemcheckbox" aria-checked="${on}"><span class="ck">${on?'✓':''}</span>${f.dot?`${swatch(v)}`:''}<span>${esc(f.lab(v))}</span><span class="sub" style="margin-left:auto">${cnt.get(v)||0}</span></button>`}).join('');
 const gs=f.groups&&f.groups(sc),html=gs?gs.map(g=>{const r=rows(g.opts);return r?`<div class="ghead">${esc(g.h)}</div>${r}`:''}).join(''):rows(f.opts());
 return (html||`<div class="sub" style="padding:8px">${t('nores')}</div>`)+(k==='brand'&&!q&&!gs&&BR.length?`<div class="sub" style="padding:6px 4px">${br('hint').replace('{n}',BR.length.toLocaleString())}</div>`:'')}
 function msDD(sc,k){const f=MF[k],sel=msState(sc)[k],id=sc+':'+k,open=S.dd===id,on=f.active?f.active(sc):sel.length;
 return `<div class="bdd" data-dd="${id}"><button type="button" class="bbtn${on?' on':''}" data-a="msopen" data-id="${id}" aria-haspopup="true" aria-expanded="${open}" aria-label="${t(f.name)}">${esc(f.label?f.label(sc):msLabel(k,sel))} ▾</button>${open?`<div class="bpanel" role="menu">${f.search?`<input class="pi" id="bq" type="search" placeholder="${t('bsearch')}" value="${esc(S.bq)}" autocomplete="off" aria-label="${t('bsearch')}">`:''}<div id="blist">${msOpts(sc,k)}</div>${on?`<button type="button" class="chip" data-a="msclr">${t('msclr')}</button>`:''}</div>`:''}</div>`}
 
 // Keep an open panel inside the screen (dropdowns near the right edge open leftwards)
-function msFix(){const p=$('.bpanel');if(p&&p.getBoundingClientRect().right>innerWidth-8){p.style.left='auto';p.style.right='0'}}
+// keep the open menu inside the screen (8px from each edge)
+function msFix(){const p=$('.bpanel');if(!p)return;const r=p.getBoundingClientRect();let d=0;if(r.right>innerWidth-8)d=innerWidth-8-r.right;if(r.left+d<8)d=8-r.left;if(d)p.style.left=d+'px'}
 // Close the open dropdown, redrawing only it, so other controls keep working
 function msClose(){if(!S.dd)return;const [sc,k]=S.dd.split(':'),d=document.querySelector(`[data-dd="${S.dd}"]`);S.dd=null;S.bq='';if(d)d.outerHTML=msDD(sc,k)}
 

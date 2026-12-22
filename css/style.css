@@ -418,3 +418,11 @@ a.chip{color:var(--ink);text-decoration:none}
 /* ship-from on the sell form: locked, comes from Seller details */
 .lockf{display:flex;flex-direction:column;gap:6px}.lockf .lbl{font-size:.9em;color:var(--mu)}
 .lockbox{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px dashed var(--ln);border-radius:12px;background:var(--bg);color:var(--mu);cursor:not-allowed}
+/* colour picker on the sell form */
+.clrpick{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0}.clrpick .lbl{font-size:.9em;color:var(--mu)}
+.clrbtn{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.clrbtn>span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clrlist{position:absolute;top:100%;right:0;z-index:6;margin-top:4px;width:max(100%,220px);max-height:300px;overflow-y:auto;background:var(--sf);border:1px solid var(--ln);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:4px}
+.clropt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.clropt:hover,.clropt.on{background:var(--bg)}.clropt.on{font-weight:700}
+.tags i .dot{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
