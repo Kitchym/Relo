@@ -15,6 +15,8 @@ document.addEventListener('change',e=>{const k=e.target.dataset.sk;if(k){S.sf[k]
 const lname=l=>l.name||lt('fav'),has=id=>items.some(x=>x.id===id),cnt=l=>l.items.filter(has).length,curList=()=>S.lists.find(l=>l.id===S.sl);
 const inSel=id=>S.sl==='all'?S.saved.has(id):!!curList()&&curList().items.includes(id);
 function saveLists(){S.saved=new Set(S.lists.flatMap(l=>l.items));for(const k in S.st)if(!S.saved.has(+k))delete S.st[k];try{localStorage.setItem('relo_lists',JSON.stringify(S.lists));localStorage.setItem('relo_st',JSON.stringify(S.st))}catch(e){}}
+// drop sample items that no longer exist (members' items have ids from 1000 and load later)
+S.lists.forEach(l=>{l.items=l.items.filter(id=>id>=1000||items.some(i=>i.id===id))});
 S.saved=new Set(S.lists.flatMap(l=>l.items));
 function savedHead(){const cur=curList(),e=S.led;
 return `<h2>${t('saved')}</h2><div class="chips"><button class="chip${S.sl==='all'?' on':''}" data-a="sl" data-id="all">${lt('allSaved')} (${[...S.saved].filter(has).length})</button>${S.lists.map(l=>`<button class="chip${S.sl===l.id?' on':''}" data-a="sl" data-id="${l.id}">${esc(lname(l))} (${cnt(l)})</button>`).join('')}<button class="chip" data-a="lnew">+ ${lt('newList')}</button></div>
