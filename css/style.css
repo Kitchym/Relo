@@ -398,3 +398,6 @@ a.chip{color:var(--ink);text-decoration:none}
 .mzin{display:flex;align-items:center;gap:6px}.mzin input{flex:1;min-width:0}.mzin i{font-style:normal;color:var(--mu);font-size:.9em}
 .mzlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;margin:4px 0}
 .mzlist span{display:flex;flex-direction:column;font-size:.85em;color:var(--mu)}.mzlist b{font-size:1.1em;color:var(--ink)}
+.mzhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.mzhead legend{float:left;margin:0}
+.mzauto{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--ln);background:var(--sf);color:var(--mu);border-radius:999px;padding:5px 10px;font:inherit;font-size:.85em;cursor:not-allowed;opacity:.75}
+.mzauto span{background:var(--ln);color:var(--ink);border-radius:999px;padding:1px 7px;font-size:.85em}
