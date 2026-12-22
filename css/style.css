@@ -426,3 +426,6 @@ a.chip{color:var(--ink);text-decoration:none}
 .clropt{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .clropt:hover,.clropt.on{background:var(--bg)}.clropt.on{font-weight:700}
 .tags i .dot{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+/* logged-out pitch for selling */
+.pitch{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 16px;margin:4px 0 14px;border-radius:16px;background:var(--sf);border:1px solid var(--ln)}
+.pitch .swic{font-size:34px}.pitch b{font-size:1.25em}.pitch ul{list-style:none;padding:0;margin:6px 0;text-align:left;display:flex;flex-direction:column;gap:4px}

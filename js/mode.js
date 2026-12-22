@@ -73,8 +73,19 @@ else if(a==='dashord'){S.v='account';S.as='sales';S.sal.open=+id;render();scroll
 /* ---------- the two sides look different ----------
    Selling uses its own colours (set on <html data-side="sell">), a "Seller" tag by the logo, no search or basket,
    and the Account tab becomes Shop. The switch button sits in the header; switching shows a short full-screen card. */
-const swBtn=()=>S.u?`<button class="swbtn" data-a="mode" data-id="${S.mode==='sell'?'buy':'sell'}" aria-label="${S.mode==='sell'?md('backBuy'):md('startSell')}">${S.mode==='sell'?'🛍️ '+md('toBuy'):'🏷️ '+md('toSell')}${ntBadge(S.mode==='sell'?unChatsIn('buy'):salToShip()+unChatsIn('sell'))}</button>`:'';
+const swBtn=()=>S.u?`<button class="swbtn" data-a="mode" data-id="${S.mode==='sell'?'buy':'sell'}" aria-label="${S.mode==='sell'?md('backBuy'):md('startSell')}">${S.mode==='sell'?'🛍️ '+md('toBuy'):'🏷️ '+md('toSell')}${ntBadge(S.mode==='sell'?unChatsIn('buy'):salToShip()+unChatsIn('sell'))}</button>`:`<button class="swbtn" data-a="sellpitch">🏷️ ${md('toSell')}</button>`;
 const logoTag=()=>MODE()==='sell'?`<small class="seltag">${md('seller')}</small>`:`<small>${t('tag')}</small>`;
 function swFx(m){const old=document.querySelector('.swfx');if(old)old.remove();const d=document.createElement('div');d.className='swfx '+m;d.setAttribute('aria-hidden','true');
 d.innerHTML=`<div><div class="swic">${m==='sell'?'🏷️':'🛍️'}</div><b>${md(m==='sell'?'goSell':'goBuy')}</b><span>${md(m==='sell'?'goSellS':'goBuyS')}</span></div>`;
 document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),650);setTimeout(()=>d.remove(),1000)}
+
+/* ---------- logged out: the Selling button still shows, and leads to sign-up with a short pitch ---------- */
+const PITCH={en:{t:'Sell on Relo',s:'Turn the clothes you don\'t wear into cash.',b:['List an item in a couple of minutes','Chat with buyers and agree on prices','Track your orders and sales in your own dashboard'],cta:'Create a free account to start selling. Already have one? Log in.'},
+th:{t:'ขายบน Relo',s:'เปลี่ยนเสื้อผ้าที่ไม่ได้ใส่ให้เป็นเงิน',b:['ลงขายได้ในไม่กี่นาที','คุยกับผู้ซื้อและตกลงราคาได้','ดูคำสั่งซื้อและยอดขายในแดชบอร์ดของคุณ'],cta:'สมัครฟรีเพื่อเริ่มขาย มีบัญชีแล้ว? เข้าสู่ระบบได้เลย'}};
+const pitchHTML=()=>{const p=PITCH[L];return `<div class="pitch"><div class="swic">🏷️</div><b>${p.t}</b><span class="sub">${p.s}</span><ul>${p.b.map(x=>`<li>✓ ${x}</li>`).join('')}</ul><span class="sub">${p.cta}</span></div>`};
+S.sellNext=false; // came from the Selling button: go to the Selling side after logging in
+const acctHTML0=acctHTML;
+acctHTML=function(){if(S.u&&S.sellNext){S.sellNext=false;setMode('sell',true);S.v='dash';return dashHTML()}return (!S.u&&S.sellNext?pitchHTML():'')+acctHTML0()};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+if(a==='sellpitch'){pgClose();S.d=null;S.sellNext=true;S.au.mode='signup';S.au.err='';S.v='account';render();scrollTo(0,0)}
+else if(a==='nav'&&!S.u)S.sellNext=false},true);
