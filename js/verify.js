@@ -79,7 +79,12 @@ const svRow=()=>{svNeed();const r=S.sv.row;return mrow('acgo','seller','🪪',sv
 const svCard=()=>{svNeed();const r=S.sv.row;if(r===undefined)return S.sv.err?`<div class="svnote rejected">${esc(S.sv.err)}</div>`:'';if(svOk())return '';
 return `<div class="svcard"><b>${r?sv('row')+' · '+sv('st_'+r.status):sv('banner')}</b><div class="sub">${r?sv(r.status==='pending'?'iw_pending':'i_rejected'):sv('why')}</div><button class="btn" data-a="${r?'acgo':'nav'}" data-id="${r?'seller':'sell'}">${r?sv('row'):sv('start')}</button></div>`};
 
-/* ---------- the gate: "+ Sell" opens the setup until you're allowed to list ---------- */
+/* ---------- the gate: the whole Selling side (Dashboard, Listings, + Sell) opens the seller setup until you're registered ---------- */
+// null = allowed in; otherwise the page to show instead (loading / the setup form / your details if rejected or waiting)
+const svGate=()=>{if(!S.u||svOk())return null;svNeed();if(S.sv.row===undefined)return svWait();if(!S.sv.row)return svFormHTML();return svHTML()};
+const dashHTML0=dashHTML,mineHTML0=mineHTML;
+dashHTML=function(){return svGate()||dashHTML0()};
+mineHTML=function(){return svGate()||mineHTML0()};
 const sellForm0=sellForm;
 sellForm=function(){if(!S.u)return acctHTML();svNeed();if(!SV_CHECK){S.f.loc=svProv()||S.f.loc||'';return sellForm0()}if(S.sv.row===undefined)return svWait();if(!S.sv.row)return svFormHTML();if(!svOk())return svHTML();
 S.f.loc=svProv();return sellForm0()};
