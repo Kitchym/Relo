@@ -391,3 +391,10 @@ a.chip{color:var(--ink);text-decoration:none}
 .msgbtn{width:100%;margin-top:8px}
 .msgq{display:flex;flex-wrap:wrap;gap:6px}.msgq .chip{white-space:normal;text-align:left}
 #msgt{width:100%}
+/* measurements */
+.mzset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mzset legend{padding:0;margin-bottom:2px}
+.mzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 10px}
+.mzin{display:flex;align-items:center;gap:6px}.mzin input{flex:1;min-width:0}.mzin i{font-style:normal;color:var(--mu);font-size:.9em}
+.mzlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;margin:4px 0}
+.mzlist span{display:flex;flex-direction:column;font-size:.85em;color:var(--mu)}.mzlist b{font-size:1.1em;color:var(--ink)}
