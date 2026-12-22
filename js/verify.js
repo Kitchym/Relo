@@ -23,7 +23,11 @@ const sv=k=>SV[L][k];
 // row: undefined = not loaded, null = not set up yet. f = the form while you fill it in
 S.sv={uid:null,row:undefined,err:'',f:null};
 const svMiss=e=>/relation|does not exist|schema cache|find the function|bucket not found|PGRST20/i.test(e.message+' '+(e.code||''))?sv('needSql'):e.message;
-const svOk=()=>!!(S.u&&S.sv.uid===S.u.id&&S.sv.row&&(S.sv.row.status==='approved'||(!SV_WAIT&&S.sv.row.status==='pending')));
+// The seller check can be switched off while testing: Supabase > Table Editor > app_settings > seller_check (false = off).
+// Until that table exists the check stays on.
+let SV_CHECK=true;
+if(sb)sb.from('app_settings').select('value').eq('key','seller_check').maybeSingle().then(r=>{if(r.data&&r.data.value===false){SV_CHECK=false;if(typeof render==='function'&&S.u)render()}},()=>{});
+const svOk=()=>!!(S.u&&!SV_CHECK)||!!(S.u&&S.sv.uid===S.u.id&&S.sv.row&&(S.sv.row.status==='approved'||(!SV_WAIT&&S.sv.row.status==='pending')));
 async function svLoad(quiet){if(!sb||!S.u)return;const uid=S.u.id;if(!quiet)S.sv={uid,row:undefined,err:"",f:null};
 let r;try{r=await sb.from('sellers').select('*').eq('id',uid).maybeSingle()}catch(e){r={error:e}}
 if(!S.u||S.u.id!==uid||(quiet&&(r.error||S.sv.f||!S.sv.row||r.data&&r.data.status===S.sv.row.status)))return;if(r.error)S.sv.err=svMiss(r.error);else S.sv.row=r.data||null;
@@ -73,7 +77,7 @@ return `<div class="svcard"><b>${r?sv('row')+' · '+sv('st_'+r.status):sv('banne
 
 /* ---------- the gate: "+ Sell" opens the setup until you're allowed to list ---------- */
 const sellForm0=sellForm;
-sellForm=function(){if(!S.u)return acctHTML();svNeed();if(S.sv.row===undefined)return svWait();if(!S.sv.row)return svFormHTML();if(!svOk())return svHTML();
+sellForm=function(){if(!S.u)return acctHTML();svNeed();if(!SV_CHECK){S.f.loc=svProv()||S.f.loc||'';return sellForm0()}if(S.sv.row===undefined)return svWait();if(!S.sv.row)return svFormHTML();if(!svOk())return svHTML();
 S.f.loc=svProv();return sellForm0()};
 
 /* ---------- Verified badge on items ---------- */
