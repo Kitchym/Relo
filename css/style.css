@@ -433,3 +433,16 @@ a.chip{color:var(--ink);text-decoration:none}
 .bsttag{position:absolute;left:8px;bottom:8px;background:var(--ac);color:#1E2A5E;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .ipage .bsttag{position:static;display:inline-block;margin-left:10px;vertical-align:middle}
 .chip.bston{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--sf))}
+/* share a listing (share.js) */
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.shbtn{display:inline-flex;align-items:center;gap:6px}
+.shcard{display:flex;gap:12px;align-items:center;margin:4px 0 14px}
+.shcard .ph,.shcard>:first-child{width:64px;height:80px;flex:none;border-radius:10px;overflow:hidden}
+.shcard img{width:100%;height:100%;object-fit:cover}
+.shlink{display:flex;gap:8px}
+.shlink .pi{flex:1;min-width:0;font-size:14px}
+.shapps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 6px}
+.shapp{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--ink);text-decoration:none;padding:8px 0;border-radius:12px}
+.shapp:hover{background:var(--sf)}
+.shapp span{width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.shmore{width:100%;margin-top:8px}

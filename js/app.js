@@ -16,7 +16,7 @@ const opt=(arr,cur,lab)=>arr.map(v=>`<option value="${v}"${v===cur?' selected':'
 function render(){const v=S.v,page=pageHTML(); // page = a listing, shop or legal page open on top of the tab (pages.js)
 $('#app').innerHTML=`<header><div class="row"><button class="logo" data-a="nav" data-id="${MODE()==='sell'?'dash':'browse'}" aria-label="Relo · ${t('browse')}">Relo${logoTag()}</button><span class="hdr">${MODE()==="sell"?"":bkBtn()}${swBtn()}<button class="lang" data-a="lang" aria-label="Language">${L==='th'?'EN':'ไทย'}</button></span></div>${v==='browse'&&!page?`<input class="search" id="q" type="search" placeholder="${esc(t('q'))}" value="${esc(S.q)}" aria-label="${esc(t('q'))}">`:''}</header>
 <main>${page||`${v==='browse'?filters():v==='saved'?savedHead():''}<div id="grid">${v==='sell'?sellForm():v==='inbox'?inboxHTML():v==='account'?acctHTML():v==='mine'?mineHTML():v==='dash'?dashHTML():v==='basket'?basketHTML():v==='checkout'?checkoutHTML():gridHTML()}</div>`}</main>
-${navHTML(v)}${S.d?sheet():''}${S.pk!=null?picker():''}${S.rp?reportHTML():''}${S.ms?messageHTML():''}`;
+${navHTML(v)}${S.d?sheet():''}${S.pk!=null?picker():''}${S.rp?reportHTML():''}${S.ms?messageHTML():''}${S.sh!=null?shareHTML():''}`;
 urlSync();document.documentElement.lang=L;if(S.v==='inbox'&&S.ib.th)paintMsgs()} // a redraw empties the chat box: fill it again
 function grid(){$('#grid').innerHTML=gridHTML();const c=$('#count');if(c)c.textContent=list().length+t('n')}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2400)}
