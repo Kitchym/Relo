@@ -3,7 +3,7 @@ function sellForm(){const f=S.f;return `<h2>${f.edit?ed('editT'):t('sellT')}</h2
 <label>${t('title')}<input data-f="title" value="${esc(f.title||'')}"></label>
 <div class="two"><label>${t('price')}<input data-f="price" type="number" min="1" inputmode="numeric" value="${esc(f.price||'')}"><span class="lblrow">${prcBtn(f)}</span></label><label>${t('cat')}<select data-f="cat">${opt(CATS,f.cat,c=>t(c))}</select></label></div>
 ${prcBox(f)}
-<div class="two"><label>${t('size')}${CATSZ[f.cat]?`<select data-f="size">${opt(sizesFor(f.cat),f.size,v=>valLab(f.cat,v))}</select>`:`<input value="${t('onesz')}" disabled>`}</label><label>${t('cond')}<select data-f="cond">${opt(CONDS,f.cond,c=>t('c_'+c))}</select></label></div>
+<div class="two"><label>${t('size')}${CATSZ[f.cat]?`<select data-f="size">${opt(sizesFor(f.cat,f.g),f.size,v=>valLab(f.cat,v)+kidHint(v))}</select>`:`<input value="${t('onesz')}" disabled>`}</label><label>${t('cond')}<select data-f="cond">${opt(CONDS,f.cond,c=>t('c_'+c))}</select></label></div>
 ${brandBox(f)}<div class="two"><label>${t('gender')}<select data-f="g">${opt(GEND,f.g,x=>t('g_'+x))}</select></label>${clrBox(f)}</div>${descFields(f)}${psPick(f)}${shipFromBox()}${f.err?`<div class="er" role="alert">${t('err')}</div>`:''}<button class="btn" data-a="post"${f.busy?' disabled':''}>${f.edit?ed('save'):t('pub')}</button>${f.edit?`<button class="btn o" data-a="edcancel">${ed('cancel')}</button>`:''}</div>`}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.dataset.a!=='post')return;
 if(!svOk()){render();return}
@@ -16,7 +16,7 @@ S.f=DF();S.v=MODE()==='sell'?'mine':'browse';S.mt='sale';S.q='';MSK.forEach(k=>S
 render();const nb=items[0].brand;toast(BR.length&&nb!=='—'&&!brFind(nb)?br('sent').replace('{b}',nb):t('done'));dbPost(items[0])});
 document.addEventListener('input',e=>{const g=e.target;if(!g.dataset.f)return;S.f[g.dataset.f]=g.value;
 // a new category may use a different size system: switch to that system's usual size and redraw the form
-if(g.dataset.f==='cat'){const f=S.f;if(!sizesFor(f.cat).includes(f.size))f.size=SZDEF[CATSZ[f.cat]]||'';render()}});
+if(g.dataset.f==='cat'||g.dataset.f==='g'){const f=S.f,ok=sizesFor(f.cat,f.g).includes(f.size);if(!ok)f.size=SZDEF[szSys(f.cat,f.g)]||'';if(g.dataset.f==='cat'||!ok)render()}});
 /* ---------- Photos: up to 8; the first is the cover ---------- */
 const PHMAX=8;
 function photoPicker(ps){const add=`<input id="file" type="file" accept="image/*" multiple hidden>`;
