@@ -19,7 +19,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a=fold]')
 // on the listing page
 const mzShow=i=>{const v=mzOf(i.cat,i.mz),ks=Object.keys(v);if(!ks.length&&!i.meas)return '';
 return `<div class="dsec"><h3>${pg('meas')}</h3>${ks.length?`<div class="mzlist">${ks.map(k=>`<span>${mz(k)}<b>${v[k]} ${mz('cm')}</b></span>`).join('')}</div>`:''}${i.meas?`<p>${esc(i.meas)}</p>`:''}</div>`};
-document.addEventListener('click',e=>{if(e.target.closest('[data-a=mzauto]'))toast(mz('autoT'));const p=e.target.closest('[data-a=prcsug]');if(p){e.preventDefault();toast(mz('prcT'))}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-a=mzauto]'))toast(mz('autoT'))});
 // a greyed-out "coming soon" button
 const lockBtn=(a,label,tip)=>`<button type="button" class="mzauto" data-a="${a}" aria-disabled="true" title="${tip}">🔒 ${label}<span>${mz('soon')}</span></button>`;
 document.addEventListener('input',e=>{const k=e.target.dataset.mz;if(k)S.f.mz={...(S.f.mz||{}),[k]:e.target.value}});

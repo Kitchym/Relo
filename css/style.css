@@ -459,3 +459,5 @@ a.chip{color:var(--ink);text-decoration:none}
 .amov .acts{display:flex;gap:8px}
 .amov .acts .btn{flex:1}
 .amov .btn:disabled{opacity:.45}
+/* Price Suggestion */
+.prcbox{display:grid;gap:6px;justify-items:start;border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:10px 12px}.prcbox[hidden]{display:none}
