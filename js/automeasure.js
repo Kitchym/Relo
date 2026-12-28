@@ -1,11 +1,11 @@
 /* Auto Measure, step 1 (T-shirts / tops): measure from a photo with a sheet of A4 paper lying flat beside the item.
    The seller taps the 4 corners of the paper (that fixes scale and camera tilt), then the two ends of each
-   measurement. No machine learning yet. The camera opens inside the page; choosing a file is only offered if the camera can't be opened.
+   measurement. No machine learning yet. The camera opens inside the page; the seller can take a photo there or upload one.
    The photo stays on the device; it is not uploaded. */
-const AM={en:{btn:'Measure from photo',t:'Measure from photo',how:'Lay the item flat with a sheet of A4 paper flat beside it. Hold the phone directly above and keep the whole item and paper in the photo.',shoot:'Take photo',retake:'Retake',starting:'Starting camera…',nocam:'Couldn\'t open the camera. Allow camera access for this site and try again, or pick a photo instead.',retry:'Try again',pick:'Choose a photo',
+const AM={en:{btn:'Measure from photo',t:'Measure from photo',how:'Lay the item flat with a sheet of A4 paper flat beside it. Hold the phone directly above and keep the whole item and paper in the photo.',shoot:'Take photo',retake:'Retake',starting:'Starting camera…',nocam:'Couldn\'t open the camera. Allow camera access for this site and try again, or pick a photo instead.',retry:'Try again',pick:'Upload a photo',
 a4:'Tap the 4 corners of the A4 paper ({n}/4)',chest:'Chest: tap one armpit, then the other',length:'Length: tap the top of the shoulder by the collar, then the bottom hem straight below',shoulder:'Shoulders: tap one shoulder seam, then the other',sleeve:'Sleeve: tap the shoulder seam, then the end of the sleeve',
 fix:'Drag a dot to adjust it.',undo:'Undo',skip:'Skip',use:'Use these numbers',close:'Close',bad:'Those corners don\'t form a sheet of paper. Tap undo and try again.',check:'These are estimates. Check them with a tape measure before you publish.'},
-th:{btn:'วัดจากรูป',t:'วัดขนาดจากรูป',how:'วางเสื้อให้ราบ แล้ววางกระดาษ A4 ราบไว้ข้างๆ ถือโทรศัพท์ถ่ายจากด้านบนตรงๆ ให้เห็นเสื้อและกระดาษครบ',shoot:'ถ่ายรูป',retake:'ถ่ายใหม่',starting:'กำลังเปิดกล้อง…',nocam:'เปิดกล้องไม่ได้ กรุณาอนุญาตให้เว็บไซต์ใช้กล้องแล้วลองอีกครั้ง หรือเลือกรูปแทน',retry:'ลองอีกครั้ง',pick:'เลือกรูป',
+th:{btn:'วัดจากรูป',t:'วัดขนาดจากรูป',how:'วางเสื้อให้ราบ แล้ววางกระดาษ A4 ราบไว้ข้างๆ ถือโทรศัพท์ถ่ายจากด้านบนตรงๆ ให้เห็นเสื้อและกระดาษครบ',shoot:'ถ่ายรูป',retake:'ถ่ายใหม่',starting:'กำลังเปิดกล้อง…',nocam:'เปิดกล้องไม่ได้ กรุณาอนุญาตให้เว็บไซต์ใช้กล้องแล้วลองอีกครั้ง หรือเลือกรูปแทน',retry:'ลองอีกครั้ง',pick:'อัปโหลดรูป',
 a4:'แตะมุมกระดาษ A4 ให้ครบ 4 มุม ({n}/4)',chest:'อก: แตะรักแร้ข้างหนึ่ง แล้วอีกข้าง',length:'ความยาว: แตะจุดบนสุดของไหล่ข้างคอเสื้อ แล้วแตะชายเสื้อด้านล่างตรงกัน',shoulder:'ไหล่: แตะตะเข็บไหล่ข้างหนึ่ง แล้วอีกข้าง',sleeve:'แขน: แตะตะเข็บไหล่ แล้วแตะปลายแขน',
 fix:'ลากจุดเพื่อปรับตำแหน่ง',undo:'ย้อนกลับ',skip:'ข้าม',use:'ใช้ค่านี้',close:'ปิด',bad:'มุมที่แตะไม่เป็นแผ่นกระดาษ กดย้อนกลับแล้วลองใหม่',check:'เป็นค่าประมาณ ตรวจด้วยสายวัดก่อนลงขาย'}};
 const am=k=>AM[L][k];
@@ -43,18 +43,21 @@ function amStop(){if(amS&&amS.stream){amS.stream.getTracks().forEach(x=>x.stop()
 function amClose(){if(amS){amStop();amS.el.remove();amS=null}}
 // live camera view with a shutter button
 async function amCamera(){const s=amS,el=s.el,box=el.querySelector('.in');amStop();s.img=null;s.corners=[];s.lines={};s.step=0;s.drag=null;
-box.innerHTML=`<h2>${am('t')}</h2><div class="sub">${am('how')}</div><video class="amvid" playsinline muted autoplay></video><div class="sub ammsg" aria-live="polite">${am('starting')}</div><button type="button" class="btn" data-am="shoot" disabled>📷 ${am('shoot')}</button><button type="button" class="btn o" data-am="close">${am('close')}</button>`;
+box.innerHTML=`<h2>${am('t')}</h2><div class="sub">${am('how')}</div><video class="amvid" playsinline muted autoplay></video><div class="sub ammsg" aria-live="polite">${am('starting')}</div><button type="button" class="btn" data-am="shoot" disabled>📷 ${am('shoot')}</button>${amFile()}<button type="button" class="btn o" data-am="close">${am('close')}</button>`;
+amPick(s);
 const v=box.querySelector('video'),mine=()=>amS===s&&v.isConnected;
 try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});
 // closed (or opened again) while the permission question was showing: switch the camera straight off
 if(!mine()||s.stream){st.getTracks().forEach(x=>x.stop());return}
 s.stream=st;v.srcObject=st;v.addEventListener('loadeddata',()=>{if(!mine())return;box.querySelector('[data-am=shoot]').disabled=false;box.querySelector('.ammsg').textContent=''});await v.play()}
 catch(err){if(mine())amNoCam()}}
-function amNoCam(){const s=amS,el=s.el;amStop();
-el.querySelector('.in').innerHTML=`<h2>${am('t')}</h2><div class="sub" role="alert">${am('nocam')}</div><button type="button" class="btn" data-am="retake">${am('retry')}</button><label class="btn o amfile">${am('pick')}<input type="file" accept="image/*" hidden></label><button type="button" class="btn o" data-am="close">${am('close')}</button>`;
-el.querySelector('input').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),im=new Image();
+const amFile=()=>`<label class="btn o amfile">🖼 ${am('pick')}<input type="file" accept="image/*" hidden></label>`;
+function amPick(s){s.el.querySelector('input[type=file]').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),im=new Image();
 im.onerror=()=>{URL.revokeObjectURL(url);toast(t('phBad'))};
-im.onload=()=>{URL.revokeObjectURL(url);if(amS!==s)return;s.img=im;amBuild()};im.src=url})}
+im.onload=()=>{URL.revokeObjectURL(url);if(amS!==s)return;amStop();s.img=im;amBuild()};im.src=url})}
+function amNoCam(){const s=amS,el=s.el;amStop();
+el.querySelector('.in').innerHTML=`<h2>${am('t')}</h2><div class="sub" role="alert">${am('nocam')}</div><button type="button" class="btn" data-am="retake">${am('retry')}</button>${amFile()}<button type="button" class="btn o" data-am="close">${am('close')}</button>`;
+amPick(s)}
 function amShoot(){const v=amS.el.querySelector('video');if(!v||!v.videoWidth)return;
 const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);amStop();amS.img=c;amBuild()}
 function amBuild(){const {el,img}=amS,s=Math.min(1,2000/Math.max(img.width,img.height));

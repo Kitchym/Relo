@@ -2,11 +2,11 @@
    and fill in the material composition after the seller has checked it. The photo stays on the device.
    The reader is only downloaded the first time someone uses the button. */
 const CTT={en:{how:'Fill the screen with the part of the label that lists the materials. Keep the text upright, sharp and well lit.',shoot:'Take photo',retake:'Retake',starting:'Starting camera…',close:'Close',
-nocam:'Couldn\'t open the camera. Allow camera access for this site and try again, or pick a photo instead.',retry:'Try again',pick:'Choose a photo',reading:'Reading the label… the first time can take a little while.',
+nocam:'Couldn\'t open the camera. Allow camera access for this site and try again, or pick a photo instead.',retry:'Try again',pick:'Upload a photo',reading:'Reading the label… the first time can take a little while.',
 found:'Check this against the label. If the label lists a lining too, only the first part is filled in.',none:'Couldn\'t find any materials with percentages. Move closer, use more light and try again.',
 part:'This doesn\'t add up to 100%, so something may have been missed.',use:'Use these',fail:'Couldn\'t load the label reader. Check your internet connection and try again.'},
 th:{how:'ให้ส่วนของป้ายที่บอกชนิดผ้าเต็มจอ ตัวหนังสือตั้งตรง คมชัด และมีแสงพอ',shoot:'ถ่ายรูป',retake:'ถ่ายใหม่',starting:'กำลังเปิดกล้อง…',close:'ปิด',
-nocam:'เปิดกล้องไม่ได้ กรุณาอนุญาตให้เว็บไซต์ใช้กล้องแล้วลองอีกครั้ง หรือเลือกรูปแทน',retry:'ลองอีกครั้ง',pick:'เลือกรูป',reading:'กำลังอ่านป้าย… ครั้งแรกอาจใช้เวลาสักครู่',
+nocam:'เปิดกล้องไม่ได้ กรุณาอนุญาตให้เว็บไซต์ใช้กล้องแล้วลองอีกครั้ง หรือเลือกรูปแทน',retry:'ลองอีกครั้ง',pick:'อัปโหลดรูป',reading:'กำลังอ่านป้าย… ครั้งแรกอาจใช้เวลาสักครู่',
 found:'กรุณาตรวจเทียบกับป้าย ถ้าป้ายมีซับใน ระบบจะกรอกเฉพาะส่วนแรก',none:'ไม่พบชนิดผ้าและเปอร์เซ็นต์ ลองขยับให้ใกล้ขึ้น เพิ่มแสง แล้วถ่ายใหม่',
 part:'ผลรวมไม่ถึง 100% อาจอ่านตกไปบางอย่าง',use:'ใช้ข้อมูลนี้',fail:'โหลดตัวอ่านป้ายไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง'}};
 const ct=k=>CTT[L][k];
@@ -52,17 +52,20 @@ function ctClose(){if(ctS){ctStop();ctS.el.remove();ctS=null}}
 const ctBox=html=>{ctS.el.querySelector('.in').innerHTML=`<h2>${mt('scan')}</h2>${html}`};
 const ctBtn=(a,label,o)=>`<button type="button" class="btn${o?' o':''}" data-ct="${a}">${label}</button>`;
 async function ctCamera(){const s=ctS;ctStop();
-ctBox(`<div class="sub">${ct('how')}</div><video class="amvid" playsinline muted autoplay></video><div class="sub ammsg" aria-live="polite">${ct('starting')}</div><button type="button" class="btn" data-ct="shoot" disabled>📷 ${ct('shoot')}</button>${ctBtn('close',ct('close'),1)}`);
+ctBox(`<div class="sub">${ct('how')}</div><video class="amvid" playsinline muted autoplay></video><div class="sub ammsg" aria-live="polite">${ct('starting')}</div><button type="button" class="btn" data-ct="shoot" disabled>📷 ${ct('shoot')}</button>${ctFile()}${ctBtn('close',ct('close'),1)}`);
+ctPick(s);
 const v=s.el.querySelector('video'),mine=()=>ctS===s&&v.isConnected;
 try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}});
 if(!mine()||s.stream){st.getTracks().forEach(x=>x.stop());return}
 s.stream=st;v.srcObject=st;v.addEventListener('loadeddata',()=>{if(!mine())return;s.el.querySelector('[data-ct=shoot]').disabled=false;s.el.querySelector('.ammsg').textContent=''});await v.play()}
 catch(err){if(mine())ctNoCam()}}
-function ctNoCam(){const s=ctS;ctStop();
-ctBox(`<div class="sub" role="alert">${ct('nocam')}</div>${ctBtn('retake',ct('retry'))}<label class="btn o amfile">${ct('pick')}<input type="file" accept="image/*" hidden></label>${ctBtn('close',ct('close'),1)}`);
-s.el.querySelector('input').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),im=new Image();
+const ctFile=()=>`<label class="btn o amfile">🖼 ${ct('pick')}<input type="file" accept="image/*" hidden></label>`;
+function ctPick(s){s.el.querySelector('input[type=file]').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),im=new Image();
 im.onerror=()=>{URL.revokeObjectURL(url);toast(t('phBad'))};
-im.onload=()=>{URL.revokeObjectURL(url);if(ctS!==s)return;const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ctRead(c)};im.src=url})}
+im.onload=()=>{URL.revokeObjectURL(url);if(ctS!==s)return;ctStop();const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ctRead(c)};im.src=url})}
+function ctNoCam(){const s=ctS;ctStop();
+ctBox(`<div class="sub" role="alert">${ct('nocam')}</div>${ctBtn('retake',ct('retry'))}${ctFile()}${ctBtn('close',ct('close'),1)}`);
+ctPick(s)}
 function ctShoot(){const v=ctS.el.querySelector('video');if(!v||!v.videoWidth)return;
 const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);ctStop();ctRead(c)}
 async function ctRead(c){const s=ctS,job=s.job=(s.job||0)+1,mine=()=>ctS===s&&s.job===job;
