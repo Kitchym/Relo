@@ -80,8 +80,8 @@ d.innerHTML=`<div><div class="swic">${m==='sell'?'🏷️':'🛍️'}</div><b>${
 document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),650);setTimeout(()=>d.remove(),1000)}
 
 /* ---------- logged out: the Selling button still shows, and leads to sign-up with a short pitch ---------- */
-const PITCH={en:{t:'Sell on Relo',s:'Turn the clothes you don\'t wear into cash.',b:['List an item in a couple of minutes','Chat with buyers and agree on prices','Track your orders and sales in your own dashboard'],cta:'Create a free account to start selling. Already have one? Log in.'},
-th:{t:'ขายบน Relo',s:'เปลี่ยนเสื้อผ้าที่ไม่ได้ใส่ให้เป็นเงิน',b:['ลงขายได้ในไม่กี่นาที','คุยกับผู้ซื้อและตกลงราคาได้','ดูคำสั่งซื้อและยอดขายในแดชบอร์ดของคุณ'],cta:'สมัครฟรีเพื่อเริ่มขาย มีบัญชีแล้ว? เข้าสู่ระบบได้เลย'}};
+const PITCH={en:{t:'Sell on SaiMai',s:'Turn the clothes you don\'t wear into cash.',b:['List an item in a couple of minutes','Chat with buyers and agree on prices','Track your orders and sales in your own dashboard'],cta:'Create a free account to start selling. Already have one? Log in.'},
+th:{t:'ขายบน SaiMai',s:'เปลี่ยนเสื้อผ้าที่ไม่ได้ใส่ให้เป็นเงิน',b:['ลงขายได้ในไม่กี่นาที','คุยกับผู้ซื้อและตกลงราคาได้','ดูคำสั่งซื้อและยอดขายในแดชบอร์ดของคุณ'],cta:'สมัครฟรีเพื่อเริ่มขาย มีบัญชีแล้ว? เข้าสู่ระบบได้เลย'}};
 const pitchHTML=()=>{const p=PITCH[L];return `<div class="pitch"><div class="swic">🏷️</div><b>${p.t}</b><span class="sub">${p.s}</span><ul>${p.b.map(x=>`<li>✓ ${x}</li>`).join('')}</ul><span class="sub">${p.cta}</span></div>`};
 S.sellNext=false; // came from the Selling button: go to the Selling side after logging in
 const acctHTML0=acctHTML;

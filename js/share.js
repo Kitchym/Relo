@@ -1,8 +1,8 @@
 /* Share a listing: a "Share" button on the listing page.
    Phones get their own share menu (LINE, Messenger, Instagram…); otherwise a small menu with Copy link, LINE, Facebook, X and WhatsApp.
    The link opens the listing page directly (#item-<id>). */
-const SHR={en:{share:'Share',title:'Share this listing',copy:'Copy link',copied:'Link copied',more:'More apps…',x:'Close',on:'on Relo',noCopy:'Copy the link above'},
-th:{share:'แชร์',title:'แชร์สินค้านี้',copy:'คัดลอกลิงก์',copied:'คัดลอกลิงก์แล้ว',more:'แอปอื่นๆ…',x:'ปิด',on:'บน Relo',noCopy:'คัดลอกลิงก์ด้านบนได้เลย'}};
+const SHR={en:{share:'Share',title:'Share this listing',copy:'Copy link',copied:'Link copied',more:'More apps…',x:'Close',on:'on SaiMai',noCopy:'Copy the link above'},
+th:{share:'แชร์',title:'แชร์สินค้านี้',copy:'คัดลอกลิงก์',copied:'คัดลอกลิงก์แล้ว',more:'แอปอื่นๆ…',x:'ปิด',on:'บน SaiMai',noCopy:'คัดลอกลิงก์ด้านบนได้เลย'}};
 const shr=k=>SHR[L][k];
 const shUrl=i=>location.origin+location.pathname+'#item-'+i.id;
 const shText=i=>nm(i)+' · '+baht(i.price)+' '+shr('on');

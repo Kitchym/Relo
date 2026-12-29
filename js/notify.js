@@ -1,8 +1,8 @@
 /* Message notifications (needs Supabase + login): unread counts per chat, and a live alert when a message arrives.
    What you've read is remembered on this device (localStorage 'relo_rd' = {chat id: last message id seen}).
-   Alerts: a toast while you're on the page; a browser notification when Relo is in a background tab (if allowed). */
-const NT={en:{ntOn:'Turn on notifications',ntHint:'Get a pop-up when someone messages you, even when Relo is in another tab.',ntOk:'Notifications are on',ntNo:'Notifications are blocked in your browser settings.',ntNew:'New message',ntNewN:'{n} new messages',ntNew1:'1 new message'},
-th:{ntOn:'เปิดการแจ้งเตือน',ntHint:'รับการแจ้งเตือนเมื่อมีคนส่งข้อความถึงคุณ แม้เปิด Relo ไว้ในแท็บอื่น',ntOk:'เปิดการแจ้งเตือนแล้ว',ntNo:'การแจ้งเตือนถูกปิดในการตั้งค่าเบราว์เซอร์',ntNew:'ข้อความใหม่',ntNewN:'{n} ข้อความใหม่',ntNew1:'1 ข้อความใหม่'}};
+   Alerts: a toast while you're on the page; a browser notification when SaiMai is in a background tab (if allowed). */
+const NT={en:{ntOn:'Turn on notifications',ntHint:'Get a pop-up when someone messages you, even when SaiMai is in another tab.',ntOk:'Notifications are on',ntNo:'Notifications are blocked in your browser settings.',ntNew:'New message',ntNewN:'{n} new messages',ntNew1:'1 new message'},
+th:{ntOn:'เปิดการแจ้งเตือน',ntHint:'รับการแจ้งเตือนเมื่อมีคนส่งข้อความถึงคุณ แม้เปิด SaiMai ไว้ในแท็บอื่น',ntOk:'เปิดการแจ้งเตือนแล้ว',ntNo:'การแจ้งเตือนถูกปิดในการตั้งค่าเบราว์เซอร์',ntNew:'ข้อความใหม่',ntNewN:'{n} ข้อความใหม่',ntNew1:'1 ข้อความใหม่'}};
 const nt=k=>NT[L][k];
 S.nt={un:{},ch:null,uid:null,seen:new Set(),max:0}; // unread count per chat, live channel, whose account it's for
 const NT_TITLE=document.title;
@@ -41,7 +41,7 @@ setInterval(ntPoll,15000);
 function ntNew(m){if(!S.u||m.sender===S.u.id||S.nt.seen.has(m.id))return;S.nt.seen.add(m.id);S.nt.max=Math.max(S.nt.max,m.id);
 const open=S.v==='inbox'&&S.ib.th===m.offer;
 if(open&&!document.hidden){RD[m.offer]=Math.max(RD[m.offer]||0,m.id);rdSave()}else{S.nt.un[m.offer]=(S.nt.un[m.offer]||0)+1;ntPaint()}
-const ev=m.body[0]==='§',alert=o=>{const title=(ev?'🏷️ ':'')+(o?chatNameText(o)+(o.listings?' · '+o.listings.title:''):'Relo'),body=m.body[0]==='§'?evText(m,o||{}):m.body;
+const ev=m.body[0]==='§',alert=o=>{const title=(ev?'🏷️ ':'')+(o?chatNameText(o)+(o.listings?' · '+o.listings.title:''):'SaiMai'),body=m.body[0]==='§'?evText(m,o||{}):m.body;
 if(document.hidden&&canNotify()&&Notification.permission==='granted'){const n=new Notification(title,{body,tag:'relo-'+m.offer});
 n.onclick=()=>{window.focus();S.d=null;S.v='inbox';openThread(m.offer);n.close()}}
 else if(!open)toast(`${ev?'':'💬 '}${title}: ${body.length>60?body.slice(0,60)+'…':body}`)};

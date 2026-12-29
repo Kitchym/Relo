@@ -1,11 +1,11 @@
 /* Fees and boosted listings. Needs upgrade-fees.sql.
    The numbers live in the database table "fees" (Supabase > Table Editor > fees), so the team can change them without touching code.
    Until that table exists, no fees are added (so checkout keeps working with the old database). */
-const FE={en:{prot:'Buyer protection ({p}%)',fixed:'Transaction fee',fees:'Buyer protection and fees',comm:'Relo commission ({p}%)',
+const FE={en:{prot:'Buyer protection ({p}%)',fixed:'Transaction fee',fees:'Buyer protection and fees',comm:'SaiMai commission ({p}%)',
 boosted:'Boosted',boost:'Boost',boostQ:'Boost "{t}" for {h} hours for {p}? It shows first in Browse with a "Boosted" tag.\n\nTest version: no money is charged yet.',
 boostMore:'Add {h} more hours for {p}?\n\nTest version: no money is charged yet.',boostOk:'Boosted until {d}',left:'{n}h left',leftM:'under 1h left',
 boostSql:'Boosting needs a database update: run upgrade-fees.sql in Supabase.',boostLong:'This item is already boosted for a long time.'},
-th:{prot:'ค่าคุ้มครองผู้ซื้อ ({p}%)',fixed:'ค่าธรรมเนียมรายการ',fees:'ค่าคุ้มครองผู้ซื้อและค่าธรรมเนียม',comm:'ค่าคอมมิชชัน Relo ({p}%)',
+th:{prot:'ค่าคุ้มครองผู้ซื้อ ({p}%)',fixed:'ค่าธรรมเนียมรายการ',fees:'ค่าคุ้มครองผู้ซื้อและค่าธรรมเนียม',comm:'ค่าคอมมิชชัน SaiMai ({p}%)',
 boosted:'โปรโมต',boost:'โปรโมต',boostQ:'โปรโมต "{t}" {h} ชั่วโมง ราคา {p}? สินค้าจะขึ้นก่อนในหน้าดูสินค้า พร้อมป้าย "โปรโมต"\n\nเวอร์ชันทดลอง: ยังไม่มีการเก็บเงินจริง',
 boostMore:'เพิ่มอีก {h} ชั่วโมง ราคา {p}?\n\nเวอร์ชันทดลอง: ยังไม่มีการเก็บเงินจริง',boostOk:'โปรโมตถึง {d}',left:'เหลือ {n} ชม.',leftM:'เหลือไม่ถึง 1 ชม.',
 boostSql:'ต้องอัปเดตฐานข้อมูลก่อน: รัน upgrade-fees.sql ใน Supabase',boostLong:'สินค้านี้โปรโมตไว้นานแล้ว'}};
