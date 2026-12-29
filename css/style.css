@@ -17,7 +17,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 main{max-width:1100px;margin:0 auto;padding:12px 14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .chip{flex:none;border:1px solid var(--ln);background:var(--sf);border-radius:20px;padding:6px 14px}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .filters{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap;align-items:center}
 .filters select{border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:6px 8px}
 #count{margin-left:auto;color:var(--mu);font-size:13px}
@@ -116,7 +116,7 @@ h2{font:600 20px Prompt,sans-serif;margin:4px 0 12px}
 .offwait{align-self:center;font-size:12px;color:var(--mu);font-style:italic;margin:-2px 0 4px}
 .hdr{display:flex;align-items:center;gap:8px}
 .bkbtn{position:relative;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:20px;width:40px;height:34px;display:grid;place-items:center;padding:0}
-.bkbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bkbtn.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .bkn{position:absolute;top:-6px;right:-6px;background:var(--ac);color:var(--on);font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 5px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .bkgrp{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;margin-top:10px}
 .bksel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);padding-bottom:8px;border-bottom:1px solid var(--ln)}
@@ -237,7 +237,7 @@ button.mystats,.mystats>button{font:inherit;cursor:pointer}
 .unrow input{flex:1;min-width:0}
 /* account area */
 .prof{display:flex;gap:14px;align-items:center;margin:4px 0 12px}
-.avt{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--ink);color:var(--bg);font-weight:700;font-size:18px}
+.avt{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--ac);color:var(--on);font-weight:700;font-size:18px}
 .avt.big{width:76px;height:76px;font-size:30px}
 .pname{font-size:20px}
 .pbio{font-size:14px;color:var(--ink);margin:2px 0}
@@ -255,7 +255,7 @@ textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var
 .sset .btn{align-self:flex-start}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;align-self:flex-start}
 .seg button{border:0;background:var(--bg);padding:8px 16px;font:inherit;color:var(--ink);cursor:pointer}
-.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button.on{background:var(--ac);color:var(--on)}
 .stc{font-size:11px;font-weight:600;border-radius:10px;padding:1px 8px;background:var(--bg);border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
 .st-accepted{color:var(--ok);border-color:var(--ok)}
 .st-declined{color:#c0392b;border-color:#e8b4ae}
@@ -468,5 +468,3 @@ a.chip{color:var(--ink);text-decoration:none}
 :root[data-side="sell"] .logo{color:#FDF8F4}
 :root[data-side="sell"] .seltag{background:#D77D8B;color:#30332E!important}
 :root[data-side="sell"] nav .sell{background:#FDF8F4;color:#365443}
-/* forest-green titles, prices and item names (light green in dark mode); other text stays charcoal */
-h1,h2,h3,.pr,.nm,.iname{color:var(--lg)}
