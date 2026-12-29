@@ -468,3 +468,5 @@ a.chip{color:var(--ink);text-decoration:none}
 :root[data-side="sell"] .logo{color:#FDF8F4}
 :root[data-side="sell"] .seltag{background:#D77D8B;color:#30332E!important}
 :root[data-side="sell"] nav .sell{background:#FDF8F4;color:#365443}
+/* forest-green titles, prices and item names (light green in dark mode); other text stays charcoal */
+h1,h2,h3,.pr,.nm,.iname{color:var(--lg)}
