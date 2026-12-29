@@ -462,7 +462,7 @@ a.chip{color:var(--ink);text-decoration:none}
 /* Price Suggestion */
 .prcbox{display:grid;gap:6px;justify-items:start;border:1px solid var(--ln);background:var(--sf);border-radius:12px;padding:10px 12px}.prcbox[hidden]{display:none}
 /* SaiMai logo */
-.logo{letter-spacing:-.8px}.logo .lmai{color:var(--pk)}
+.logo{letter-spacing:-.8px}.logo .lmai{color:#FF3264}
 .logo small{white-space:nowrap}@media(max-width:430px){.logo small:not(.seltag){display:none}}
 /* seller side: light logo and buttons on the forest-green header and bar */
 :root[data-side="sell"] .logo{color:#FDF8F4}
